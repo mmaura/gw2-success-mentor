@@ -36,6 +36,8 @@ Attributs essentiels : identifiant, nom, description, catégorie, portée de val
 
 La composition des objectifs utilise le même principe structurel d’arbre logique que les conditions d’action, mais dans un contexte distinct : ses feuilles désignent des objectifs, pas des conditions de disponibilité. Un objectif sans composition n’a pas de racine. Les références d’objectif enfant doivent former un graphe acyclique.
 
+Un objectif peut aussi posséder une expression de validation directe à partir de preuves. Si un objectif possède à la fois une composition par objectifs enfants et une validation directe, sa règle d’achèvement précise leur combinaison : `ALL` exige que les deux expressions soient satisfaites ; `ANY` permet à l’une ou l’autre de suffire. Si une seule de ces expressions existe, elle détermine seule l’achèvement. Cette règle est définie pour chaque objectif concerné.
+
 Un **Palier d’objectif** porte un seuil quantifié : quantité cible, unité ou fait compté, et règle de progression. La quantité cible appartient à l’objectif ou au palier, jamais à la politique de répétition d’une action.
 
 Exemple : un succès peut exiger dix occurrences d’un fait donné. Le modèle distingue le résultat visé de l’activité qui produit éventuellement chaque occurrence.
@@ -450,10 +452,6 @@ La définition d’événement de Tequatl peut référencer son lieu, sa règle 
 - **Observation et preuve** : progression API ou déclaration manuelle peut prouver l’objectif sans identifier l’occurrence ou l’exécution exacte. Une observation non identifiée reste non classée jusqu’à rattachement à une définition.
 
 ## 10. Choix d’implémentation laissés ouverts
-
-### Point métier à arbitrer
-
-Le contrat distingue l’expression qui compose un objectif à partir d’objectifs enfants et l’expression qui valide directement cet objectif à partir de preuves. Il fixe séparément la logique `ALL`/`ANY` de chacune, mais ne fixe pas leur combinaison lorsqu’un même objectif possède les deux : faut-il satisfaire les deux expressions, ou l’une des deux peut-elle suffire ? Cette règle change le sens métier de l’achèvement d’un méta-objectif disposant à la fois de sous-objectifs et d’une preuve API propre. Elle doit être décidée avant de figer les règles d’achèvement des packs concernés.
 
 Les décisions suivantes relèvent de la conception logicielle et ne sont pas fixées par ce contrat :
 
