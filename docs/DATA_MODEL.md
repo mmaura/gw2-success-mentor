@@ -36,7 +36,7 @@ Attributs essentiels : identifiant, nom, description, catégorie, portée de val
 
 La composition des objectifs utilise le même principe structurel d’arbre logique que les conditions d’action, mais dans un contexte distinct : ses feuilles désignent des objectifs, pas des conditions de disponibilité. Un objectif sans composition n’a pas de racine. Les références d’objectif enfant doivent former un graphe acyclique.
 
-Un objectif peut aussi posséder une expression de validation directe à partir de preuves. Si un objectif possède à la fois une composition par objectifs enfants et une validation directe, sa règle d’achèvement précise leur combinaison : `ALL` exige que les deux expressions soient satisfaites ; `ANY` permet à l’une ou l’autre de suffire. Si une seule de ces expressions existe, elle détermine seule l’achèvement. Cette règle est définie pour chaque objectif concerné.
+Un objectif à évaluer possède au moins une des deux expressions d’achèvement suivantes : une composition par objectifs enfants et une validation directe à partir de preuves. Chacune est facultative séparément. Si les deux existent, l’objectif précise leur combinaison : `ALL` exige que les deux expressions soient satisfaites ; `ANY` permet à l’une ou l’autre de suffire. Si une seule expression existe, elle détermine seule l’achèvement. La règle de combinaison est définie pour chaque objectif concerné et n’est requise que lorsque les deux expressions existent.
 
 Un **Palier d’objectif** porte un seuil quantifié : quantité cible, unité ou fait compté, et règle de progression. La quantité cible appartient à l’objectif ou au palier, jamais à la politique de répétition d’une action.
 
@@ -61,7 +61,7 @@ Une action peut avoir zéro ou une **racine de conditions**. Si elle existe, la 
 
 Les groupes peuvent être imbriqués librement. Exemple : `ALL(A, ANY(B, C))` signifie que A et au moins l’une des conditions B ou C sont nécessaires. La racine n’a pas de parent ; chaque autre nœud possède exactement un parent. Un nœud appartient à un seul arbre et ne peut pas être partagé entre plusieurs actions. Chaque groupe a au moins un enfant. L’arbre doit être connecté, sans cycle et avec une seule racine.
 
-Une condition atomique référence une cible typée et précise sa portée ainsi que le traitement d’une valeur inconnue. Une information `UNKNOWN` ne satisfait pas implicitement une condition positive ou négative.
+Une condition atomique référence une cible typée et précise sa portée ainsi que le traitement d’une valeur inconnue. Une information `UNKNOWN` ne satisfait pas implicitement une condition positive ou négative. Les groupes utilisent une logique à trois états : `ALL` vaut faux dès qu’un enfant est faux, vrai si tous les enfants sont vrais et inconnu sinon ; `ANY` vaut vrai dès qu’un enfant est vrai, faux si tous les enfants sont faux et inconnu sinon. Cette sémantique s’applique aussi aux arbres de composition d’objectifs et de validation des preuves.
 
 ### 3.5 Politique de répétition
 
@@ -80,6 +80,8 @@ La politique décrit ce qui est autorisé ou disponible selon le catalogue. Les 
 Une **Règle de cooldown** décrit une règle statique : déclencheur, durée ou période, heure de référence, fuseau éventuel, portée et source. Elle est distincte de la durée d’exécution de l’action.
 
 L’**État de disponibilité** d’un compte ou d’un personnage est une valeur calculée ou observée à partir des règles, exécutions et observations. Il peut être disponible, indisponible ou inconnu. La règle ne garantit pas que l’état courant soit connu.
+
+La politique de répétition et les règles de cooldown sont des contraintes distinctes et peuvent s’appliquer simultanément à une action. Dans ce cas, l’action est disponible seulement si chacune des contraintes applicables le permet. Si aucune contrainte connue ne la bloque mais qu’au moins une ne peut pas être évaluée, la disponibilité reste inconnue.
 
 ### 3.7 Effet théorique
 
@@ -118,7 +120,7 @@ Les identifiants de carte, coordonnées et waypoints doivent être vérifiés. U
 
 Une **Règle de validation** décrit quelle preuve permet de conclure qu’un objectif ou un palier est atteint. Attributs : type de preuve attendue, source admissible, critère, portée, traitement des données absentes et confiance.
 
-Chaque objectif ou palier qui doit être validé possède une expression de validation composée de règles atomiques dans un arbre `ALL`/`ANY`, selon le même principe structurel que les autres arbres logiques. La racine peut être une règle atomique ou un groupe. Les règles ne sont jamais combinées implicitement : toute cible ayant plusieurs règles doit préciser leur combinaison. Une branche `ANY` exprime des méthodes alternatives suffisantes ; un groupe `ALL` exprime les preuves cumulatives nécessaires.
+Une cible qui doit être évaluée peut posséder une expression de validation directe composée de règles atomiques dans un arbre `ALL`/`ANY`, selon le même principe structurel que les autres arbres logiques. Si elle existe, sa racine peut être une règle atomique ou un groupe. Les règles ne sont jamais combinées implicitement : toute cible ayant plusieurs règles doit préciser leur combinaison. Une branche `ANY` exprime des méthodes alternatives suffisantes ; un groupe `ALL` exprime les preuves cumulatives nécessaires. Pour un objectif, cette expression peut constituer seule la règle d’achèvement ou se combiner avec sa composition par objectifs enfants, selon la règle décrite en section 3.2. Un palier n’a pas de composition par objectifs enfants ; il est évalué par sa validation directe.
 
 Une preuve issue de l’API peut valider un objectif sans identifier l’action qui a produit la progression. La règle décrit la suffisance de la preuve, pas nécessairement la causalité.
 
@@ -186,7 +188,7 @@ Les preuves admises sont les éléments de référence pour établir l’état d
 
 L’**État d’objectif** est une projection calculée ou matérialisée à partir des preuves admises, pour un objectif (et éventuellement un palier) et un sujet donnés. Il peut porter la progression connue, la cible, le statut (`INCOMPLETE`, `ACHIEVED`, `UNKNOWN`), les preuves retenues et la date de calcul.
 
-L’état d’objectif est dérivé ; les preuves restent les éléments de référence. Une matérialisation éventuelle ne doit pas rendre les preuves redondantes ni empêcher le recalcul. L’absence de preuve ne signifie pas automatiquement une progression nulle.
+L’état d’objectif est dérivé ; les preuves restent les éléments de référence. Une matérialisation éventuelle ne doit pas rendre les preuves redondantes ni empêcher le recalcul. L’absence de preuve ne signifie pas automatiquement une progression nulle. L’évaluation vraie de l’expression d’achèvement donne `ACHIEVED`, une évaluation fausse donne `INCOMPLETE`, et une évaluation indéterminée donne `UNKNOWN`.
 
 ## 5. Connaissance, confiance, provenance et fraîcheur
 
@@ -199,7 +201,7 @@ Ces dimensions sont indépendantes :
 | Provenance | Comment et d’où l’information provient-elle ? | API, documentation, saisie manuelle, déduction ; source et contexte |
 | Fraîcheur | À quel moment l’information a-t-elle été vérifiée ou observée ? | Date/heure, éventuellement validité ou règle d’expiration |
 
-`UNKNOWN` est un état de connaissance, pas un niveau de confiance. Il ne signifie ni faux, ni zéro, ni disponible. La confiance qualifie une affirmation connue. Une donnée ancienne peut avoir été `VERIFIED` à sa date de vérification tout en étant désormais périmée. Des observations contradictoires donnent `CONFLICTING` jusqu’à résolution et conservent leurs dates et provenances.
+`UNKNOWN` est un état de connaissance, pas un niveau de confiance. Il ne signifie ni faux, ni zéro, ni disponible. La confiance qualifie une affirmation connue. Une donnée ancienne peut avoir été `VERIFIED` à sa date de vérification tout en étant désormais périmée. Des observations contradictoires donnent `CONFLICTING` jusqu’à résolution et conservent leurs dates et provenances. Tant que les preuves pertinentes se contredisent, l’évaluation de l’objectif reste indéterminée ; aucune preuve n’est choisie automatiquement. L’état ne peut être recalculé qu’après une résolution explicite du conflit.
 
 ## 6. Règles métier
 
@@ -209,13 +211,14 @@ Ces dimensions sont indépendantes :
 4. **Effets et connaissance sont distincts.** Effet théorique → éventuelle `ActionExecution` → assertion de `EffectRealization` → observation directe et/ou preuve dérivée. L’observation ou la déduction étaye la réalisation sans se confondre avec le fait affirmé. La preuve évalue ensuite un objectif ; les liens causaux peuvent être inconnus ou absents.
 5. **Portées distinctes.** Portée d’exécution, portée d’un effet et portée de validation sont explicites ; elles peuvent différer.
 6. **Répétabilité distincte de la cible.** La politique d’action décrit les répétitions autorisées ; la quantité cible appartient à l’objectif ou au palier.
-7. **Reset explicite.** Toute limite par période indique la période, le fuseau/heure de référence nécessaire et la portée compte/personnage. Un cooldown ne se confond pas avec la durée d’exécution.
-8. **Arbres logiques intègres.** Les arbres de composition d’objectifs, de conditions et de validation utilisent des groupes `ALL`/`ANY` imbriquables, une racine unique, des feuilles typées et aucun nœud partagé. La combinaison des règles de validation est toujours explicite.
+7. **Reset explicite.** Toute limite par période indique la période, le fuseau/heure de référence nécessaire et la portée compte/personnage. Un cooldown ne se confond pas avec la durée d’exécution. Une limite de répétition et un cooldown peuvent se cumuler ; toutes les contraintes applicables doivent permettre l’action.
+8. **Arbres logiques intègres.** Les arbres de composition d’objectifs, de conditions et de validation utilisent des groupes `ALL`/`ANY` imbriquables, une racine unique, des feuilles typées et aucun nœud partagé. La combinaison des règles de validation est toujours explicite. Les trois types d’arbres suivent la même logique à trois états : `ALL` est faux si un enfant est faux, vrai si tous sont vrais, sinon inconnu ; `ANY` est vrai si un enfant est vrai, faux si tous sont faux, sinon inconnu.
 9. **Cycles interdits dans les dépendances et compositions.** Le graphe de composition des objectifs et le graphe orienté de prérequis entre actions/objectifs doivent être acycliques. Le validateur signale le chemin cyclique. Un cycle demeure invalide même s’il apparaît dans une branche `ANY`, afin que la résolution ne dépende pas d’une sélection implicite de branche. Les liens de contribution ou de preuve ne deviennent pas des dépendances par défaut.
 10. **Événements identifiés.** Une `EventOccurrence` est une donnée temporelle hors catalogue et doit référencer une `EventDefinition`. Un événement non identifié reste une observation non classée. Une occurrence annulée n’est pas une disponibilité planifiable.
-11. **Participation distincte de la validation.** La participation concerne une occurrence et un compte/personnage ; elle ne prouve pas seule l’achèvement d’un objectif.
+11. **Participation distincte de la validation.** La participation concerne une occurrence et un compte/personnage ; elle ne prouve pas seule l’achèvement d’un objectif, sauf si une règle de validation admet explicitement une preuve suffisante correspondante.
 12. **Inconnu explicite.** Toute disponibilité, progression ou quantité non disponible reste `UNKNOWN` plutôt que d’être imputée à zéro ou à faux.
 13. **Traçabilité.** Les données GW2 vérifiables conservent source, provenance, fraîcheur et confiance. Les identifiants, horaires, waypoints et dépendances ne sont pas inventés.
+14. **Conflits de preuves.** Des preuves contradictoires ne sont pas départagées automatiquement : l’évaluation reste indéterminée jusqu’à une résolution explicite.
 
 ## 7. Relations et cardinalités
 
@@ -228,7 +231,8 @@ Ces dimensions sont indépendantes :
 | Objectif — Arbre de composition | Un objectif a `0..1` racine de composition ; chaque racine appartient à `1` objectif. Sans racine, l’objectif n’a pas d’enfants requis. |
 | Arbre de composition — Nœuds | La racine peut être un groupe ou une feuille objectif-enfant. Chaque groupe a `1..*` enfants ; la racine a zéro parent et chaque autre nœud exactement `1` parent. Aucun nœud n’est partagé ; l’arbre est connecté, acyclique et à racine unique. |
 | Feuille de composition — Objectif enfant | Chaque feuille référence `1` objectif ; un objectif peut être référencé comme enfant par `0..*` compositions. Le graphe de composition doit être acyclique. |
-| Objectif/palier — Arbre de validation | Chaque objectif ou palier à valider a `1` racine ; chaque racine appartient à `1` cible. La racine peut être une règle atomique ou un groupe. |
+| Objectif/palier — Arbre de validation directe | Une cible a `0..1` racine de validation directe ; chaque racine appartient à `1` cible. La racine peut être une règle atomique ou un groupe. Une cible à évaluer doit avoir au moins une expression d’achèvement : pour un objectif, sa composition et/ou sa validation directe ; pour un palier, sa validation directe. |
+| Objectif — Règle de combinaison d’achèvement | Si un objectif possède à la fois une composition et une validation directe, il précise `ALL` ou `ANY` pour les combiner. Cette règle n’est pas requise si une seule expression existe. |
 | Arbre de validation — Nœuds | Chaque groupe a `1..*` enfants ; racine sans parent, chaque autre nœud avec exactement `1` parent ; aucun partage ; arbre connecté, acyclique et à racine unique. |
 | Feuille de validation — Règle | Chaque feuille référence `1` règle de validation ; une cible peut avoir `1..*` règles combinées par son arbre explicite. |
 | Action — Objectif (contribution) | Une action peut contribuer à `0..*` objectifs ; un objectif peut avoir `0..*` actions contributrices. La contribution n’est pas à elle seule une validation. |
@@ -268,11 +272,13 @@ Les cardinalités autorisent les données partielles. Par exemple, une action pe
 flowchart LR
     subgraph Catalogue[Catalogue versionné]
         Pack[Pack]
-        Goal[Objectif et paliers]
+        Goal[Objectif]
+        Tier[Palier d'objectif]
         Action[Action]
         Conditions[Conditions ALL / ANY]
         GoalComposition[Composition ALL / ANY]
         ValidationTree[Arbre explicite de validation]
+        CompletionEval[Évaluation de l'achèvement : expression seule ou combinaison ALL / ANY]
         Repeat[Politique de répétition]
         CooldownRule[Règle de cooldown]
         EffectTheory[Effet théorique]
@@ -299,11 +305,16 @@ flowchart LR
     end
 
     Pack --> Goal
+    Goal --> Tier
     Pack --> Action
     Action -. contribue sans valider automatiquement .-> Goal
     Action --> Conditions
     Goal --> GoalComposition
     Goal --> ValidationTree
+    Tier --> ValidationTree
+    Goal -. combine les expressions si les deux existent .-> CompletionEval
+    GoalComposition -. expression de composition .-> CompletionEval
+    ValidationTree -. expression de validation directe .-> CompletionEval
     GoalComposition -. feuilles référencent .-> Goal
     ValidationTree -. feuilles référencent .-> ValidationRule
     Action --> Repeat
@@ -461,7 +472,7 @@ Les décisions suivantes relèvent de la conception logicielle et ne sont pas fi
 - la forme du registre de sources, des dates d’expiration et de la politique de fraîcheur ;
 - le détail des états d’exécution et de participation nécessaires au premier périmètre ;
 - la convention de fuseau et la précision temporelle pour les calendriers ;
-- les règles concrètes de résolution des preuves contradictoires ;
+- les mécanismes permettant de déclarer et de tracer la résolution explicite de preuves contradictoires ;
 - le format de distribution des packs et la validation automatique de leur contenu.
 
 Ces choix ne changent pas les distinctions et contraintes conceptuelles documentées ici. Ils devront être explicités lors de la conception logicielle, sans les déduire arbitrairement de ce document.
