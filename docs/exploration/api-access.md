@@ -30,6 +30,8 @@ Charge utile lisible : `iat`, `exp`, `permissions`, `sub` (identifiant opaque).
 | Expiration passée | émis, puis **401** à l'usage |
 | Permission inconnue (`foo`) | ignorée sans erreur |
 | Sans `expire` | émis, expiration à **30 jours** |
+| `expire` à 90, 365, 3 650 jours (`check-subtoken.sh`) | 90 et 365 respectés ; 3 650 **plafonné à 365 jours** |
+| Droits D26 (`account,progression,characters,inventories,wallet,unlocks,wvw`) | 200 sur les 9 points des cas d'étude ; `/v2/commerce/transactions` **403** |
 | `tokeninfo` d'un subtoken | nom et permissions de la clé mère ; ni type, ni expiration |
 | `createsubtoken` | GET, utilisable par `?access_token=` : émission possible depuis le navigateur |
 

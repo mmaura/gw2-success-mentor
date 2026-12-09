@@ -16,7 +16,7 @@ Phase 1a — exploration des données réelles (D19), avant la revue des règles
 1. Optionnel, gratuit : vérifier si les `bits` d'un méta (compte) désignent ses sous-succès (Q17, Q18).
 2. Optionnel, relevés passifs : reset hebdomadaire Wintersday (lundi 2026-12-14 07:30 UTC), rotation des quotidiens (Q25, Q27).
 3. Propriétaire : préciser les étapes de *Daybreak* faites par le personnage principal (sens de `/quests`).
-4. Questions **F** restantes, des moins coûteuses aux plus coûteuses (D20) ; arbitrer Q13, Q14 (sécurité).
+4. Questions **F** restantes, des moins coûteuses aux plus coûteuses (D20).
 5. Arbitrer Q17–Q34 ; puis revue des règles `[P]` (réécrire, compléter, supprimer).
 6. Validation globale du modèle (Q01), Q02, puis choix d'implémentation Q03–Q10.
 

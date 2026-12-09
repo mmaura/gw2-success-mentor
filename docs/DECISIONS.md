@@ -28,8 +28,10 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D20 | 2026-12-09 | Les questions ouvertes portent une nature : **F** fait, tranché par l'exploration (D19) ; **M** modélisation, l'exploration étaye une proposition soumise au propriétaire ; **A** arbitrage du propriétaire. Une exploration cible une question et s'arrête quand elle est tranchée ou devenue un arbitrage. | D19 |
 | D21 | 2026-12-09 | La quantité possédée d'un objet est la somme de tous ses emplacements (banque, stockage de matériaux, sacs partagés, sacs et équipement de chaque personnage, armurerie légendaire) ; l'absence dans une partie des emplacements ne prouve rien. | R15, `exploration/conflux.md` |
 | D22 | 2026-12-09 | Remplace D01. Exécution côté client au maximum. Le serveur publie des fichiers statiques, compilés par des traitements planifiés à jours et heures fixes à partir de sources publiques. Un traitement à la demande n'existe que par décision explicite, au cas par cas. Aucune donnée personnelle côté serveur, aucun backend de comptes, aucune base utilisateur distante. | I1, ARCHITECTURE |
-| D23 | 2026-12-09 | Complète D02 : le serveur ne relaie aucune requête authentifiée (pas de proxy de l'API GW2 pour contourner CORS). | I2, Q13 |
+| D23 | 2026-12-09 | Complète D02 : le serveur ne relaie aucune requête authentifiée (pas de proxy de l'API GW2 pour contourner CORS). | I2, D25 |
 | D24 | 2026-12-09 | Publication planifiée : les référentiels publics volatils (rotation des quotidiens, noms d'objets, build) sont republiés automatiquement s'ils passent les validateurs, sinon la version précédente est conservée. Le contenu des packs (actions, dépendances, horaires) n'est publié qu'après validation du propriétaire. | I3, I4, ARCHITECTURE |
+| D25 | 2026-12-09 | Tranche Q13. Requêtes authentifiées depuis le navigateur par `?access_token=` (l'API refuse le préflight de l'en-tête `Authorization`), à trois conditions : (1) seul un subtoken circule dans les URL, jamais la clé principale ; (2) aucune URL de l'API complète n'est journalisée, rapports d'erreur compris ; (3) les réponses authentifiées ne sont pas mises en cache sous leur URL (cache HTTP du navigateur, cache de l'application). | I2, `exploration/api-access.md` |
+| D26 | 2026-12-09 | Tranche Q14. La clé principale est conservée localement dans le navigateur, jamais sur le serveur (I2), et sert à émettre les subtokens. Subtoken : droits minimaux, limités aux fonctions actives (Q12), sans restriction `urls` ; durée choisie par le joueur, 30 jours par défaut. Risque accepté : une compromission du site ou du poste expose la clé principale. | I2, D25, `exploration/api-access.md` |
 
 ## Questions ouvertes
 
@@ -47,8 +49,6 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | Q10 |  | Format de distribution des packs et validation automatique de leur contenu. | `ARCHITECTURE.md` |
 | Q11 | A | Validation des pistes technologiques. | `ARCHITECTURE.md` |
 | Q12 | F | Permissions API GW2 nécessaires : liste à confirmer à chaque nouveau périmètre ; `account` requis par tout `/v2/account/*`. Constats : `exploration/api-access.md` §3. | `ARCHITECTURE.md` |
-| Q13 | A | Le préflight est refusé : depuis le navigateur, seul `?access_token=` fonctionne (`exploration/api-access.md` §1). Accepter un jeton dans l'URL des requêtes ? | `ARCHITECTURE.md` |
-| Q14 | A | Subtokens : droits et durée plafonnés par le parent, restriction `urls`, émission possible depuis le navigateur, pas de révocation (`exploration/api-access.md` §2). Les adopter ; quels droits, quelle durée, la clé principale est-elle conservée localement ? | `ARCHITECTURE.md` |
 | Q15 | M | Frontières de modules, cycle de vie recommandation/exécution, données obsolètes, rétention des historiques. | `ARCHITECTURE.md` |
 | Q16 | A | Créer un `README.md` de présentation (absent du dépôt) ? | — |
 | Q17 | M | Ajouter un opérateur de seuil (« au moins N enfants ») aux arbres logiques ? Cas réels : paliers de méta, 5 métas « N parmi M », Wintersday 4490 (7 parmi 8). Remet en cause R10 et R11. | `exploration/` |

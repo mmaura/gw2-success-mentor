@@ -10,6 +10,7 @@ Ils ne préfigurent pas le Data Builder (phase 3), qui sera conçu séparément.
 | `fetch-map.sh MAP_ID` | API GW2 publique (`/v2/continents`) : waypoints, points d'intérêt | non | `samples/public/map-<id>.json` |
 | `fetch-wiki-raw.sh "Titre" …` | Page JSON brute du wiki (ex. `Widget:Event timer/data.json`) | non | `samples/wiki-raw/` |
 | `check-api-access.sh` | CORS (préflight) et subtokens (Q13, Q14) ; n'affiche aucun jeton | oui | sortie standard |
+| `check-subtoken.sh [JOURS]` | Émission d'un subtoken selon D26, usage, durée maximale ; n'affiche aucun jeton | oui | sortie standard |
 | `analyze-return.py` | Croise pages « Return to … », API et compte | — | `samples/analysis/` |
 | `fetch-wiki.sh "Titre" …` | API MediaWiki du wiki officiel | non | `samples/wiki/` |
 

@@ -53,9 +53,9 @@ Décomposition logique, qui n'impose pas un package par ligne.
 
 ## Sécurité
 - La clé est saisie dans le navigateur, jamais envoyée au serveur du projet ni écrite dans les référentiels (I2). Le joueur peut la remplacer ou l'effacer avec ses données locales.
-- Requêtes API authentifiées depuis le navigateur uniquement, jamais relayées par le serveur (D23). Jeton dans l'URL (Q13), permissions minimales (Q12), subtokens (Q14).
+- Requêtes API authentifiées depuis le navigateur uniquement, jamais relayées par le serveur (D23). Subtoken dans l'URL, sans journalisation ni cache des URL authentifiées (D25) ; permissions minimales (Q12). Clé principale conservée localement pour émettre les subtokens ; durée choisie par le joueur (D26).
 - Aucun script tiers. CSP en place. Protection XSS. Aucun secret dans les journaux.
-- Risque accepté : la clé reste accessible au JavaScript de l'application et aux outils réseau du navigateur. Une compromission du site l'exposerait.
+- Risque accepté (D26) : la clé principale reste accessible au JavaScript de l'application et aux outils réseau du navigateur. Une compromission du site ou du poste l'exposerait.
 
 ## Tests et observabilité
 - Tests unitaires, d'intégration, de non-régression ; scénarios métier sur jeux de référence. Couverture : ALL/ANY, cycles, cooldowns, événements, changement de personnage, données contradictoires.
