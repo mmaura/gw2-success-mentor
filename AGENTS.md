@@ -43,11 +43,13 @@ ne jamais désactiver une protection · examiner le risque de toute nouvelle dé
 | Besoins fonctionnels, sources GW2 | `docs/VISION.md` |
 | Composants, sécurité, pistes techno | `docs/ARCHITECTURE.md` |
 | Modèle de données (point d'entrée) | `docs/model/INDEX.md` |
+| Constats d'exploration (D19), outils | `docs/exploration/`, `tools/explore/` |
 
 ## Écriture de la documentation
 - Un fait = un endroit. Ailleurs, citer l'identifiant (`I3`, `R10`, `D14`, `Q02`), ne pas reformuler.
 - Remplacer plutôt qu'ajouter : une clarification réécrit la règle, sans paragraphe de réserve.
 - Statut par tag : `[V]` validé, `[P]` proposé, `[O]` ouvert. Pas de phrase sur le document lui-même.
+- Ne pas consigner l'état Git (commité ou non) dans la documentation : Git le donne directement.
 - Toute question ouverte va dans `docs/DECISIONS.md`, nulle part ailleurs.
 - Budgets : AGENTS ≤ 80 lignes, STATUS ≤ 30, chaque fichier de `docs/model/` ≤ 150.
 - Dans les réponses, distinguer : fait vérifié, proposition, hypothèse, décision en attente.

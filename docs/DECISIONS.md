@@ -24,6 +24,7 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D16 | 2026-12-09 | Identifiants du modèle (entités, énumérations) en anglais ; prose en français. | model/INDEX |
 | D17 | 2026-12-09 | Création de ce journal. Les « 39 décisions » citées par l'ancienne architecture ne sont pas traçables ; leur contenu est repris en `[P]`. | ARCHITECTURE |
 | D18 | 2026-12-09 | Aucun commit, push ni opération Git destructive sans autorisation explicite du propriétaire. | AGENTS |
+| D19 | 2026-12-09 | Exploration des données réelles (API GW2 publique et du compte, wiki) avant la validation des règles (Q01), dans le respect des conditions d'utilisation des sources. Outils versionnés dans `tools/explore/`, identifiés comme exploratoires ; échantillons ignorés par Git ; clé API hors dépôt. | ROADMAP |
 
 ## Questions ouvertes
 
@@ -40,8 +41,21 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | Q09 | Mécanisme de déclaration et de traçabilité de la résolution des preuves contradictoires. | R16 |
 | Q10 | Format de distribution des packs et validation automatique de leur contenu. | `ARCHITECTURE.md` |
 | Q11 | Validation des pistes technologiques. | `ARCHITECTURE.md` |
-| Q12 | Permissions API GW2 réellement nécessaires (`account`, `progression` envisagées). | `ARCHITECTURE.md` |
+| Q12 | Permissions API GW2 réellement nécessaires (`account`, `progression` ; `characters` pour l'histoire par personnage, constaté en D19). | `ARCHITECTURE.md` |
 | Q13 | Contraintes CORS de l'API GW2 ; l'en-tête `Authorization` déclenche-t-il un préflight ? | `ARCHITECTURE.md` |
 | Q14 | Utiliser des subtokens GW2 pour limiter l'exposition de la clé principale ? | `ARCHITECTURE.md` |
 | Q15 | Frontières de modules, cycle de vie recommandation/exécution, données obsolètes, rétention des historiques. | `ARCHITECTURE.md` |
 | Q16 | Créer un `README.md` de présentation (absent du dépôt) ? | — |
+| Q17 | Ajouter un opérateur de seuil (« au moins N enfants ») aux arbres logiques ? Cas réels : paliers de méta, 5 métas « N parmi M », Wintersday 4490 (7 parmi 8). Remet en cause R10 et R11. | `exploration/` |
+| Q18 | Composition et validation directe mesurant le même fait : quelle sémantique (ni `ALL` ni `ANY`) ? Désaccord = `CONFLICTING` ? | `exploration/return-to-dragonfall.md` |
+| Q19 | Représenter les actions génériques (« n'importe quel nœud, événement ou champion d'une zone ») : `Action` paramétrée ou entité distincte ? | `exploration/return-to-dragonfall.md` |
+| Q20 | Ajouter un type de déclenchement d'`EventDefinition` pour un seuil collectif (progression de carte, dons cumulés), non observable par l'API ? | `exploration/return-to-dragonfall.md`, `exploration/wintersday.md` |
+| Q21 | Accès à un épisode (`lws4`) non exposé par l'API : `Unlock` déclaré manuellement, déduit d'une étape d'histoire accomplie (preuve positive seule), ou `UNKNOWN` ? | `exploration/return-to-dragonfall.md` |
+| Q22 | Les limites quotidiennes portent sur des récompenses et des nœuds, pas sur les actions : `CooldownRule` doit-elle pouvoir cibler un effet ou une ressource ? | `exploration/seasons-of-the-dragons.md` |
+| Q23 | Horaires d'événements : adopter une règle cyclique ancrée sur 00:00 UTC (forme de `Widget:Event timer/data.json`) ; source communautaire admissible, et avec quelle confiance ? | `exploration/seasons-of-the-dragons.md` |
+| Q24 | Recoupement API ↔ wiki obligatoire pour tout identifiant de pack, identification par ID et jamais par nom ? Cas : ID 9991 inexistant, groupes divergents, homonymie « Winter's Presence ». | `exploration/`, R17 |
+| Q25 | Objectifs périodiques (quotidien, hebdomadaire, annuel, répétable) : `RepeatPolicy` sur `Objective`, et `ObjectiveState` par période ? | `exploration/wintersday.md` |
+| Q26 | Composition comptant les achèvements successifs d'un objectif périodique (3266, 4487) : comment l'exprimer ? | `exploration/wintersday.md` |
+| Q27 | Fenêtre de disponibilité d'un objectif (festival, dates wiki sans heure) et rotation publiée à horizon limité (quotidiens connus la veille) : où les modéliser ? | `exploration/wintersday.md` |
+| Q28 | Progression pondérée à poids inconnus (6057, points par activité) : représentable, ou estimation `ESTIMATED` obligatoire ? | `exploration/wintersday.md` |
+| Q29 | Fonctionnel : pour un objectif périodique ou répétable, que signifie « le faire » — une fois, à chaque période, jusqu'au maximum ? Choix du joueur ? | `exploration/wintersday.md`, VISION |
