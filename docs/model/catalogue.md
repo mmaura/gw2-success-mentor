@@ -1,0 +1,84 @@
+# Entités du catalogue
+
+Données versionnées, sourcées (R17), sans aucun fait personnel. Les cardinalités sont dans `cardinalities.md`.
+Les attributs listés sont conceptuels ; leur représentation reste ouverte (Q03).
+
+## Pack
+Ensemble cohérent de contenus distribuables : objectifs, actions et données de référence.
+Attributs : identifiant stable, nom, version, périmètre, langue éventuelle, date de publication, sources.
+
+## Objective
+Résultat à atteindre : succès, méta-succès, collection, objectif de progression.
+Attributs :
+- identifiant, nom, description, catégorie ;
+- portée de validation (`Scope`) ;
+- composition `0..1` : arbre (`logic.md`) dont les feuilles désignent des objectifs enfants ;
+- validation directe `0..1` : arbre de `ValidationRule` ;
+- `CompletionRule` (`ALL` | `ANY`), présente uniquement si composition et validation directe coexistent (R10).
+
+## ObjectiveTier
+Seuil quantifié d'un objectif : quantité cible, unité ou fait compté, règle de progression.
+Évalué par validation directe uniquement, sans composition (R10). Porte la quantité cible (R07).
+
+## Action
+Activité réalisable : participer à un événement, récolter, fabriquer, explorer, acheter, terminer une instance…
+Attributs : identifiant, description, type, durée estimée, portée d'exécution, `RepeatPolicy`, arbre de conditions `0..1`, `TheoreticalEffect` `0..*`, `Location` et/ou `EventDefinition` éventuelles, objectifs auxquels elle contribue, références de vérification.
+
+## AtomicCondition
+Feuille d'un arbre de conditions d'action. Elle porte :
+- une cible typée : objectif atteint, ressource disponible, déblocage acquis, cooldown, disponibilité d'un événement ;
+- une portée ;
+- un traitement explicite de la valeur `UNKNOWN`.
+
+## RepeatPolicy
+Trois dimensions distinctes :
+- **limite** : `UNIQUE`, `UNLIMITED` (selon le contenu connu) ou `LIMITED` (N réalisations par période) ;
+- **portée** : `ACCOUNT` ou `CHARACTER` ;
+- **période** et règle de reset, si nécessaire (R08).
+
+Une limite quotidienne par compte n'équivaut pas à une limite quotidienne par personnage. La politique décrit ce qui est autorisé ; les réalisations relèvent de `ActionExecution`.
+
+## CooldownRule
+Règle statique : déclencheur, durée ou période, heure de référence, fuseau éventuel, portée, source.
+Distincte de la durée d'exécution (R08). Cumulable avec `RepeatPolicy` (R09). L'état courant est calculé à part (`AvailabilityState`).
+
+## TheoreticalEffect
+Ce que l'action est censée produire. Catégories :
+- `RESOURCE` : consommation ou production ;
+- `OBJECTIVE_PROGRESS` : progression d'un objectif ou d'un palier ;
+- `UNLOCK` : acquisition d'un déblocage ;
+- `AVAILABILITY` : modification de disponibilité ou déclenchement d'un cooldown.
+
+Attributs : catégorie, cible typée, quantité ou règle, portée, conditions d'application éventuelles.
+
+## Resource
+Élément quantifiable requis, consommé ou produit.
+Attributs : identifiant interne, type, nom, unité ou règle de comptage, référence externe vérifiée si elle existe. La quantité possédée est un fait personnel.
+
+## Unlock
+Accès ou capacité requis ou accordé. Attributs : identifiant, description, portée, méthode de vérification.
+
+## EventDefinition
+Sorte d'événement. Attributs :
+- type de disponibilité : `SCHEDULED`, `RECURRING`, `PLAYER_TRIGGERED`, `VARIABLE` ;
+- règle horaire éventuelle, durée estimée, marge d'arrivée ;
+- prérequis, `Location`, sources.
+
+Les occurrences sont hors catalogue (`personal.md`, R13).
+
+## Location
+Données :
+- référence de carte ;
+- coordonnées, avec repère et unités ;
+- waypoint vérifié ;
+- zone, informations de trajet, durée de déplacement estimée.
+
+Facultative pour une action non géographique. Une localisation partielle vaut mieux qu'une valeur inventée (R19).
+
+## ValidationRule
+Preuve permettant de conclure qu'un objectif ou un palier est atteint.
+Attributs : type de preuve attendue, source admissible, critère, portée, traitement des données absentes, confiance.
+Décrit la suffisance de la preuve, pas la causalité (R03).
+
+## Source
+Origine d'une donnée : référence, type (`API`, `DOCUMENTATION`, `MANUAL`, `DEDUCTION`), date de vérification ou d'observation, provenance, conditions d'accès éventuelles. La fraîcheur et la confiance appartiennent à l'affirmation, pas à la source (`logic.md`).

@@ -1,0 +1,78 @@
+# Architecture
+
+Statut : `[P]` sauf les invariants I1–I5 (`AGENTS.md`). Aucune technologie n'est adoptée (Q11).
+
+## Composants
+- **A. Data Builder** (CLI Linux, nom provisoire `progression-builder`).
+  - Rôle : extraction des données publiques GW2, IDs de succès, dépendances, cartes et waypoints, horaires et cooldowns, validation, génération JSON, diff entre versions.
+  - Détections attendues : cycles, succès API introuvables, actions sans localisation, cooldowns incohérents, objectifs sans méthode de validation, actions orphelines, horaires manquants ou non vérifiés.
+  - Builds reproductibles.
+  - Commandes envisagées : `init`, `fetch gw2`, `validate <pack>`, `inspect achievement <id>`, `graph <pack>`, `build <pack>`, `export --output`, `diff v1 v2`.
+- **B. Static Data Server** : distribue HTML/CSS/JS, images, référentiels JSON, données pré-calculées et versions. Aucun traitement personnel.
+- **C. Client web** : saisie de la clé, synchronisation API, progression, stockage local, cooldowns, choix du succès, calcul du parcours, affichage. Utilisable hors ligne avec les dernières données locales ; les données obsolètes ou indisponibles sont signalées.
+
+## Arborescence envisagée
+```text
+engine/   dependency-resolver, cooldown-manager, scheduler, route-optimizer, progress-tracker
+builder/  extractors, validators, compilers, exporters
+packs/gw2/<pack>/
+client/   api, planner, storage, ui
+dist/     manifest.json, packs/
+```
+
+## Responsabilités logiques
+Décomposition logique, qui n'impose pas un package par ligne.
+
+| Responsabilité | Rôle |
+|---|---|
+| Connaissances | Catalogue : succès, événements, recettes, récompenses, prérequis. |
+| Compte | Personnages, inventaires, progressions, observations. |
+| Analyse des objectifs | Conditions restantes ; prérequis directs et indirects ; cycles, contradictions, inconnus. |
+| Résolution des dépendances | Activités intermédiaires, chaînes de prérequis, pas de répétition inutile. |
+| Planification temporelle | Événements, cooldowns, disponibilités, attentes, changements de personnage, estimations. |
+| Recommandation | Évaluer, classer, expliquer, proposer des alternatives. |
+| Exécutions | Choix, actions réalisées, résultats, retours du joueur. |
+| Interface | Présentation. |
+
+## Organisation du code
+- Quatre couches : domaine, services applicatifs, infrastructure (stockage, API GW2, catalogue), présentation. Le domaine ne dépend ni de l'infrastructure ni de la présentation.
+- Un adaptateur par source externe. Chaque adaptateur respecte les limites de sa source, normalise les données, conserve provenance, date et fiabilité, et signale les manques. Inconnu ≠ négatif (R15).
+
+## Exécution (phases 4–5, à confirmer)
+- Recalcul incrémental déclenché par des événements métier (succès validé, inventaire modifié, objectif modifié…).
+- Traitements idempotents et relançables ; aucun événement perdu.
+- Cohérence immédiate pour la progression, l'inventaire, les prérequis et les exécutions ; cohérence éventuelle pour les analyses, estimations et classements. Une recommandation n'utilise jamais une donnée critique incertaine.
+- Historique (progression, décisions, recommandations, corrections) et instantanés réguliers, sans Event Sourcing intégral.
+- Tâches longues asynchrones (import, analyse, mise à jour du catalogue) avec priorité, progression, annulation et reprise. Elles ne bloquent pas l'interface.
+
+## Versionnement
+- Trois versions indépendantes : modèle de données, connaissances, moteur.
+- Migrations explicites avec sauvegarde.
+- Catalogue distribué séparément de l'application. Ses mises à jour sont vérifiées avant activation, incrémentales si possible, conservées localement et réversibles.
+- Chaque élément de connaissance porte sa provenance, sa validité et la version du jeu concernée.
+
+## Sécurité
+- La clé est saisie dans le navigateur, jamais envoyée au serveur du projet ni écrite dans les référentiels (I2). Le joueur peut la remplacer ou l'effacer avec ses données locales.
+- Requêtes API depuis le navigateur. Points à vérifier : CORS et préflight (Q13), permissions minimales (Q12), subtokens (Q14).
+- Aucun script tiers. CSP en place. Protection XSS. Aucun secret dans les journaux.
+- Risque accepté : la clé reste accessible au JavaScript de l'application et aux outils réseau du navigateur. Une compromission du site l'exposerait.
+
+## Tests et observabilité
+- Tests unitaires, d'intégration, de non-régression ; scénarios métier sur jeux de référence. Couverture : ALL/ANY, cycles, cooldowns, événements, changement de personnage, données contradictoires.
+- Chaque recommandation est traçable jusqu'aux données et règles qui l'ont produite.
+- Trois niveaux d'observabilité : utilisateur, diagnostic, développement.
+
+## Pistes technologiques (Q11)
+| Composant | Piste |
+|---|---|
+| Data Builder | Python, NetworkX |
+| Optimisation de référence | OR-Tools CP-SAT, pour comparer les algorithmes |
+| Client et planificateur | TypeScript, algorithme déterministe léger |
+| Stockage local | IndexedDB |
+| Référentiels | JSON |
+| Hébergement | Nginx ou serveur statique |
+
+Le problème relève de la recherche opérationnelle, pas de l'apprentissage automatique.
+
+## Hors périmètre (D15)
+Comptes distants, synchronisation multi-appareils, contributions communautaires, apprentissage statistique.
