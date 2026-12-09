@@ -6,9 +6,9 @@ Statut : `[P]` sauf les invariants I1–I5 (`AGENTS.md`). Aucune technologie n'e
 - **A. Data Builder** (CLI Linux, nom provisoire `progression-builder`).
   - Rôle : extraction des données publiques GW2, IDs de succès, dépendances, cartes et waypoints, horaires et cooldowns, validation, génération JSON, diff entre versions.
   - Détections attendues : cycles, succès API introuvables, actions sans localisation, cooldowns incohérents, objectifs sans méthode de validation, actions orphelines, horaires manquants ou non vérifiés.
-  - Builds reproductibles.
+  - Builds reproductibles. Exécutable à la main ou en traitement planifié (D22) ; publication selon D24.
   - Commandes envisagées : `init`, `fetch gw2`, `validate <pack>`, `inspect achievement <id>`, `graph <pack>`, `build <pack>`, `export --output`, `diff v1 v2`.
-- **B. Static Data Server** : distribue HTML/CSS/JS, images, référentiels JSON, données pré-calculées et versions. Aucun traitement personnel.
+- **B. Static Data Server** : distribue HTML/CSS/JS, images, référentiels JSON, données pré-calculées et versions, mis à jour par les traitements planifiés (D22). Aucun traitement personnel. La compilation peut s'exécuter hors du serveur (tâche planifiée d'intégration continue) pour que l'hébergement reste purement statique (Q11).
 - **C. Client web** : saisie de la clé, synchronisation API, progression, stockage local, cooldowns, choix du succès, calcul du parcours, affichage. Utilisable hors ligne avec les dernières données locales ; les données obsolètes ou indisponibles sont signalées.
 
 ## Arborescence envisagée
@@ -53,7 +53,7 @@ Décomposition logique, qui n'impose pas un package par ligne.
 
 ## Sécurité
 - La clé est saisie dans le navigateur, jamais envoyée au serveur du projet ni écrite dans les référentiels (I2). Le joueur peut la remplacer ou l'effacer avec ses données locales.
-- Requêtes API depuis le navigateur. Points à vérifier : CORS et préflight (Q13), permissions minimales (Q12), subtokens (Q14).
+- Requêtes API authentifiées depuis le navigateur uniquement, jamais relayées par le serveur (D23). Jeton dans l'URL (Q13), permissions minimales (Q12), subtokens (Q14).
 - Aucun script tiers. CSP en place. Protection XSS. Aucun secret dans les journaux.
 - Risque accepté : la clé reste accessible au JavaScript de l'application et aux outils réseau du navigateur. Une compromission du site l'exposerait.
 
@@ -70,7 +70,7 @@ Décomposition logique, qui n'impose pas un package par ligne.
 | Client et planificateur | TypeScript, algorithme déterministe léger |
 | Stockage local | IndexedDB |
 | Référentiels | JSON |
-| Hébergement | Nginx ou serveur statique |
+| Hébergement | Nginx ou serveur statique ; compilation planifiée sur le serveur ou en intégration continue |
 
 Le problème relève de la recherche opérationnelle, pas de l'apprentissage automatique.
 

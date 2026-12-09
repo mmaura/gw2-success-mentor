@@ -6,7 +6,7 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 
 | ID | Date | Décision | Réf. |
 |---|---|---|---|
-| D01 | 2026-12-03 | Traitement côté client ; serveur statique uniquement ; aucun backend de comptes ou progressions, aucune base utilisateur distante. | I1 |
+| D01 | 2026-12-03 | Traitement côté client ; serveur statique uniquement ; aucun backend de comptes ou progressions, aucune base utilisateur distante. Remplacée par D22. | I1 |
 | D02 | 2026-12-03 | Clé API GW2 jamais transmise au serveur ni versionnée ; données personnelles locales et supprimables. | I2 |
 | D03 | 2026-12-03 | Moteur générique ; contenus GW2 en packs indépendants, versionnés, validables. | I3 |
 | D04 | 2026-12-03 | Moteur déterministe et explicable. | I5 |
@@ -25,37 +25,47 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D17 | 2026-12-09 | Création de ce journal. Les « 39 décisions » citées par l'ancienne architecture ne sont pas traçables ; leur contenu est repris en `[P]`. | ARCHITECTURE |
 | D18 | 2026-12-09 | Aucun commit, push ni opération Git destructive sans autorisation explicite du propriétaire. | AGENTS |
 | D19 | 2026-12-09 | Exploration des données réelles (API GW2 publique et du compte, wiki) avant la validation des règles (Q01), dans le respect des conditions d'utilisation des sources. Outils versionnés dans `tools/explore/`, identifiés comme exploratoires ; échantillons ignorés par Git ; clé API hors dépôt. | ROADMAP |
+| D20 | 2026-12-09 | Les questions ouvertes portent une nature : **F** fait, tranché par l'exploration (D19) ; **M** modélisation, l'exploration étaye une proposition soumise au propriétaire ; **A** arbitrage du propriétaire. Une exploration cible une question et s'arrête quand elle est tranchée ou devenue un arbitrage. | D19 |
+| D21 | 2026-12-09 | La quantité possédée d'un objet est la somme de tous ses emplacements (banque, stockage de matériaux, sacs partagés, sacs et équipement de chaque personnage, armurerie légendaire) ; l'absence dans une partie des emplacements ne prouve rien. | R15, `exploration/conflux.md` |
+| D22 | 2026-12-09 | Remplace D01. Exécution côté client au maximum. Le serveur publie des fichiers statiques, compilés par des traitements planifiés à jours et heures fixes à partir de sources publiques. Un traitement à la demande n'existe que par décision explicite, au cas par cas. Aucune donnée personnelle côté serveur, aucun backend de comptes, aucune base utilisateur distante. | I1, ARCHITECTURE |
+| D23 | 2026-12-09 | Complète D02 : le serveur ne relaie aucune requête authentifiée (pas de proxy de l'API GW2 pour contourner CORS). | I2, Q13 |
+| D24 | 2026-12-09 | Publication planifiée : les référentiels publics volatils (rotation des quotidiens, noms d'objets, build) sont republiés automatiquement s'ils passent les validateurs, sinon la version précédente est conservée. Le contenu des packs (actions, dépendances, horaires) n'est publié qu'après validation du propriétaire. | I3, I4, ARCHITECTURE |
 
 ## Questions ouvertes
 
-| ID | Question | Contexte |
-|---|---|---|
-| Q01 | Validation globale du modèle conceptuel. | `model/` |
-| Q02 | `ActionPlan` : le personnage est-il obligatoire pour une portée `CHARACTER`, comme pour `ActionExecution` ? | `model/cardinalities.md` |
-| Q03 | Représentation physique des arbres logiques et des références typées. | `model/logic.md` |
-| Q04 | `ObjectiveState` : projection recalculée, matérialisée ou mixte ? | `model/personal.md` |
-| Q05 | Stratégie de déduplication et de conservation des observations. | R20 |
-| Q06 | Forme du registre de sources, dates d'expiration, politique de fraîcheur. | `model/logic.md` |
-| Q07 | États d'exécution et de participation nécessaires au premier périmètre. | `model/personal.md` |
-| Q08 | Convention de fuseau et précision temporelle des calendriers. | R08 |
-| Q09 | Mécanisme de déclaration et de traçabilité de la résolution des preuves contradictoires. | R16 |
-| Q10 | Format de distribution des packs et validation automatique de leur contenu. | `ARCHITECTURE.md` |
-| Q11 | Validation des pistes technologiques. | `ARCHITECTURE.md` |
-| Q12 | Permissions API GW2 réellement nécessaires (`account`, `progression` ; `characters` pour l'histoire par personnage, constaté en D19). | `ARCHITECTURE.md` |
-| Q13 | Contraintes CORS de l'API GW2 ; l'en-tête `Authorization` déclenche-t-il un préflight ? | `ARCHITECTURE.md` |
-| Q14 | Utiliser des subtokens GW2 pour limiter l'exposition de la clé principale ? | `ARCHITECTURE.md` |
-| Q15 | Frontières de modules, cycle de vie recommandation/exécution, données obsolètes, rétention des historiques. | `ARCHITECTURE.md` |
-| Q16 | Créer un `README.md` de présentation (absent du dépôt) ? | — |
-| Q17 | Ajouter un opérateur de seuil (« au moins N enfants ») aux arbres logiques ? Cas réels : paliers de méta, 5 métas « N parmi M », Wintersday 4490 (7 parmi 8). Remet en cause R10 et R11. | `exploration/` |
-| Q18 | Composition et validation directe mesurant le même fait : quelle sémantique (ni `ALL` ni `ANY`) ? Désaccord = `CONFLICTING` ? | `exploration/return-to-dragonfall.md` |
-| Q19 | Représenter les actions génériques (« n'importe quel nœud, événement ou champion d'une zone ») : `Action` paramétrée ou entité distincte ? | `exploration/return-to-dragonfall.md` |
-| Q20 | Ajouter un type de déclenchement d'`EventDefinition` pour un seuil collectif (progression de carte, dons cumulés), non observable par l'API ? | `exploration/return-to-dragonfall.md`, `exploration/wintersday.md` |
-| Q21 | Accès à un épisode (`lws4`) non exposé par l'API : `Unlock` déclaré manuellement, déduit d'une étape d'histoire accomplie (preuve positive seule), ou `UNKNOWN` ? | `exploration/return-to-dragonfall.md` |
-| Q22 | Les limites quotidiennes portent sur des récompenses et des nœuds, pas sur les actions : `CooldownRule` doit-elle pouvoir cibler un effet ou une ressource ? | `exploration/seasons-of-the-dragons.md` |
-| Q23 | Horaires d'événements : adopter une règle cyclique ancrée sur 00:00 UTC (forme de `Widget:Event timer/data.json`) ; source communautaire admissible, et avec quelle confiance ? | `exploration/seasons-of-the-dragons.md` |
-| Q24 | Recoupement API ↔ wiki obligatoire pour tout identifiant de pack, identification par ID et jamais par nom ? Cas : ID 9991 inexistant, groupes divergents, homonymie « Winter's Presence ». | `exploration/`, R17 |
-| Q25 | Objectifs périodiques (quotidien, hebdomadaire, annuel, répétable) : `RepeatPolicy` sur `Objective`, et `ObjectiveState` par période ? | `exploration/wintersday.md` |
-| Q26 | Composition comptant les achèvements successifs d'un objectif périodique (3266, 4487) : comment l'exprimer ? | `exploration/wintersday.md` |
-| Q27 | Fenêtre de disponibilité d'un objectif (festival, dates wiki sans heure) et rotation publiée à horizon limité (quotidiens connus la veille) : où les modéliser ? | `exploration/wintersday.md` |
-| Q28 | Progression pondérée à poids inconnus (6057, points par activité) : représentable, ou estimation `ESTIMATED` obligatoire ? | `exploration/wintersday.md` |
-| Q29 | Fonctionnel : pour un objectif périodique ou répétable, que signifie « le faire » — une fois, à chaque période, jusqu'au maximum ? Choix du joueur ? | `exploration/wintersday.md`, VISION |
+| ID | Nature | Question | Contexte |
+|---|---|---|---|
+| Q01 |  | Validation globale du modèle conceptuel. | `model/` |
+| Q02 |  | `ActionPlan` : le personnage est-il obligatoire pour une portée `CHARACTER`, comme pour `ActionExecution` ? | `model/cardinalities.md` |
+| Q03 |  | Représentation physique des arbres logiques et des références typées. | `model/logic.md` |
+| Q04 |  | `ObjectiveState` : projection recalculée, matérialisée ou mixte ? | `model/personal.md` |
+| Q05 |  | Stratégie de déduplication et de conservation des observations. | R20 |
+| Q06 |  | Forme du registre de sources, dates d'expiration, politique de fraîcheur. | `model/logic.md` |
+| Q07 |  | États d'exécution et de participation nécessaires au premier périmètre. | `model/personal.md` |
+| Q08 |  | Convention de fuseau et précision temporelle des calendriers. | R08 |
+| Q09 |  | Mécanisme de déclaration et de traçabilité de la résolution des preuves contradictoires. | R16 |
+| Q10 |  | Format de distribution des packs et validation automatique de leur contenu. | `ARCHITECTURE.md` |
+| Q11 | A | Validation des pistes technologiques. | `ARCHITECTURE.md` |
+| Q12 | F | Permissions API GW2 nécessaires : liste à confirmer à chaque nouveau périmètre ; `account` requis par tout `/v2/account/*`. Constats : `exploration/api-access.md` §3. | `ARCHITECTURE.md` |
+| Q13 | A | Le préflight est refusé : depuis le navigateur, seul `?access_token=` fonctionne (`exploration/api-access.md` §1). Accepter un jeton dans l'URL des requêtes ? | `ARCHITECTURE.md` |
+| Q14 | A | Subtokens : droits et durée plafonnés par le parent, restriction `urls`, émission possible depuis le navigateur, pas de révocation (`exploration/api-access.md` §2). Les adopter ; quels droits, quelle durée, la clé principale est-elle conservée localement ? | `ARCHITECTURE.md` |
+| Q15 | M | Frontières de modules, cycle de vie recommandation/exécution, données obsolètes, rétention des historiques. | `ARCHITECTURE.md` |
+| Q16 | A | Créer un `README.md` de présentation (absent du dépôt) ? | — |
+| Q17 | M | Ajouter un opérateur de seuil (« au moins N enfants ») aux arbres logiques ? Cas réels : paliers de méta, 5 métas « N parmi M », Wintersday 4490 (7 parmi 8). Remet en cause R10 et R11. | `exploration/` |
+| Q18 | F, M | Composition et validation directe mesurant le même fait : quelle sémantique (ni `ALL` ni `ANY`) ? Désaccord = `CONFLICTING` ? | `exploration/return-to-dragonfall.md` |
+| Q19 | M | Représenter les actions génériques (« n'importe quel nœud, événement ou champion d'une zone ») : `Action` paramétrée ou entité distincte ? | `exploration/return-to-dragonfall.md` |
+| Q20 | M | Ajouter un type de déclenchement d'`EventDefinition` pour un seuil collectif (progression de carte, dons cumulés), non observable par l'API ? | `exploration/return-to-dragonfall.md`, `exploration/wintersday.md` |
+| Q21 | F, M | Accès à un épisode (`lws4`) non exposé par l'API : `Unlock` déclaré manuellement, déduit d'une étape d'histoire accomplie (preuve positive seule), ou `UNKNOWN` ? | `exploration/return-to-dragonfall.md` |
+| Q22 | M | Les limites quotidiennes portent sur des récompenses et des nœuds, pas sur les actions : `CooldownRule` doit-elle pouvoir cibler un effet ou une ressource ? | `exploration/seasons-of-the-dragons.md` |
+| Q23 | F, A | Horaires d'événements : adopter une règle cyclique ancrée sur 00:00 UTC (forme de `Widget:Event timer/data.json`) ; source communautaire admissible, et avec quelle confiance ? | `exploration/seasons-of-the-dragons.md` |
+| Q24 | A | Recoupement API ↔ wiki obligatoire pour tout identifiant de pack, identification par ID et jamais par nom ? Cas : ID 9991 inexistant, groupes divergents, homonymie « Winter's Presence ». | `exploration/`, R17 |
+| Q25 | F, M | Objectifs périodiques (quotidien, hebdomadaire, annuel, répétable) : `RepeatPolicy` sur `Objective`, et `ObjectiveState` par période ? | `exploration/wintersday.md` |
+| Q26 | M | Composition comptant les achèvements successifs d'un objectif périodique (3266, 4487) : comment l'exprimer ? | `exploration/wintersday.md` |
+| Q27 | F, M | Fenêtre de disponibilité d'un objectif (festival, dates wiki sans heure) et rotation publiée à horizon limité (quotidiens connus la veille) : où les modéliser ? | `exploration/wintersday.md` |
+| Q28 | F, M | Progression pondérée à poids inconnus (6057, points par activité) : représentable, ou estimation `ESTIMATED` obligatoire ? | `exploration/wintersday.md` |
+| Q29 | A | Fonctionnel : pour un objectif périodique ou répétable, que signifie « le faire » — une fois, à chaque période, jusqu'au maximum ? Choix du joueur ? | `exploration/wintersday.md`, VISION |
+| Q30 | F, M | Objectif « posséder un objet » (Conflux 93105) : sorte d'`Objective` à part entière ? Validation par l'armurerie légendaire, par le succès `ItemSet` 9895 (mise à jour différée), ou les deux ? | `exploration/conflux.md` |
+| Q31 | M | Arbre de fabrication : déclaré explicitement dans le pack, ou déduit par le moteur des effets `RESOURCE` des actions (chaînage arrière, besoins nets moins quantités possédées) ? | `exploration/conflux.md`, I5 |
+| Q32 | M | Un objectif peut-il produire une ressource (récompense de 5220) ? `TheoreticalEffect` est aujourd'hui rattaché à `Action` seule. | `exploration/conflux.md` |
+| Q33 | F, M | Effets probabilistes (butin aléatoire, résultat de forge) à taux non sourcé : quantité `UNKNOWN`, fourchette `ESTIMATED`, ou exclusion de la planification ? | `exploration/conflux.md`, Q28 |
+| Q34 | A | Fonctionnel : les objets légendaires entrent-ils dans le périmètre (VISION ne cite que des succès) ? Si oui, quand ? | `exploration/conflux.md`, VISION, ROADMAP |

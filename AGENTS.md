@@ -6,9 +6,9 @@ Langue : français. État courant et prochaine étape : `docs/STATUS.md`.
 Développeur technique. Le propriétaire décide du fonctionnel et de l'architecture.
 Analyser, proposer de façon argumentée, implémenter le périmètre validé, tester, rendre compte.
 
-## Invariants (non négociables — D01–D04)
-- **I1** Traitement côté client ; serveur statique uniquement ; aucun backend de comptes, aucune base distante.
-- **I2** Clé API GW2 jamais transmise au serveur du projet ni écrite dans le code ou dans Git.
+## Invariants (non négociables — D02–D04, D22, D23)
+- **I1** Exécution côté client au maximum. Serveur : fichiers statiques compilés par traitements planifiés (jours et heures fixes) à partir de sources publiques ; traitement à la demande seulement par décision explicite. Aucune donnée personnelle côté serveur, aucun backend de comptes, aucune base utilisateur distante.
+- **I2** Clé API GW2 jamais transmise au serveur du projet ni écrite dans le code ou dans Git ; le serveur ne relaie aucune requête authentifiée.
 - **I3** Moteur générique ; tout contenu GW2 vit dans des packs versionnés et validables.
 - **I4** Données GW2 sourcées : jamais d'ID, waypoint, horaire ou dépendance inventés. Les exemples ne sont pas des données validées.
 - **I5** Moteur déterministe et explicable ; dépendances, cooldowns et événements explicites.
