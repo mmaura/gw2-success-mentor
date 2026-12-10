@@ -1,15 +1,15 @@
 # Modèle de données — index
 
 Contrat **conceptuel** : concepts, relations, règles. Il ne fixe ni format, ni base de données, ni framework (Q03–Q10).
-Statut : validation globale en attente (Q01). Les règles confirmées portent `[V]` dans `rules.md`.
+Statut : `[V]` (D40).
 
 ## Fichiers
 | Fichier | Contenu |
 |---|---|
-| `logic.md` | Arbres `ALL`/`ANY`, logique à trois états, dimensions de connaissance |
+| `logic.md` | Arbres `ALL`/`ANY`/`AT_LEAST`, `CompletionRule`, logique à trois états, dimensions de connaissance |
 | `catalogue.md` | Entités du catalogue versionné |
 | `personal.md` | Données personnelles, planification, exécution, constat |
-| `rules.md` | Règles métier R01–R20 |
+| `rules.md` | Règles métier R02–R20 |
 | `cardinalities.md` | Relations et cardinalités (source unique) |
 | `examples.md` | Exemples GW2 illustratifs et diagrammes (lecture facultative) |
 

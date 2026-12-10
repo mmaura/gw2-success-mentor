@@ -10,15 +10,16 @@ Attributs : identifiant stable, nom, version, périmètre, langue éventuelle, d
 ## Objective
 Résultat à atteindre : succès, méta-succès, collection, objectif de progression.
 Attributs :
-- identifiant, nom, description, catégorie ;
+- identifiant (pour un succès : ID API vérifié, D35), nom, description, catégorie ;
 - portée de validation (`Scope`) ;
 - composition `0..1` : arbre (`logic.md`) dont les feuilles désignent des objectifs enfants ;
 - validation directe `0..1` : arbre de `ValidationRule` ;
-- `CompletionRule` (`ALL` | `ANY`), présente uniquement si composition et validation directe coexistent (R10).
+- `ObjectiveTier` `0..*` ; s'il y en a, aucun des trois attributs d'achèvement (composition, validation directe, `CompletionRule`) n'est porté par l'objectif (R10) ;
+- `CompletionRule` (`ALL` | `ANY` | `EQUIVALENT`), présente uniquement si composition et validation directe coexistent (R10).
 
 ## ObjectiveTier
 Seuil quantifié d'un objectif : quantité cible, unité ou fait compté, règle de progression.
-Évalué par validation directe uniquement, sans composition (R10). Porte la quantité cible (R07).
+Expressions d'achèvement comme pour `Objective` (R10). Porte la quantité cible (R07).
 
 ## Action
 Activité réalisable : participer à un événement, récolter, fabriquer, explorer, acheter, terminer une instance…
@@ -56,20 +57,23 @@ Attributs : catégorie, cible typée, quantité ou règle, portée, conditions d
 Attributs : identifiant interne, type, nom, unité ou règle de comptage, référence externe vérifiée si elle existe. La quantité possédée est un fait personnel.
 
 ## Unlock
-Accès ou capacité requis ou accordé. Attributs : identifiant, description, portée, méthode de vérification.
+Accès ou capacité requis ou accordé. Attributs : identifiant, description, portée, méthode de vérification (API, ou déclaration du joueur si l'API ne l'expose pas : D33).
 
 ## EventDefinition
 Sorte d'événement. Attributs :
-- type de disponibilité : `SCHEDULED`, `RECURRING`, `PLAYER_TRIGGERED`, `VARIABLE` ;
-- règle horaire éventuelle, durée estimée, marge d'arrivée ;
+- type de disponibilité : `SCHEDULED`, `RECURRING`, `PLAYER_TRIGGERED`, `VARIABLE` (dépend d'un état du jeu non observable par l'API, par exemple la progression collective d'une carte ; disponibilité `UNKNOWN` sans signalement) ;
+- description du déclencheur, pour `VARIABLE` ;
+- règle horaire éventuelle ; pour `RECURRING`, règle cyclique : décalage initial depuis 00:00 UTC, puis motif de durées répété jusqu'à 24:00 UTC (D32) ;
+- durée estimée, marge d'arrivée ;
 - prérequis, `Location`, sources.
 
 Les occurrences sont hors catalogue (`personal.md`, R13).
 
 ## Location
+Désigne un **point** ou une **zone** (carte entière ou partie), pour une action réalisable n'importe où dans cette zone (D30).
 Données :
 - référence de carte ;
-- coordonnées, avec repère et unités ;
+- coordonnées (point), avec repère et unités ;
 - waypoint vérifié ;
 - zone, informations de trajet, durée de déplacement estimée.
 

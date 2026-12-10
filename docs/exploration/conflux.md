@@ -72,4 +72,4 @@ Constats d'exploration, pas données de pack (I4).
 | Ressources | Monnaies du portefeuille, or, matériaux, objets liés au compte ; disciplines d'artisanat à 500 (portée personnage, `Unlock`). |
 | Contenu historique | Slumbering Conflux : recette retirée, encore applicable aux exemplaires existants. |
 
-Questions ouvertes : Q17, Q18, Q20, Q22, Q24, Q28, Q29 (complétées), Q30–Q34 (`DECISIONS.md`).
+Questions ouvertes : Q28, Q29 (complétées ; reportées, D36), Q30–Q33 (reportées, D29) (`DECISIONS.md`).

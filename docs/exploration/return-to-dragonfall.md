@@ -21,7 +21,7 @@ Abréviations de source : **API** (`/v2/…`), **CPT** (API du compte), **WIKI**
 | 5997 | Revenge of the Champions: Dragonfall | 3 | champions quelconques | — |
 | 6003 | Revenge of Kralkatorrik | 1 | réussite d'un méta-événement | — |
 
-- API : aucune définition ne porte de `bits` ni de lien vers ses enfants ; seul le compteur de paliers existe.
+- API : aucune définition ne porte de `bits` ni de lien vers ses enfants ; seul le compteur de paliers existe. Les enfants se retrouvent par la catégorie, et les `bits` du compte : `seasons-of-the-dragons.md` §2.
 - API : les prérequis entre succès existent (`End Conjecture` 5960 → `Parallel Analysis` 5990).
 - WIKI : la composition de 5790 cite `Return to Siren's Landing` sous l'ID 9991, inexistant dans l'API (ID réel : 5748).
 - WIKI : 5790 se décrit « 24 Return meta-achievements », mais sa liste compte 23 « Return » et `End Conjecture` ; d'autres « Return » (saisons 1–4, extensions) n'y figurent pas.
@@ -39,8 +39,8 @@ Abréviations de source : **API** (`/v2/…`), **CPT** (API du compte), **WIKI**
 
 | Élément réel | Entités | Difficulté |
 |---|---|---|
-| 5995, 5790 | `Objective` + composition + `ObjectiveTier` ; validation directe par compteur CPT | Les paliers comptent des **enfants achevés** : ils dépendent de la composition (R10 l'interdit). |
-| 5921 / 5902 / 5863 | `Action` « récolter un nœud de type X dans la carte 1317 », `TheoreticalEffect` `OBJECTIVE_PROGRESS` +1 | L'action porte sur **n'importe quel nœud d'une catégorie dans une zone** : pas de `Location` ponctuelle. Respawn des nœuds : non sourcé → `UNKNOWN`. |
+| 5995, 5790 | `Objective` + composition + `ObjectiveTier` ; validation directe par compteur CPT | Les paliers comptent des **enfants achevés** : ils dépendent de la composition (résolu : D27). |
+| 5921 / 5902 / 5863 | `Action` « récolter un nœud de type X dans la carte 1317 », `TheoreticalEffect` `OBJECTIVE_PROGRESS` +1 | L'action porte sur **n'importe quel nœud d'une catégorie dans une zone** : pas de `Location` ponctuelle. Résolu : D30. Respawn des nœuds : non sourcé → `UNKNOWN`. |
 | 5939, 5997 | `Action` « réussir un événement / tuer un champion dans la zone » | Action générique ; une même exécution (*Engage Kralkatorrik*) contribue à 5939, 5997 et 6003. Le modèle le permet (contribution `0..*`). |
 | 6003 | `EventDefinition` *Engage Kralkatorrik*, `Action` liée, validation par compteur CPT | Ni `SCHEDULED` ni `PLAYER_TRIGGERED` au sens d'un joueur : déclenchement par **état collectif de la carte**, non observable par l'API. Occurrence seulement manuelle. |
 | 5877 / 5922 | `Action` portée `CHARACTER` (étape d'histoire), objectif portée `ACCOUNT` | Confirme R06. Ordre des étapes : WIKI seulement. Accès `lws4` : `Unlock` non vérifiable par l'API. |
@@ -54,15 +54,15 @@ Aucune `EffectRealization` n'a été nécessaire : toutes les validations passen
 | Règle | Constat |
 |---|---|
 | R03 `[V]` | Confirmée : les compteurs CPT valident sans identifier l'action. |
-| R05 `[P]` | Non sollicitée dans ce cas : la chaîne effet → réalisation → preuve n'apporte rien ici. |
+| R05 | Non sollicitée dans ce cas : la chaîne effet → réalisation → preuve n'apporte rien ici. |
 | R06 `[V]` | Confirmée : histoire par personnage, succès par compte. |
-| R07 `[P]` | Toute définition API porte des paliers avec `count` : la quantité peut vivre dans `ObjectiveTier` seul. |
-| R10 `[V]` | **Mise en défaut** : un palier de méta compte les enfants achevés, il n'a pas de validation directe propre. Composition (WIKI) et compteur (CPT) mesurent le même fait : ni `ALL` ni `ANY` ne décrit cette redondance. |
+| R07 | Toute définition API porte des paliers avec `count` : la quantité peut vivre dans `ObjectiveTier` seul. |
+| R10 `[V]` | **Mise en défaut** : un palier de méta compte les enfants achevés, il n'a pas de validation directe propre. Composition (WIKI) et compteur (CPT) mesurent le même fait : ni `ALL` ni `ANY` ne décrit cette redondance. Résolu : D27, D28. |
 | R12 `[V]` | Applicable : prérequis API entre succès ; ordre des étapes d'histoire (WIKI). |
-| R15 `[V]`, R19 `[P]` | Absence d'un succès dans CPT = « non commencé », donc connu. Compatible si la `ValidationRule` déclare le traitement des données absentes (attribut existant). |
-| R17 `[P]` | Confirmée et à durcir : l'erreur d'ID 9991 impose un recoupement API ↔ WIKI. |
-| R18 `[P]` | Confirmée : une étape d'histoire exige un personnage. |
+| R15 `[V]`, R19 | Absence d'un succès dans CPT = « non commencé », donc connu. Compatible si la `ValidationRule` déclare le traitement des données absentes (attribut existant). |
+| R17 | Confirmée et à durcir : l'erreur d'ID 9991 impose un recoupement API ↔ WIKI. |
+| R18 | Confirmée : une étape d'histoire exige un personnage. |
 | `Action` | Aucune source ne décrit d'action structurée : elles sont rédigées à la main à partir du texte des succès et du wiki. |
-| `EventDefinition` | Les quatre types existants ne couvrent pas le déclenchement par état collectif d'une carte. |
+| `EventDefinition` | Les quatre types existants ne mentionnent pas le déclenchement par état collectif d'une carte. Résolu : D31. |
 
-Questions ouvertes issues de ce cas : Q17–Q21 (`DECISIONS.md`). Cooldowns et horaires : `seasons-of-the-dragons.md`.
+Cooldowns et horaires : `seasons-of-the-dragons.md`.

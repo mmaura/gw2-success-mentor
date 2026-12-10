@@ -24,6 +24,12 @@ Sources : **API**, **CPT** (API du compte), **WIKI** (pages), **WIKI-DATA** (`Wi
 | Sous-succès avec prérequis API | 5 |
 | Métas commencés / achevés sur le compte (CPT) | 17 / 0 |
 
+Composition et compteur (API, CPT, WIKI ; échantillons du compte du 2026-12-09) :
+- La catégorie API du méta contient exactement ses sous-succès WIKI (23 sur 23). Non généralisable : ailleurs, la catégorie dépasse souvent la composition.
+- CPT : un méta commencé porte des `bits`, un par sous-succès achevé. Nombre de `bits` = compteur = enfants achevés pour les 17 métas commencés, « (Bonus) » compris (5 cas). Aucun écart.
+- L'ordre des `bits` n'est ni celui du WIKI, ni celui de la catégorie, ni celui des ID : l'index ne désigne pas publiquement un enfant. L'état des enfants se lit par leur propre ID.
+- Autres métas achevés du compte : `bits` vide (7 sur 7). Absence de `bits` sur un méta achevé ≠ aucun enfant.
+
 Types de sous-succès (classement heuristique des descriptions WIKI, 242) : étape d'histoire 77, récolte 54, événements 31, boss ou méta-événement 23,
 cœurs/primes/aventures 19, trésors 11, collection 11, Dragon Response Missions 10, champions 8, puzzles de saut 7, strikes 4, non classés 11.
 
@@ -49,10 +55,8 @@ cœurs/primes/aventures 19, trésors 11, collection 11, Dragon Response Missions
 
 | Élément | Constat |
 |---|---|
-| R10 `[V]`, R11 `[V]`, `logic.md` | `ALL`/`ANY` n'exprime pas « au moins N parmi M » sans énumérer les combinaisons : 5 métas et tous les paliers de méta sont des seuils. |
+| R10 `[V]`, R11 `[V]`, `logic.md` | `ALL`/`ANY` n'exprime pas « au moins N parmi M » sans énumérer les combinaisons : 5 métas et tous les paliers de méta sont des seuils. Résolu : D27. |
 | `RepeatPolicy`, `CooldownRule` | Aucune limite sur les succès eux-mêmes. Les limites portent sur des récompenses et des nœuds : `CooldownRule` est rattachée à `Action` seule (`cardinalities.md`). |
 | `EventDefinition` | Horaire exprimable par une règle cyclique ancrée sur 00:00 UTC ; source structurée, mais communautaire (wiki). |
 | `Location` | WIKI-DATA fournit un code de waypoint par segment, recoupable avec `/v2/continents` (API). |
 | R05 | Une récompense quotidienne non obtenue ne bloque pas l'objectif : l'effet manqué n'est pas une validation manquée. |
-
-Questions ouvertes issues de ce périmètre : Q17, Q22–Q24 (`DECISIONS.md`).

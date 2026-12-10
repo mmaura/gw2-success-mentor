@@ -34,9 +34,10 @@ flowchart LR
         Pack --> Objective --> ObjectiveTier
         Pack --> Action
         Action -. contribue .-> Objective
-        Action --> Conditions[Conditions ALL/ANY]
-        Objective --> Composition[Composition ALL/ANY]
-        Objective --> ValidationTree[Validation ALL/ANY]
+        Action --> Conditions[Conditions]
+        Objective --> Composition[Composition]
+        Objective --> ValidationTree[Validation]
+        ObjectiveTier --> Composition
         ObjectiveTier --> ValidationTree
         Composition -. feuilles .-> Objective
         ValidationTree -. feuilles .-> ValidationRule

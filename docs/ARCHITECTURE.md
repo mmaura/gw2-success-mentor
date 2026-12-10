@@ -58,7 +58,7 @@ Décomposition logique, qui n'impose pas un package par ligne.
 - Risque accepté (D26) : la clé principale reste accessible au JavaScript de l'application et aux outils réseau du navigateur. Une compromission du site ou du poste l'exposerait.
 
 ## Tests et observabilité
-- Tests unitaires, d'intégration, de non-régression ; scénarios métier sur jeux de référence. Couverture : ALL/ANY, cycles, cooldowns, événements, changement de personnage, données contradictoires.
+- Tests unitaires, d'intégration, de non-régression ; scénarios métier sur jeux de référence. Couverture : ALL/ANY/AT_LEAST, EQUIVALENT, cycles, cooldowns, événements, changement de personnage, données contradictoires.
 - Chaque recommandation est traçable jusqu'aux données et règles qui l'ont produite.
 - Trois niveaux d'observabilité : utilisateur, diagnostic, développement.
 

@@ -21,7 +21,7 @@ Relie un compte ou un personnage à une occurrence. Elle porte un statut et peut
 
 ## ActionPlan
 Action proposée ou planifiée, non commencée.
-Attributs : action, statut de planification, horaire éventuel, occurrence éventuelle, compte, personnage selon la portée (Q02).
+Attributs : action, statut de planification, horaire éventuel, occurrence éventuelle, compte, personnage (obligatoire si la portée d'exécution est `CHARACTER`).
 
 ## ActionExecution
 Action effectivement commencée ou réalisée (R04).

@@ -53,4 +53,4 @@ Constats d'exploration, pas données de pack (I4).
 | Progression pondérée | 6057 : contributions de poids différents selon l'activité, poids inconnus. |
 | « Tout faire » | Pour un objectif périodique ou répétable, « tout faire » est ambigu : une fois, à chaque période, ou jusqu'au maximum. |
 
-Questions ouvertes : Q17, Q20, Q24 (complétées), Q25–Q29 (`DECISIONS.md`).
+Questions ouvertes : Q25–Q29 (reportées, D36) (`DECISIONS.md`).

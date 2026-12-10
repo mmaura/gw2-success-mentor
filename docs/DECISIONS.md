@@ -32,13 +32,25 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D24 | 2026-12-09 | Publication planifiée : les référentiels publics volatils (rotation des quotidiens, noms d'objets, build) sont republiés automatiquement s'ils passent les validateurs, sinon la version précédente est conservée. Le contenu des packs (actions, dépendances, horaires) n'est publié qu'après validation du propriétaire. | I3, I4, ARCHITECTURE |
 | D25 | 2026-12-09 | Tranche Q13. Requêtes authentifiées depuis le navigateur par `?access_token=` (l'API refuse le préflight de l'en-tête `Authorization`), à trois conditions : (1) seul un subtoken circule dans les URL, jamais la clé principale ; (2) aucune URL de l'API complète n'est journalisée, rapports d'erreur compris ; (3) les réponses authentifiées ne sont pas mises en cache sous leur URL (cache HTTP du navigateur, cache de l'application). | I2, `exploration/api-access.md` |
 | D26 | 2026-12-09 | Tranche Q14. La clé principale est conservée localement dans le navigateur, jamais sur le serveur (I2), et sert à émettre les subtokens. Subtoken : droits minimaux, limités aux fonctions actives (Q12), sans restriction `urls` ; durée choisie par le joueur, 30 jours par défaut. Risque accepté : une compromission du site ou du poste expose la clé principale. | I2, D25, `exploration/api-access.md` |
+| D27 | 2026-12-10 | Tranche Q17, complète D07, révise D06 : opérateur `AT_LEAST(N)` (« au moins N enfants ») dans les arbres logiques ; un palier peut avoir une composition. | R10, R11, `model/logic.md` |
+| D28 | 2026-12-10 | Tranche Q18, complète D06 : `CompletionRule` = `EQUIVALENT` quand composition et validation directe mesurent le même fait ; leur divergence donne `CONFLICTING`. | R10, R16, `model/logic.md` |
+| D29 | 2026-12-10 | Tranche Q34 : les objets légendaires sont reportés après le premier pack (phase 2) ; Q30–Q33 sont reportées avec eux. | ROADMAP |
+| D30 | 2026-12-10 | Tranche Q19 : pas d'entité nouvelle pour les actions génériques ; `Location` désigne un point ou une zone. Un événement précis qui fait avancer un objectif générique le déclare dans le pack. | I5, `model/catalogue.md` |
+| D31 | 2026-12-10 | Tranche Q20 : pas de type nouveau ; `VARIABLE` couvre tout déclenchement dépendant d'un état du jeu non observable par l'API, dont les seuils collectifs. | R15, `model/catalogue.md` |
+| D32 | 2026-12-10 | Tranche Q23 : horaires d'événements en règle cyclique ancrée sur 00:00 UTC (`RECURRING`), issus du wiki. Confiance `PROBABLE`, `VERIFIED` après constat en jeu. Seuls les horaires utiles au pack sont repris, avec source et date ; sans horaire sourcé, `UNKNOWN`. | I4, D24, `model/catalogue.md` |
+| D33 | 2026-12-10 | Tranche Q21 : l'accès à un épisode du Monde vivant est un `Unlock` déclaré par le joueur. Un succès d'histoire accompli dans l'épisode pré-remplit la réponse (`PROBABLE`) ; sinon `UNKNOWN`, et le moteur invite à vérifier. | R15, `model/catalogue.md` |
+| D34 | 2026-12-10 | Tranche Q22 : `CooldownRule` reste rattachée à `Action` seule. Une récompense périodique déjà obtenue ne rend pas l'action indisponible. | R09 |
+| D35 | 2026-12-10 | Tranche Q24 : tout succès d'un pack est identifié par son ID, qui doit exister dans l'API. Un écart de nom ou de composition entre API et wiki bloque la publication jusqu'à décision du propriétaire. | I4, R17, D24 |
+| D36 | 2026-12-10 | Objectifs périodiques (Q25–Q29) reportés après le premier pack. Limite temporaire à I3 acceptée : ajouter un festival ou des quotidiens pourra exiger d'étendre le modèle et le moteur. | I3, ROADMAP |
+| D37 | 2026-12-10 | Revue des règles : R02, R04, R08, R17–R20 validées (R17 complétée par D35, R04 absorbe R01, supprimée) ; R05 simplifiée, R07 réécrite. | `model/rules.md` |
+| D38 | 2026-12-10 | Tranche Q02 : un `ActionPlan` désigne un personnage si la portée d'exécution est `CHARACTER`. | R18, `model/cardinalities.md` |
+| D39 | 2026-12-10 | Complète D06 : un objectif à paliers est atteint quand son palier le plus élevé l'est, et ne porte aucune expression d'achèvement propre. | R10 |
+| D40 | 2026-12-10 | Tranche Q01 : modèle conceptuel validé dans son ensemble, hors contenus reportés (D29, D36). Validé sur documents seulement : le premier pack pourra imposer des ajustements. | `model/` |
 
 ## Questions ouvertes
 
 | ID | Nature | Question | Contexte |
 |---|---|---|---|
-| Q01 |  | Validation globale du modèle conceptuel. | `model/` |
-| Q02 |  | `ActionPlan` : le personnage est-il obligatoire pour une portée `CHARACTER`, comme pour `ActionExecution` ? | `model/cardinalities.md` |
 | Q03 |  | Représentation physique des arbres logiques et des références typées. | `model/logic.md` |
 | Q04 |  | `ObjectiveState` : projection recalculée, matérialisée ou mixte ? | `model/personal.md` |
 | Q05 |  | Stratégie de déduplication et de conservation des observations. | R20 |
@@ -51,21 +63,12 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | Q12 | F | Permissions API GW2 nécessaires : liste à confirmer à chaque nouveau périmètre ; `account` requis par tout `/v2/account/*`. Constats : `exploration/api-access.md` §3. | `ARCHITECTURE.md` |
 | Q15 | M | Frontières de modules, cycle de vie recommandation/exécution, données obsolètes, rétention des historiques. | `ARCHITECTURE.md` |
 | Q16 | A | Créer un `README.md` de présentation (absent du dépôt) ? | — |
-| Q17 | M | Ajouter un opérateur de seuil (« au moins N enfants ») aux arbres logiques ? Cas réels : paliers de méta, 5 métas « N parmi M », Wintersday 4490 (7 parmi 8). Remet en cause R10 et R11. | `exploration/` |
-| Q18 | F, M | Composition et validation directe mesurant le même fait : quelle sémantique (ni `ALL` ni `ANY`) ? Désaccord = `CONFLICTING` ? | `exploration/return-to-dragonfall.md` |
-| Q19 | M | Représenter les actions génériques (« n'importe quel nœud, événement ou champion d'une zone ») : `Action` paramétrée ou entité distincte ? | `exploration/return-to-dragonfall.md` |
-| Q20 | M | Ajouter un type de déclenchement d'`EventDefinition` pour un seuil collectif (progression de carte, dons cumulés), non observable par l'API ? | `exploration/return-to-dragonfall.md`, `exploration/wintersday.md` |
-| Q21 | F, M | Accès à un épisode (`lws4`) non exposé par l'API : `Unlock` déclaré manuellement, déduit d'une étape d'histoire accomplie (preuve positive seule), ou `UNKNOWN` ? | `exploration/return-to-dragonfall.md` |
-| Q22 | M | Les limites quotidiennes portent sur des récompenses et des nœuds, pas sur les actions : `CooldownRule` doit-elle pouvoir cibler un effet ou une ressource ? | `exploration/seasons-of-the-dragons.md` |
-| Q23 | F, A | Horaires d'événements : adopter une règle cyclique ancrée sur 00:00 UTC (forme de `Widget:Event timer/data.json`) ; source communautaire admissible, et avec quelle confiance ? | `exploration/seasons-of-the-dragons.md` |
-| Q24 | A | Recoupement API ↔ wiki obligatoire pour tout identifiant de pack, identification par ID et jamais par nom ? Cas : ID 9991 inexistant, groupes divergents, homonymie « Winter's Presence ». | `exploration/`, R17 |
-| Q25 | F, M | Objectifs périodiques (quotidien, hebdomadaire, annuel, répétable) : `RepeatPolicy` sur `Objective`, et `ObjectiveState` par période ? | `exploration/wintersday.md` |
-| Q26 | M | Composition comptant les achèvements successifs d'un objectif périodique (3266, 4487) : comment l'exprimer ? | `exploration/wintersday.md` |
-| Q27 | F, M | Fenêtre de disponibilité d'un objectif (festival, dates wiki sans heure) et rotation publiée à horizon limité (quotidiens connus la veille) : où les modéliser ? | `exploration/wintersday.md` |
-| Q28 | F, M | Progression pondérée à poids inconnus (6057, points par activité) : représentable, ou estimation `ESTIMATED` obligatoire ? | `exploration/wintersday.md` |
-| Q29 | A | Fonctionnel : pour un objectif périodique ou répétable, que signifie « le faire » — une fois, à chaque période, jusqu'au maximum ? Choix du joueur ? | `exploration/wintersday.md`, VISION |
-| Q30 | F, M | Objectif « posséder un objet » (Conflux 93105) : sorte d'`Objective` à part entière ? Validation par l'armurerie légendaire, par le succès `ItemSet` 9895 (mise à jour différée), ou les deux ? | `exploration/conflux.md` |
-| Q31 | M | Arbre de fabrication : déclaré explicitement dans le pack, ou déduit par le moteur des effets `RESOURCE` des actions (chaînage arrière, besoins nets moins quantités possédées) ? | `exploration/conflux.md`, I5 |
-| Q32 | M | Un objectif peut-il produire une ressource (récompense de 5220) ? `TheoreticalEffect` est aujourd'hui rattaché à `Action` seule. | `exploration/conflux.md` |
-| Q33 | F, M | Effets probabilistes (butin aléatoire, résultat de forge) à taux non sourcé : quantité `UNKNOWN`, fourchette `ESTIMATED`, ou exclusion de la planification ? | `exploration/conflux.md`, Q28 |
-| Q34 | A | Fonctionnel : les objets légendaires entrent-ils dans le périmètre (VISION ne cite que des succès) ? Si oui, quand ? | `exploration/conflux.md`, VISION, ROADMAP |
+| Q25 | F, M | Reportée (D36). Objectifs périodiques (quotidien, hebdomadaire, annuel, répétable) : `RepeatPolicy` sur `Objective`, et `ObjectiveState` par période ? | `exploration/wintersday.md` |
+| Q26 | M | Reportée (D36). Composition comptant les achèvements successifs d'un objectif périodique (3266, 4487) : comment l'exprimer ? | `exploration/wintersday.md` |
+| Q27 | F, M | Reportée (D36). Fenêtre de disponibilité d'un objectif (festival, dates wiki sans heure) et rotation publiée à horizon limité (quotidiens connus la veille) : où les modéliser ? | `exploration/wintersday.md` |
+| Q28 | F, M | Reportée (D36). Progression pondérée à poids inconnus (6057, points par activité) : représentable, ou estimation `ESTIMATED` obligatoire ? | `exploration/wintersday.md` |
+| Q29 | A | Reportée (D36). Fonctionnel : pour un objectif périodique ou répétable, que signifie « le faire » — une fois, à chaque période, jusqu'au maximum ? Choix du joueur ? | `exploration/wintersday.md`, VISION |
+| Q30 | F, M | Reportée (D29). Objectif « posséder un objet » (Conflux 93105) : sorte d'`Objective` à part entière ? Validation par l'armurerie légendaire, par le succès `ItemSet` 9895 (mise à jour différée), ou les deux ? | `exploration/conflux.md` |
+| Q31 | M | Reportée (D29). Arbre de fabrication : déclaré explicitement dans le pack, ou déduit par le moteur des effets `RESOURCE` des actions (chaînage arrière, besoins nets moins quantités possédées) ? | `exploration/conflux.md`, I5 |
+| Q32 | M | Reportée (D29). Un objectif peut-il produire une ressource (récompense de 5220) ? `TheoreticalEffect` est aujourd'hui rattaché à `Action` seule. | `exploration/conflux.md` |
+| Q33 | F, M | Reportée (D29). Effets probabilistes (butin aléatoire, résultat de forge) à taux non sourcé : quantité `UNKNOWN`, fourchette `ESTIMATED`, ou exclusion de la planification ? | `exploration/conflux.md`, Q28 |

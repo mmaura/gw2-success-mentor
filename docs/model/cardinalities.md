@@ -8,10 +8,10 @@ La structure interne des arbres (nœuds, parents, partage) est définie dans `lo
 |---|---|
 | Pack — Objective / Action / Resource / EventDefinition | Un pack contient `0..*` de chaque type ; chaque donnée de catalogue appartient à `1` pack. |
 | Objective — ObjectiveTier | `0..*` paliers ; chaque palier appartient à `1` objectif. |
-| Objective — racine de composition | `0..1` ; chaque racine appartient à `1` objectif. |
+| Objective / ObjectiveTier — racine de composition | `0..1` ; chaque racine appartient à `1` cible. |
 | Feuille de composition — Objective enfant | Chaque feuille référence `1` objectif ; un objectif peut être enfant de `0..*` compositions (graphe acyclique, R12). |
-| Objective / ObjectiveTier — racine de validation directe | `0..1` ; chaque racine appartient à `1` cible. Au moins une expression d'achèvement par cible (R10). |
-| Objective — CompletionRule | `1` si composition et validation directe coexistent, sinon `0`. |
+| Objective / ObjectiveTier — racine de validation directe | `0..1` ; chaque racine appartient à `1` cible. Au moins une expression d'achèvement par palier et par objectif sans palier ; aucune pour un objectif à paliers (R10). |
+| Objective / ObjectiveTier — CompletionRule | `1` si composition et validation directe coexistent, sinon `0`. |
 | Feuille de validation — ValidationRule | Chaque feuille référence `1` règle ; une cible peut combiner `1..*` règles. |
 | Action — Objective (contribution) | `0..*` dans les deux sens ; la contribution n'est pas une validation (R02). |
 | Action — racine de conditions | `0..1` ; chaque racine appartient à `1` action. |
@@ -29,7 +29,7 @@ La structure interne des arbres (nœuds, parents, partage) est définie dans `lo
 | Account — Character | `0..*` ; chaque personnage appartient à `1` compte. |
 | EventDefinition — EventOccurrence | `0..*` ; chaque occurrence identifiée référence `1` définition. Les occurrences ne sont pas des enfants du pack. |
 | EventOccurrence — Participation | `0..*` ; chaque participation concerne `1` occurrence et `1` compte ou personnage. |
-| Action — ActionPlan | `0..*` ; chaque plan cible `1` action, `1` compte et `0..1` personnage selon la portée (Q02). |
+| Action — ActionPlan | `0..*` ; chaque plan cible `1` action, `1` compte et `0..1` personnage, obligatoire si la portée d'exécution est `CHARACTER`. |
 | ActionPlan — EventOccurrence | `0..1` ; une occurrence est liée à `0..*` plans. |
 | ActionPlan — ActionExecution | Un plan conduit à `0..1` exécution ; une exécution référence `0..1` plan. |
 | Action — ActionExecution | `0..*` ; chaque exécution concerne `1` action, `1` compte et `0..1` personnage, obligatoire si la portée d'exécution est `CHARACTER`. |
