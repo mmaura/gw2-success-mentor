@@ -94,6 +94,10 @@ def main(folder: str) -> int:
                 else:
                     found.add(el["index"])
         errors += [f"{oid} : élément {k} sans action" for k in sorted(set(range(len(bits))) - found)]
+    # R08 : une limite périodique précise nombre, période, heure (UTC, D44) et portée.
+    for aid, act in p["actions"].items():
+        if act["repeat"]["limit"] == "LIMITED" and not {"count", "period", "reset", "scope"} <= set(act["repeat"]):
+            errors.append(f"{aid} : limite périodique incomplète")
     # D32 : règle cyclique.
     for key, v in p["events"].items():
         if (v["availability"] == "RECURRING") != ("cycle" in v):

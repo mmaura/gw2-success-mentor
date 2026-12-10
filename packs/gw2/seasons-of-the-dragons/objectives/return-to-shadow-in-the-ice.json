@@ -1,0 +1,69 @@
+{
+ "sources": {
+  "sii-wiki-return": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Return_to_Shadow_in_the_Ice", "checked": "2026-12-10"},
+  "sii-wiki-chasing-ghosts": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Chasing_Ghosts", "checked": "2026-12-10"},
+  "sii-wiki-voice": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Voice_in_the_Deep", "checked": "2026-12-10"},
+  "sii-wiki-drakkar": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Champion_of_the_Ice_Dragon", "checked": "2026-12-10"},
+  "sii-wiki-timer": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Widget:Event_timer/data.json", "checked": "2026-12-10"},
+  "sii-wiki-luminiferous": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Luminiferous", "checked": "2026-12-10"},
+  "sii-wiki-luminary": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Luminary_(achievement)", "checked": "2026-12-10"},
+  "sii-wiki-chests": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Essence_chest", "checked": "2026-12-10"},
+  "sii-wiki-strike": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Strike_Mission:_Whisper_of_Jormag", "checked": "2026-12-10"},
+  "sii-wiki-reset": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Server_reset", "checked": "2026-12-10"},
+  "sii-wiki-shrine": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Raven_Light_Shrine", "checked": "2026-12-10"},
+  "sii-wiki-lair": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Mystery_of_Drakkar%27s_Lair_(puzzle)", "checked": "2026-12-10"},
+  "sii-wiki-marches": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Mystery_of_the_Bjora_Marches", "checked": "2026-12-10"},
+  "sii-wiki-tower": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Mystery_of_the_Hidden_Tower_(puzzle)", "checked": "2026-12-10"},
+  "sii-wiki-labyrinth": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Mystery_of_the_Labyrinth_(puzzle)", "checked": "2026-12-10"},
+  "sii-wiki-ruins": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Mystery_of_the_Raven_Gate_Ruins_(puzzle)", "checked": "2026-12-10"},
+  "sii-wiki-western": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Mystery_of_the_Western_Marches", "checked": "2026-12-10"},
+  "sii-api-map": {"type": "API", "url": "https://api.guildwars2.com/v2/continents/1/floors/0/regions/1/maps/1343", "checked": "2026-12-10"}
+ },
+ "unlocks": {
+  "sii-step-5": {"scope": "CHARACTER", "verify": "MANUAL", "sources": ["sii-wiki-voice"]},
+  "sii-step-1": {"scope": "CHARACTER", "verify": "MANUAL", "sources": ["sii-wiki-chasing-ghosts"]},
+  "sii-raven-bond": {"scope": "ACCOUNT", "verify": "API", "mastery": [23, 1], "sources": ["sii-wiki-labyrinth"]},
+  "sii-raven-light": {"scope": "ACCOUNT", "verify": "API", "mastery": [23, 2], "sources": ["sii-wiki-shrine"]},
+  "sii-raven-flight": {"scope": "ACCOUNT", "verify": "API", "mastery": [23, 3], "sources": ["sii-wiki-tower"]},
+  "sii-essence": {"scope": "ACCOUNT", "verify": "MANUAL", "sources": ["sii-wiki-luminiferous", "sii-wiki-chests"]}
+ },
+ "locations": {
+  "sii-bjora": {"kind": "ZONE", "map": 1343, "waypoints": [3111, 3129], "sources": ["sii-api-map"]},
+  "sii-jora": {"kind": "ZONE", "map": 1343, "waypoints": [3111], "confidence": "PROBABLE", "sources": ["sii-wiki-chasing-ghosts", "sii-wiki-luminary"]},
+  "sii-west": {"kind": "ZONE", "map": 1343, "waypoints": [3129], "confidence": "PROBABLE", "sources": ["sii-wiki-strike", "sii-wiki-luminiferous"]},
+  "sii-drakkar": {"kind": "POINT", "map": 1343, "coord": [55452, 18625], "waypoints": [3129], "confidence": "PROBABLE", "sources": ["sii-wiki-drakkar", "sii-wiki-timer"]}
+ },
+ "events": {
+  "sii-drakkar": {"availability": "RECURRING", "confidence": "PROBABLE", "cycle": {"lead": [{"open": false, "minutes": 20}], "pattern": [{"open": false, "minutes": 45}, {"open": true, "minutes": 35}, {"open": false, "minutes": 40}]}, "location": "sii-drakkar", "sources": ["sii-wiki-drakkar", "sii-wiki-timer"]}
+ },
+ "objectives": {
+  "ach-6024": {"api": 6024, "name": "Return to Bjora Marches 2", "scope": "ACCOUNT", "tiers": [2, 3, 4, 6], "validation": "api-counter", "members": ["ach-6014", "ach-5882", "ach-5929", "ach-5986", "ach-5908", "ach-5999", "ach-5879"], "completion": "EQUIVALENT"},
+  "ach-6014": {"api": 6014, "name": "Return to Chasing Ghosts", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5882": {"api": 5882, "name": "Return to Voice in the Deep", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5929": {"api": 5929, "name": "Local Response: Bjora Marches 2", "scope": "ACCOUNT", "tiers": [20], "validation": "api-counter"},
+  "ach-5986": {"api": 5986, "name": "Treasure Hunter: Bjora Marches", "scope": "ACCOUNT", "tiers": [12], "validation": "api-counter"},
+  "ach-5908": {"api": 5908, "name": "Revenge of Drakkar", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5999": {"api": 5999, "name": "Puzzle Resolver", "scope": "ACCOUNT", "tiers": [10], "validation": "api-counter"},
+  "ach-5879": {"api": 5879, "name": "(Bonus) Strike Back: Whisper of Jormag", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5956": {"api": 5956, "name": "Local Response: Bjora Marches 1", "scope": "ACCOUNT", "tiers": [20], "validation": "api-counter"}
+ },
+ "actions": {
+  "sii-story-chasing-ghosts": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-step-1"]}, "contributes": [{"objective": "ach-6014", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-chasing-ghosts"], "location": "sii-jora"},
+  "sii-story-voice": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-step-5"]}, "contributes": [{"objective": "ach-5882", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-voice"], "location": "sii-west"},
+  "sii-any-event-1": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2"]}, "contributes": [{"objective": "ach-5956", "amount": 1}], "sources": ["sii-wiki-return"], "location": "sii-bjora"},
+  "sii-any-event-2": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "objective:ach-5956"]}, "contributes": [{"objective": "ach-5929", "amount": 1}], "sources": ["sii-wiki-return"], "location": "sii-bjora"},
+  "sii-drakkar": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2"]}, "contributes": [{"objective": "ach-5908", "amount": 1}, {"objective": "ach-5956", "amount": 1, "confidence": "PROBABLE"}], "sources": ["sii-wiki-return", "sii-wiki-drakkar"], "location": "sii-drakkar", "event": "sii-drakkar"},
+  "sii-essence-chest": {"type": "COLLECT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-essence"]}, "contributes": [{"objective": "ach-5986", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-chests"], "location": "sii-bjora"},
+  "sii-strike-whisper": {"type": "STRIKE", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof"]}, "contributes": [{"objective": "ach-5879", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-strike"], "location": "sii-west"},
+  "sii-puzzle-forest": {"type": "PUZZLE", "scope": "CHARACTER", "repeat": {"limit": "LIMITED", "count": 1, "period": "DAY", "reset": "00:00", "scope": "ACCOUNT", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-essence", "unlock:sii-raven-light"]}, "contributes": [{"objective": "ach-5999", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-luminiferous", "sii-wiki-luminary", "sii-wiki-reset"], "location": "sii-jora"},
+  "sii-puzzle-frozen-pass": {"type": "PUZZLE", "scope": "CHARACTER", "repeat": {"limit": "LIMITED", "count": 1, "period": "DAY", "reset": "00:00", "scope": "ACCOUNT", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-essence", "unlock:sii-raven-light"]}, "contributes": [{"objective": "ach-5999", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-luminiferous", "sii-wiki-luminary", "sii-wiki-reset"], "location": "sii-jora"},
+  "sii-puzzle-legacy": {"type": "PUZZLE", "scope": "CHARACTER", "repeat": {"limit": "LIMITED", "count": 1, "period": "DAY", "reset": "00:00", "scope": "ACCOUNT", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-essence", "unlock:sii-raven-light"]}, "contributes": [{"objective": "ach-5999", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-luminiferous", "sii-wiki-luminary", "sii-wiki-reset"], "location": "sii-jora"},
+  "sii-puzzle-mountains": {"type": "PUZZLE", "scope": "CHARACTER", "repeat": {"limit": "LIMITED", "count": 1, "period": "DAY", "reset": "00:00", "scope": "ACCOUNT", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-essence", "unlock:sii-raven-light"]}, "contributes": [{"objective": "ach-5999", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-luminiferous", "sii-wiki-luminary", "sii-wiki-reset"], "location": "sii-jora"},
+  "sii-puzzle-lair": {"type": "PUZZLE", "scope": "CHARACTER", "repeat": {"limit": "LIMITED", "count": 1, "period": "DAY", "reset": "00:00", "scope": "ACCOUNT", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-essence", "unlock:sii-raven-light", "unlock:sii-raven-flight"]}, "contributes": [{"objective": "ach-5999", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-luminiferous", "sii-wiki-lair", "sii-wiki-reset"], "location": "sii-west"},
+  "sii-puzzle-marches": {"type": "PUZZLE", "scope": "CHARACTER", "repeat": {"limit": "LIMITED", "count": 1, "period": "DAY", "reset": "00:00", "scope": "ACCOUNT", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-essence", "unlock:sii-raven-light"]}, "contributes": [{"objective": "ach-5999", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-luminiferous", "sii-wiki-marches", "sii-wiki-reset"], "location": "sii-west"},
+  "sii-puzzle-tower": {"type": "PUZZLE", "scope": "CHARACTER", "repeat": {"limit": "LIMITED", "count": 1, "period": "DAY", "reset": "00:00", "scope": "ACCOUNT", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-essence", "unlock:sii-raven-light", "unlock:sii-raven-flight"]}, "contributes": [{"objective": "ach-5999", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-luminiferous", "sii-wiki-tower", "sii-wiki-reset"], "location": "sii-west"},
+  "sii-puzzle-labyrinth": {"type": "PUZZLE", "scope": "CHARACTER", "repeat": {"limit": "LIMITED", "count": 1, "period": "DAY", "reset": "00:00", "scope": "ACCOUNT", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-essence", "unlock:sii-raven-light", "unlock:sii-raven-bond", "unlock:sii-raven-flight"]}, "contributes": [{"objective": "ach-5999", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-luminiferous", "sii-wiki-labyrinth", "sii-wiki-reset"], "location": "sii-jora"},
+  "sii-puzzle-ruins": {"type": "PUZZLE", "scope": "CHARACTER", "repeat": {"limit": "LIMITED", "count": 1, "period": "DAY", "reset": "00:00", "scope": "ACCOUNT", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-essence", "unlock:sii-raven-light", "unlock:sii-raven-bond", "unlock:sii-raven-flight"]}, "contributes": [{"objective": "ach-5999", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-luminiferous", "sii-wiki-ruins", "sii-wiki-reset"], "location": "sii-west"},
+  "sii-puzzle-western": {"type": "PUZZLE", "scope": "CHARACTER", "repeat": {"limit": "LIMITED", "count": 1, "period": "DAY", "reset": "00:00", "scope": "ACCOUNT", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-essence", "unlock:sii-raven-light"]}, "contributes": [{"objective": "ach-5999", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-luminiferous", "sii-wiki-western", "sii-wiki-reset"], "location": "sii-west"}
+ }
+}
