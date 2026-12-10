@@ -1,0 +1,410 @@
+{
+ "sources": {
+  "wiki-return-292": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_The_Dragon%27s_Reach",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-13": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-369": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-373": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "story-14": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-378": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-377": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-375": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "access-988": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-988": {
+   "kind": "ZONE",
+   "map": 988,
+   "waypoints": [
+    1914,
+    1920,
+    1926,
+    1928,
+    1943
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5804": {
+   "api": 5804,
+   "name": "Return to Dry Top 2",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3,
+    5,
+    7,
+    9
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5835",
+    "ach-5810",
+    "ach-5733",
+    "ach-5725",
+    "ach-5719",
+    "ach-5775",
+    "ach-5820",
+    "ach-5793",
+    "ach-5807"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5835": {
+   "api": 5835,
+   "name": "Return to The Waypoint Conundrum",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5810": {
+   "api": 5810,
+   "name": "Return to Foefire Cleansing",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5733": {
+   "api": 5733,
+   "name": "Return to Party Politics",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5725": {
+   "api": 5725,
+   "name": "Return to Recalibrating the Waypoints",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5719": {
+   "api": 5719,
+   "name": "Return to The World Summit",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5775": {
+   "api": 5775,
+   "name": "Treasure Hunter: Challenger Cliffs",
+   "scope": "ACCOUNT",
+   "tiers": [
+    10
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5820": {
+   "api": 5820,
+   "name": "Local Response: Dry Top 2",
+   "scope": "ACCOUNT",
+   "tiers": [
+    10
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5793": {
+   "api": 5793,
+   "name": "Reconquer the Crash Site Climb",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5807": {
+   "api": 5807,
+   "name": "Legacy of the Llama Locator",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5835": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-13",
+     "unlock:quest-369"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5835",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-292"
+   ]
+  },
+  "gen-5810": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-13",
+     "unlock:quest-373"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5810",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-292"
+   ]
+  },
+  "gen-5733": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-14",
+     "unlock:quest-378"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5733",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-292"
+   ]
+  },
+  "gen-5725": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-14",
+     "unlock:quest-377"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5725",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-292"
+   ]
+  },
+  "gen-5719": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-14",
+     "unlock:quest-375"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5719",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-292"
+   ]
+  },
+  "gen-5775": {
+   "type": "COLLECT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-988"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5775",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-292"
+   ],
+   "location": "map-988"
+  },
+  "gen-5820": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-988",
+     "objective:ach-5788"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5820",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-292"
+   ],
+   "location": "map-988"
+  },
+  "gen-5793": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-988"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5793",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-292"
+   ],
+   "location": "map-988"
+  },
+  "gen-5807": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-988"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5807",
+     "amount": 1,
+     "element": {
+      "index": 0,
+      "text": "Abandoned Mine Llama"
+     }
+    },
+    {
+     "objective": "ach-5807",
+     "amount": 1,
+     "element": {
+      "index": 1,
+      "text": "Uplands Llama"
+     }
+    },
+    {
+     "objective": "ach-5807",
+     "amount": 1,
+     "element": {
+      "index": 2,
+      "text": "Challenger Cliffs Llama"
+     }
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-292"
+   ],
+   "location": "map-988"
+  }
+ }
+}

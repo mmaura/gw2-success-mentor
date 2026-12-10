@@ -1,0 +1,495 @@
+{
+ "sources": {
+  "wiki-return-291": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_Gates_of_Maguuma_and_Entanglement",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-11": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-363": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-362": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-359": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "story-12": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-365": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-366": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-368": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "access-988": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-988": {
+   "kind": "ZONE",
+   "map": 988,
+   "waypoints": [
+    1914,
+    1920,
+    1926,
+    1928,
+    1943
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5773": {
+   "api": 5773,
+   "name": "Return to Dry Top 1",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3,
+    6,
+    9,
+    12
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5715",
+    "ach-5762",
+    "ach-5796",
+    "ach-5809",
+    "ach-5735",
+    "ach-5717",
+    "ach-5828",
+    "ach-5785",
+    "ach-5787",
+    "ach-5731",
+    "ach-5767",
+    "ach-5788"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5715": {
+   "api": 5715,
+   "name": "Return to Disturbance in Brisban Wildlands",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5762": {
+   "api": 5762,
+   "name": "Return to Fallen Hopes",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5796": {
+   "api": 5796,
+   "name": "Return to Cornered",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5809": {
+   "api": 5809,
+   "name": "Return to Discovering Scarlet's Breakthrough",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5735": {
+   "api": 5735,
+   "name": "Return to The Concordia Incident",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5717": {
+   "api": 5717,
+   "name": "Return to Trouble at Fort Salma",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5828": {
+   "api": 5828,
+   "name": "Treasure Hunter: Prospect Valley",
+   "scope": "ACCOUNT",
+   "tiers": [
+    10
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5785": {
+   "api": 5785,
+   "name": "Treasure Hunter: Uplands",
+   "scope": "ACCOUNT",
+   "tiers": [
+    10
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5787": {
+   "api": 5787,
+   "name": "Crop Harvester: Dry Top",
+   "scope": "ACCOUNT",
+   "tiers": [
+    50
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5731": {
+   "api": 5731,
+   "name": "Ore Miner: Dry Top",
+   "scope": "ACCOUNT",
+   "tiers": [
+    50
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5767": {
+   "api": 5767,
+   "name": "Woodland Management: Dry Top",
+   "scope": "ACCOUNT",
+   "tiers": [
+    50
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5788": {
+   "api": 5788,
+   "name": "Local Response: Dry Top 1",
+   "scope": "ACCOUNT",
+   "tiers": [
+    10
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5715": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-11",
+     "unlock:quest-363"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5715",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-291"
+   ]
+  },
+  "gen-5762": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-11",
+     "unlock:quest-362"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5762",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-291"
+   ]
+  },
+  "gen-5796": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-11",
+     "unlock:quest-359"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5796",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-291"
+   ]
+  },
+  "gen-5809": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-12",
+     "unlock:quest-365"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5809",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-291"
+   ]
+  },
+  "gen-5735": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-12",
+     "unlock:quest-366"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5735",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-291"
+   ]
+  },
+  "gen-5717": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-12",
+     "unlock:quest-368"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5717",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-291"
+   ]
+  },
+  "gen-5828": {
+   "type": "COLLECT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-988"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5828",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-291"
+   ],
+   "location": "map-988"
+  },
+  "gen-5785": {
+   "type": "COLLECT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-988"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5785",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-291"
+   ],
+   "location": "map-988"
+  },
+  "gen-5787": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-988"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5787",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-291"
+   ],
+   "location": "map-988"
+  },
+  "gen-5731": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-988"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5731",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-291"
+   ],
+   "location": "map-988"
+  },
+  "gen-5767": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-988"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5767",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-291"
+   ],
+   "location": "map-988"
+  },
+  "gen-5788": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-988"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5788",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-291"
+   ],
+   "location": "map-988"
+  }
+ }
+}

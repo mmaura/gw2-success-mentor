@@ -1,0 +1,590 @@
+{
+ "sources": {
+  "wiki-return-306": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_A_Star_to_Guide_Us",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5963": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Defeat_the_Branded_djinn_Vemyen",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5927": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Destroy_the_Death-Branded_Shatterer",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-88": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-537": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-538": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-540": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-539": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1301": {
+   "kind": "ZONE",
+   "map": 1301,
+   "waypoints": [
+    2942,
+    2947,
+    2963,
+    2969
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "point-5963": {
+   "kind": "POINT",
+   "map": 1301,
+   "coord": [
+    67130.0,
+    58493.0
+   ],
+   "waypoints": [
+    2942
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5963"
+   ]
+  },
+  "point-5927": {
+   "kind": "POINT",
+   "map": 1301,
+   "coord": [
+    64266.0,
+    56894.0
+   ],
+   "waypoints": [
+    2963
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5927"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5901": {
+   "api": 5901,
+   "name": "Return to Jahai Bluffs",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3,
+    6,
+    10,
+    14
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5981",
+    "ach-5864",
+    "ach-5878",
+    "ach-5866",
+    "ach-6018",
+    "ach-5935",
+    "ach-5893",
+    "ach-5894",
+    "ach-5988",
+    "ach-5949",
+    "ach-5933",
+    "ach-5963",
+    "ach-5927",
+    "ach-5898"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5981": {
+   "api": 5981,
+   "name": "Return to A Shattered Nation",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5864": {
+   "api": 5864,
+   "name": "Return to Legacy",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5878": {
+   "api": 5878,
+   "name": "Return to From the Ashes",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5866": {
+   "api": 5866,
+   "name": "Return to Storm Tracking",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6018": {
+   "api": 6018,
+   "name": "Crop Harvester: Jahai Bluffs",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5935": {
+   "api": 5935,
+   "name": "Woodland Management: Jahai Bluffs",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5893": {
+   "api": 5893,
+   "name": "Ore Miner: Jahai Bluffs",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5894": {
+   "api": 5894,
+   "name": "Local Response: Jahai Bluffs",
+   "scope": "ACCOUNT",
+   "tiers": [
+    20
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5988": {
+   "api": 5988,
+   "name": "Bounty Hunter: Jahai Bluffs",
+   "scope": "ACCOUNT",
+   "tiers": [
+    4
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5949": {
+   "api": 5949,
+   "name": "Renowned Hero: Jahai Bluffs",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5933": {
+   "api": 5933,
+   "name": "Reconquer the Displaced Tower",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5963": {
+   "api": 5963,
+   "name": "Revenge of Vemyen",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5927": {
+   "api": 5927,
+   "name": "Revenge of the Death-Branded Shatterer",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5898": {
+   "api": 5898,
+   "name": "Inner Keep Rerunner",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5981": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-88",
+     "unlock:quest-537"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5981",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-306"
+   ]
+  },
+  "gen-5864": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-88",
+     "unlock:quest-538"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5864",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-306"
+   ]
+  },
+  "gen-5878": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-88",
+     "unlock:quest-540"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5878",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-306"
+   ]
+  },
+  "gen-5866": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-88",
+     "unlock:quest-539"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5866",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-306"
+   ]
+  },
+  "gen-6018": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-88"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6018",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-306"
+   ],
+   "location": "map-1301"
+  },
+  "gen-5935": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-88"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5935",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-306"
+   ],
+   "location": "map-1301"
+  },
+  "gen-5893": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-88"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5893",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-306"
+   ],
+   "location": "map-1301"
+  },
+  "gen-5894": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-88"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5894",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-306"
+   ],
+   "location": "map-1301"
+  },
+  "gen-5988": {
+   "type": "BOUNTY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-88"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5988",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-306"
+   ],
+   "location": "map-1301"
+  },
+  "gen-5949": {
+   "type": "HEART",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-88"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5949",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-306"
+   ],
+   "location": "map-1301"
+  },
+  "gen-5933": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-88"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5933",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-306"
+   ],
+   "location": "map-1301"
+  },
+  "gen-5963": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-88"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5963",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-306"
+   ],
+   "location": "point-5963"
+  },
+  "gen-5927": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-88"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5927",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-306"
+   ],
+   "location": "point-5927"
+  },
+  "gen-5898": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-88"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5898",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-306"
+   ],
+   "location": "map-1301"
+  }
+ }
+}

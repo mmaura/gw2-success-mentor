@@ -1,0 +1,417 @@
+{
+ "sources": {
+  "wiki-return-295": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_Echoes_of_the_Past_and_Tangled_Paths",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-16": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-387": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-385": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "story-15": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-383": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-380": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "access-1015": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1015": {
+   "kind": "ZONE",
+   "map": 1015,
+   "waypoints": [
+    1919,
+    1964,
+    1978
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5829": {
+   "api": 5829,
+   "name": "Return to Silverwastes 1",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3,
+    5,
+    7,
+    10
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5776",
+    "ach-5769",
+    "ach-5784",
+    "ach-5803",
+    "ach-5817",
+    "ach-5730",
+    "ach-5808",
+    "ach-5799",
+    "ach-5838",
+    "ach-5765"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5776": {
+   "api": 5776,
+   "name": "Return to Tracking the Aspect Masters",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5769": {
+   "api": 5769,
+   "name": "Return to Into the Labyrinth",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5784": {
+   "api": 5784,
+   "name": "Return to Caithe's Reconnaissance Squad",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5803": {
+   "api": 5803,
+   "name": "Return to Hidden Arcana",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5817": {
+   "api": 5817,
+   "name": "Treasure Hunter: Silverwastes 1",
+   "scope": "ACCOUNT",
+   "tiers": [
+    10
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5730": {
+   "api": 5730,
+   "name": "Crop Harvester: Silverwastes",
+   "scope": "ACCOUNT",
+   "tiers": [
+    20
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5808": {
+   "api": 5808,
+   "name": "Woodland Management: Silverwastes",
+   "scope": "ACCOUNT",
+   "tiers": [
+    50
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5799": {
+   "api": 5799,
+   "name": "Ore Miner: Silverwastes",
+   "scope": "ACCOUNT",
+   "tiers": [
+    50
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5838": {
+   "api": 5838,
+   "name": "Local Response: Silverwastes 1",
+   "scope": "ACCOUNT",
+   "tiers": [
+    10
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5765": {
+   "api": 5765,
+   "name": "Reconquer the Hidden Depths",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5776": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-16",
+     "unlock:quest-387"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5776",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-295"
+   ]
+  },
+  "gen-5769": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-16",
+     "unlock:quest-385"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5769",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-295"
+   ]
+  },
+  "gen-5784": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-15",
+     "unlock:quest-383"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5784",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-295"
+   ]
+  },
+  "gen-5803": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-15",
+     "unlock:quest-380"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5803",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-295"
+   ]
+  },
+  "gen-5817": {
+   "type": "COLLECT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-1015"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5817",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-295"
+   ],
+   "location": "map-1015"
+  },
+  "gen-5730": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-1015"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5730",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-295"
+   ],
+   "location": "map-1015"
+  },
+  "gen-5808": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-1015"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5808",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-295"
+   ],
+   "location": "map-1015"
+  },
+  "gen-5799": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-1015"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5799",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-295"
+   ],
+   "location": "map-1015"
+  },
+  "gen-5838": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-1015"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5838",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-295"
+   ],
+   "location": "map-1015"
+  },
+  "gen-5765": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-1015"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5765",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-295"
+   ],
+   "location": "map-1015"
+  }
+ }
+}

@@ -1,0 +1,382 @@
+{
+ "sources": {
+  "wiki-return-288": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_The_Head_of_the_Snake",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-64": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-456": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-454": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "access-ach-5718": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "access-ach-5764": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1185": {
+   "kind": "ZONE",
+   "map": 1185,
+   "waypoints": [
+    2477,
+    2479,
+    2484
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5756": {
+   "api": 5756,
+   "name": "Return to Lake Doric",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3,
+    5,
+    7,
+    9
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5816",
+    "ach-5825",
+    "ach-5770",
+    "ach-5749",
+    "ach-5792",
+    "ach-5836",
+    "ach-5781",
+    "ach-5718",
+    "ach-5764"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5816": {
+   "api": 5816,
+   "name": "Return to A Meeting of Ministers",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5825": {
+   "api": 5825,
+   "name": "Return to Confessor's End",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5770": {
+   "api": 5770,
+   "name": "Crop Harvester: Lake Doric",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5749": {
+   "api": 5749,
+   "name": "Woodland Management: Lake Doric",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5792": {
+   "api": 5792,
+   "name": "Ore Miner: Lake Doric",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5836": {
+   "api": 5836,
+   "name": "Local Response: Lake Doric",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5781": {
+   "api": 5781,
+   "name": "Revenge of the High Sage",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5718": {
+   "api": 5718,
+   "name": "Revisiting the Hidden Grove",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5764": {
+   "api": 5764,
+   "name": "Reconquer the Trap Maze",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5816": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-64",
+     "unlock:quest-456"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5816",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-288"
+   ]
+  },
+  "gen-5825": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-64",
+     "unlock:quest-454"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5825",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-288"
+   ]
+  },
+  "gen-5770": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-64"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5770",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-288"
+   ],
+   "location": "map-1185"
+  },
+  "gen-5749": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-64"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5749",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-288"
+   ],
+   "location": "map-1185"
+  },
+  "gen-5792": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-64"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5792",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-288"
+   ],
+   "location": "map-1185"
+  },
+  "gen-5836": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-64"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5836",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-288"
+   ],
+   "location": "map-1185"
+  },
+  "gen-5781": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-64"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5781",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-288"
+   ],
+   "location": "map-1185"
+  },
+  "gen-5718": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:access-ach-5718"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5718",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-288"
+   ]
+  },
+  "gen-5764": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:access-ach-5764"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5764",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-288"
+   ]
+  }
+ }
+}

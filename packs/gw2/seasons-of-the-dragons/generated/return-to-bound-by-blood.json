@@ -1,0 +1,658 @@
+{
+ "sources": {
+  "wiki-return-299": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_Bound_by_Blood",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5968": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/A_Concert_for_the_Ages",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-6012": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/The_Ooze_Pit_Trials",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-91": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-553": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-557": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-556": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-555": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1330": {
+   "kind": "ZONE",
+   "map": 1330,
+   "waypoints": [
+    3064,
+    3086,
+    3099
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "point-5968": {
+   "kind": "POINT",
+   "map": 1330,
+   "coord": [
+    61878.0,
+    19456.0
+   ],
+   "waypoints": [
+    3064
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5968"
+   ]
+  },
+  "point-6012": {
+   "kind": "POINT",
+   "map": 1330,
+   "coord": [
+    61152.0,
+    19773.0
+   ],
+   "waypoints": [
+    3064
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-6012"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5888": {
+   "api": 5888,
+   "name": "Return to Grothmar Valley",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3,
+    7,
+    11,
+    15
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-6008",
+    "ach-5958",
+    "ach-5994",
+    "ach-5954",
+    "ach-5931",
+    "ach-5923",
+    "ach-6015",
+    "ach-5897",
+    "ach-5962",
+    "ach-5968",
+    "ach-6020",
+    "ach-6012",
+    "ach-5978",
+    "ach-5946",
+    "ach-5943",
+    "ach-5872"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-6008": {
+   "api": 6008,
+   "name": "Return to Coming Home",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5958": {
+   "api": 5958,
+   "name": "Return to Bad Blood",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5994": {
+   "api": 5994,
+   "name": "Return to Deeper and Deeper",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5954": {
+   "api": 5954,
+   "name": "Return to A Race to Arms",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5931": {
+   "api": 5931,
+   "name": "Crop Harvester: Grothmar Valley",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5923": {
+   "api": 5923,
+   "name": "Woodland Management: Grothmar Valley",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6015": {
+   "api": 6015,
+   "name": "Ore Miner: Grothmar Valley",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5897": {
+   "api": 5897,
+   "name": "Local Response: Grothmar Valley",
+   "scope": "ACCOUNT",
+   "tiers": [
+    20
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5962": {
+   "api": 5962,
+   "name": "Revenge of the Flame Effigy",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5968": {
+   "api": 5968,
+   "name": "Revenge of the Metal Legion",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6020": {
+   "api": 6020,
+   "name": "Revenge of Murakai",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6012": {
+   "api": 6012,
+   "name": "Revenge of the Ooze",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5978": {
+   "api": 5978,
+   "name": "Practiced Seeker",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5946": {
+   "api": 5946,
+   "name": "Gauntlet Reclaimer",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5943": {
+   "api": 5943,
+   "name": "Course Favorite: Grothmar Valley",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5872": {
+   "api": 5872,
+   "name": "(Bonus) Strike Back: Shiverpeaks Pass",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-6008": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-91",
+     "unlock:quest-553"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6008",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ]
+  },
+  "gen-5958": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-91",
+     "unlock:quest-557"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5958",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ]
+  },
+  "gen-5994": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-91",
+     "unlock:quest-556"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5994",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ]
+  },
+  "gen-5954": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-91",
+     "unlock:quest-555"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5954",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ]
+  },
+  "gen-5931": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-91"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5931",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ],
+   "location": "map-1330"
+  },
+  "gen-5923": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-91"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5923",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ],
+   "location": "map-1330"
+  },
+  "gen-6015": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-91"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6015",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ],
+   "location": "map-1330"
+  },
+  "gen-5897": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-91"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5897",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ],
+   "location": "map-1330"
+  },
+  "gen-5962": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-91"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5962",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ],
+   "location": "map-1330"
+  },
+  "gen-5968": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-91"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5968",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ],
+   "location": "point-5968"
+  },
+  "gen-6020": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-91"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6020",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ],
+   "location": "map-1330"
+  },
+  "gen-6012": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-91"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6012",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ],
+   "location": "point-6012"
+  },
+  "gen-5978": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-91"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5978",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ],
+   "location": "map-1330"
+  },
+  "gen-5946": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-91"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5946",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ],
+   "location": "map-1330"
+  },
+  "gen-5943": {
+   "type": "ADVENTURE",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-91"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5943",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ],
+   "location": "map-1330"
+  },
+  "gen-5872": {
+   "type": "STRIKE",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-91"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5872",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-299"
+   ],
+   "location": "map-1330"
+  }
+ }
+}

@@ -1,0 +1,810 @@
+{
+ "sources": {
+  "wiki-return-308": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_Champions",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-98": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-595": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-599": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-611": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-598": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "access-ach-5966": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-54": {
+   "kind": "ZONE",
+   "map": 54,
+   "waypoints": [
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    117,
+    118,
+    1785
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "map-35": {
+   "kind": "ZONE",
+   "map": 35,
+   "waypoints": [
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    1198,
+    1199,
+    1200,
+    1201,
+    1202,
+    1203,
+    1271
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "map-24": {
+   "kind": "ZONE",
+   "map": 24,
+   "waypoints": [
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    237,
+    238,
+    395,
+    396,
+    397,
+    398,
+    399,
+    400,
+    401,
+    402,
+    403,
+    404,
+    923,
+    972,
+    973,
+    1026
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "map-21": {
+   "kind": "ZONE",
+   "map": 21,
+   "waypoints": [
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    330,
+    331,
+    332,
+    333,
+    334,
+    335,
+    336,
+    337,
+    1084,
+    1085,
+    1086
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "map-1310": {
+   "kind": "ZONE",
+   "map": 1310,
+   "waypoints": [
+    2982,
+    3001,
+    3002,
+    3003
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "map-1185": {
+   "kind": "ZONE",
+   "map": 1185,
+   "waypoints": [
+    2477,
+    2479,
+    2484
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "map-31": {
+   "kind": "ZONE",
+   "map": 31,
+   "waypoints": [
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187,
+    188,
+    189,
+    190,
+    191,
+    192,
+    193,
+    194,
+    959,
+    960,
+    1791
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "map-34": {
+   "kind": "ZONE",
+   "map": 34,
+   "waypoints": [
+    308,
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    315,
+    316,
+    317,
+    318,
+    319,
+    320,
+    321,
+    322,
+    844,
+    1345,
+    1534
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "map-73": {
+   "kind": "ZONE",
+   "map": 73,
+   "waypoints": [
+    419,
+    420,
+    421,
+    422,
+    423,
+    424,
+    425,
+    426,
+    427,
+    428,
+    429,
+    430,
+    431,
+    432,
+    1035
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "map-22": {
+   "kind": "ZONE",
+   "map": 22,
+   "waypoints": [
+    534,
+    535,
+    536,
+    537,
+    538,
+    539,
+    540,
+    541,
+    542,
+    543,
+    544,
+    545,
+    546,
+    547,
+    548,
+    549,
+    550,
+    1344
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5861": {
+   "api": 5861,
+   "name": "Return to the Dragonstorm",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3,
+    7,
+    11,
+    15
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-6009",
+    "ach-5989",
+    "ach-5934",
+    "ach-6011",
+    "ach-5967",
+    "ach-5980",
+    "ach-5892",
+    "ach-5920",
+    "ach-5982",
+    "ach-6010",
+    "ach-5951",
+    "ach-5944",
+    "ach-5952",
+    "ach-6025",
+    "ach-5966"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-6009": {
+   "api": 6009,
+   "name": "Return to Primordus Rising",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5989": {
+   "api": 5989,
+   "name": "Return to Wildfire",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5934": {
+   "api": 5934,
+   "name": "Return to Dragonstorm",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6011": {
+   "api": 6011,
+   "name": "Return to Champion's End",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5967": {
+   "api": 5967,
+   "name": "Second Response: Brisban Wildlands",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5980": {
+   "api": 5980,
+   "name": "Second Response: Metrica Province",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5892": {
+   "api": 5892,
+   "name": "Second Response: Gendarran Fields",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5920": {
+   "api": 5920,
+   "name": "Second Response: Fields of Ruin",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5982": {
+   "api": 5982,
+   "name": "Second Response: Thunderhead Keep",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6010": {
+   "api": 6010,
+   "name": "Second Response: Lake Doric",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5951": {
+   "api": 5951,
+   "name": "Second Response: Snowden Drifts",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5944": {
+   "api": 5944,
+   "name": "Second Response: Caledon Forest",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5952": {
+   "api": 5952,
+   "name": "Second Response: Bloodtide Coast",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6025": {
+   "api": 6025,
+   "name": "Second Response: Fireheart Rise",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5966": {
+   "api": 5966,
+   "name": "Revenge of the Dragons",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-6009": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-98",
+     "unlock:quest-595"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6009",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ]
+  },
+  "gen-5989": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-98",
+     "unlock:quest-599"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5989",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ]
+  },
+  "gen-5934": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-98",
+     "unlock:quest-611"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5934",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ]
+  },
+  "gen-6011": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-98",
+     "unlock:quest-598"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6011",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ]
+  },
+  "gen-5967": {
+   "type": "MISSION",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-98"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5967",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ],
+   "location": "map-54"
+  },
+  "gen-5980": {
+   "type": "MISSION",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-98"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5980",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ],
+   "location": "map-35"
+  },
+  "gen-5892": {
+   "type": "MISSION",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-98"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5892",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ],
+   "location": "map-24"
+  },
+  "gen-5920": {
+   "type": "MISSION",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-98"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5920",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ],
+   "location": "map-21"
+  },
+  "gen-5982": {
+   "type": "MISSION",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-98"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5982",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ],
+   "location": "map-1310"
+  },
+  "gen-6010": {
+   "type": "MISSION",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-98"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6010",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ],
+   "location": "map-1185"
+  },
+  "gen-5951": {
+   "type": "MISSION",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-98"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5951",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ],
+   "location": "map-31"
+  },
+  "gen-5944": {
+   "type": "MISSION",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-98"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5944",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ],
+   "location": "map-34"
+  },
+  "gen-5952": {
+   "type": "MISSION",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-98"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5952",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ],
+   "location": "map-73"
+  },
+  "gen-6025": {
+   "type": "MISSION",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-98"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6025",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ],
+   "location": "map-22"
+  },
+  "gen-5966": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:access-ach-5966"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5966",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-308"
+   ]
+  }
+ }
+}

@@ -1,0 +1,466 @@
+{
+ "sources": {
+  "wiki-return-305": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_No_Quarter",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-6022": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Defeat_Vishen,_Nicabar,_and_Ranoah,_and_seize_control_of_the_bridge",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-96": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-571": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-573": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-575": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "story-97": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1371": {
+   "kind": "ZONE",
+   "map": 1371,
+   "waypoints": [
+    3172,
+    3186
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "point-6022": {
+   "kind": "POINT",
+   "map": 1371,
+   "coord": [
+    51338.0,
+    20640.0
+   ],
+   "waypoints": [
+    3172
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-6022"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5869": {
+   "api": 5869,
+   "name": "Return to Drizzlewood Coast 1",
+   "scope": "ACCOUNT",
+   "tiers": [
+    2,
+    4,
+    6,
+    9
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5876",
+    "ach-5914",
+    "ach-6001",
+    "ach-5911",
+    "ach-5973",
+    "ach-5993",
+    "ach-5885",
+    "ach-6006",
+    "ach-6022",
+    "ach-5925"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5876": {
+   "api": 5876,
+   "name": "Return to Pointed Parley",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5914": {
+   "api": 5914,
+   "name": "Return to Snapping Steel",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6001": {
+   "api": 6001,
+   "name": "Return to Turnabout",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5911": {
+   "api": 5911,
+   "name": "Crop Harvester: Drizzlewood Coast",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5973": {
+   "api": 5973,
+   "name": "Ore Miner: Drizzlewood Coast",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5993": {
+   "api": 5993,
+   "name": "Woodland Management: Drizzlewood Coast",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5885": {
+   "api": 5885,
+   "name": "Local Response: Drizzlewood Coast 1",
+   "scope": "ACCOUNT",
+   "tiers": [
+    20
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6006": {
+   "api": 6006,
+   "name": "Treasure Hunter: Drizzlewood Coast",
+   "scope": "ACCOUNT",
+   "tiers": [
+    12
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6022": {
+   "api": 6022,
+   "name": "Revenge at Wolf's Crossing",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5925": {
+   "api": 5925,
+   "name": "(Bonus) Strike Back: Cold War",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5876": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-96",
+     "unlock:quest-571"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5876",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-305"
+   ]
+  },
+  "gen-5914": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-96",
+     "unlock:quest-573"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5914",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-305"
+   ]
+  },
+  "gen-6001": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-96",
+     "unlock:quest-575"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6001",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-305"
+   ]
+  },
+  "gen-5911": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-96",
+       "unlock:story-97"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5911",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-305"
+   ],
+   "location": "map-1371"
+  },
+  "gen-5973": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-96",
+       "unlock:story-97"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5973",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-305"
+   ],
+   "location": "map-1371"
+  },
+  "gen-5993": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-96",
+       "unlock:story-97"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5993",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-305"
+   ],
+   "location": "map-1371"
+  },
+  "gen-5885": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-96",
+       "unlock:story-97"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5885",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-305"
+   ],
+   "location": "map-1371"
+  },
+  "gen-6006": {
+   "type": "COLLECT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-96",
+       "unlock:story-97"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6006",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-305"
+   ],
+   "location": "map-1371"
+  },
+  "gen-6022": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-96",
+       "unlock:story-97"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6022",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-305"
+   ],
+   "location": "point-6022"
+  },
+  "gen-5925": {
+   "type": "STRIKE",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-96",
+       "unlock:story-97"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5925",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-305"
+   ],
+   "location": "map-1371"
+  }
+ }
+}

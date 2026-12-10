@@ -1,0 +1,411 @@
+{
+ "sources": {
+  "wiki-return-300": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_Long_Live_the_Lich",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-87": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-529": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-527": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-532": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "access-ach-5875": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1288": {
+   "kind": "ZONE",
+   "map": 1288,
+   "waypoints": [
+    2896,
+    2903
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-6005": {
+   "api": 6005,
+   "name": "Return to the Domain of Kourna",
+   "scope": "ACCOUNT",
+   "tiers": [
+    2,
+    4,
+    7,
+    10
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5915",
+    "ach-6002",
+    "ach-6021",
+    "ach-5889",
+    "ach-5899",
+    "ach-5945",
+    "ach-5932",
+    "ach-6026",
+    "ach-5947",
+    "ach-5875"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5915": {
+   "api": 5915,
+   "name": "Return to Seized",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6002": {
+   "api": 6002,
+   "name": "Return to Forearmed Is Forewarned",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6021": {
+   "api": 6021,
+   "name": "Return to Be My Guest",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5889": {
+   "api": 5889,
+   "name": "Crop Harvester: Domain of Kourna",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5899": {
+   "api": 5899,
+   "name": "Woodland Management: Domain of Kourna",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5945": {
+   "api": 5945,
+   "name": "Ore Miner: Domain of Kourna",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5932": {
+   "api": 5932,
+   "name": "Local Response: Domain of Kourna",
+   "scope": "ACCOUNT",
+   "tiers": [
+    20
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6026": {
+   "api": 6026,
+   "name": "Bounty Hunter: Domain of Kourna",
+   "scope": "ACCOUNT",
+   "tiers": [
+    5
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5947": {
+   "api": 5947,
+   "name": "Renowned Hero: Domain of Kourna",
+   "scope": "ACCOUNT",
+   "tiers": [
+    5
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5875": {
+   "api": 5875,
+   "name": "Revenge of the Pestilent Golem",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5915": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-87",
+     "unlock:quest-529"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5915",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-300"
+   ]
+  },
+  "gen-6002": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-87",
+     "unlock:quest-527"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6002",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-300"
+   ]
+  },
+  "gen-6021": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-87",
+     "unlock:quest-532"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6021",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-300"
+   ]
+  },
+  "gen-5889": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-87"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5889",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-300"
+   ],
+   "location": "map-1288"
+  },
+  "gen-5899": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-87"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5899",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-300"
+   ],
+   "location": "map-1288"
+  },
+  "gen-5945": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-87"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5945",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-300"
+   ],
+   "location": "map-1288"
+  },
+  "gen-5932": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-87"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5932",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-300"
+   ],
+   "location": "map-1288"
+  },
+  "gen-6026": {
+   "type": "BOUNTY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-87"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6026",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-300"
+   ],
+   "location": "map-1288"
+  },
+  "gen-5947": {
+   "type": "HEART",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-87"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5947",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-300"
+   ],
+   "location": "map-1288"
+  },
+  "gen-5875": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:access-ach-5875"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5875",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-300"
+   ]
+  }
+ }
+}

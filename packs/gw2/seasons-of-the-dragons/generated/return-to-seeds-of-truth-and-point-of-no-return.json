@@ -1,0 +1,409 @@
+{
+ "sources": {
+  "wiki-return-286": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_Seeds_of_Truth_and_Point_of_No_Return",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5750": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Mordrem_Vinewrath",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-17": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-389": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-390": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "story-18": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-391": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-392": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-393": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "access-1015": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1015": {
+   "kind": "ZONE",
+   "map": 1015,
+   "waypoints": [
+    1919,
+    1964,
+    1978
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "point-5750": {
+   "kind": "POINT",
+   "map": 1015,
+   "coord": [
+    38114.0,
+    31184.0
+   ],
+   "waypoints": [
+    1978
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5750"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5758": {
+   "api": 5758,
+   "name": "Return to Silverwastes 2",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3,
+    5,
+    7,
+    9
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5761",
+    "ach-5754",
+    "ach-5801",
+    "ach-5841",
+    "ach-5768",
+    "ach-5752",
+    "ach-5726",
+    "ach-5782",
+    "ach-5750"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5761": {
+   "api": 5761,
+   "name": "Return to Meeting the Asura",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5754": {
+   "api": 5754,
+   "name": "Return to No Refuge",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5801": {
+   "api": 5801,
+   "name": "Return to Arcana Obscura",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5841": {
+   "api": 5841,
+   "name": "Return to Pact Assaulted",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5768": {
+   "api": 5768,
+   "name": "Return to The Mystery Cave",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5752": {
+   "api": 5752,
+   "name": "Treasure Hunter: Silverwastes 2",
+   "scope": "ACCOUNT",
+   "tiers": [
+    10
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5726": {
+   "api": 5726,
+   "name": "Local Response: Silverwastes 2",
+   "scope": "ACCOUNT",
+   "tiers": [
+    10
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5782": {
+   "api": 5782,
+   "name": "Reconquer the Retrospective Runaround",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5750": {
+   "api": 5750,
+   "name": "Revenge of the Vinewrath",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5761": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-17",
+     "unlock:quest-389"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5761",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-286"
+   ]
+  },
+  "gen-5754": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-17",
+     "unlock:quest-390"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5754",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-286"
+   ]
+  },
+  "gen-5801": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-18",
+     "unlock:quest-391"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5801",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-286"
+   ]
+  },
+  "gen-5841": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-18",
+     "unlock:quest-392"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5841",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-286"
+   ]
+  },
+  "gen-5768": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-18",
+     "unlock:quest-393"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5768",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-286"
+   ]
+  },
+  "gen-5752": {
+   "type": "COLLECT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-1015",
+     "objective:ach-5817"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5752",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-286"
+   ],
+   "location": "map-1015"
+  },
+  "gen-5726": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-1015",
+     "objective:ach-5838"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5726",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-286"
+   ],
+   "location": "map-1015"
+  },
+  "gen-5782": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-1015"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5782",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-286"
+   ],
+   "location": "map-1015"
+  },
+  "gen-5750": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-1015"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5750",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-286"
+   ],
+   "location": "point-5750"
+  }
+ }
+}

@@ -1,0 +1,568 @@
+{
+ "sources": {
+  "wiki-return-309": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_A_Bug_in_the_System",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5917": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/The_Specimen_Chamber",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-86": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-526": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-525": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-521": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-513": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1271": {
+   "kind": "ZONE",
+   "map": 1271,
+   "waypoints": [
+    2853,
+    2883
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "point-5917": {
+   "kind": "POINT",
+   "map": 1271,
+   "coord": [
+    53686.0,
+    57883.0
+   ],
+   "waypoints": [
+    2853
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5917"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5884": {
+   "api": 5884,
+   "name": "Return to the Sandswept Isles",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3,
+    6,
+    10,
+    14
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5975",
+    "ach-5953",
+    "ach-5905",
+    "ach-5868",
+    "ach-5992",
+    "ach-5938",
+    "ach-5928",
+    "ach-5867",
+    "ach-5969",
+    "ach-5896",
+    "ach-5918",
+    "ach-5910",
+    "ach-5917",
+    "ach-5919"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5975": {
+   "api": 5975,
+   "name": "Return to Tracking the Scientist",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5953": {
+   "api": 5953,
+   "name": "Return to The Test Subject",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5905": {
+   "api": 5905,
+   "name": "Return to A Kindness Repaid",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5868": {
+   "api": 5868,
+   "name": "Return to The Charge",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5992": {
+   "api": 5992,
+   "name": "Crop Harvester: Sandswept Isles",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5938": {
+   "api": 5938,
+   "name": "Woodland Management: Sandswept Isles",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5928": {
+   "api": 5928,
+   "name": "Ore Miner: Sandswept Isles",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5867": {
+   "api": 5867,
+   "name": "Local Response: Sandswept Isles",
+   "scope": "ACCOUNT",
+   "tiers": [
+    20
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5969": {
+   "api": 5969,
+   "name": "Adventurous Spirit: Sandswept Isles",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5896": {
+   "api": 5896,
+   "name": "Bounty Hunter: Sandswept Isles",
+   "scope": "ACCOUNT",
+   "tiers": [
+    12
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5918": {
+   "api": 5918,
+   "name": "Renowned Hero: Sandswept Isles",
+   "scope": "ACCOUNT",
+   "tiers": [
+    4
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5910": {
+   "api": 5910,
+   "name": "Revenge of Zohaqan",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5917": {
+   "api": 5917,
+   "name": "Revenge of Kuda",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5919": {
+   "api": 5919,
+   "name": "Course Favorite: Sandswept Isles",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5975": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-86",
+     "unlock:quest-526"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5975",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-309"
+   ]
+  },
+  "gen-5953": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-86",
+     "unlock:quest-525"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5953",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-309"
+   ]
+  },
+  "gen-5905": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-86",
+     "unlock:quest-521"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5905",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-309"
+   ]
+  },
+  "gen-5868": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-86",
+     "unlock:quest-513"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5868",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-309"
+   ]
+  },
+  "gen-5992": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-86"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5992",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-309"
+   ],
+   "location": "map-1271"
+  },
+  "gen-5938": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-86"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5938",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-309"
+   ],
+   "location": "map-1271"
+  },
+  "gen-5928": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-86"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5928",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-309"
+   ],
+   "location": "map-1271"
+  },
+  "gen-5867": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-86"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5867",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-309"
+   ],
+   "location": "map-1271"
+  },
+  "gen-5969": {
+   "type": "ADVENTURE",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-86"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5969",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-309"
+   ],
+   "location": "map-1271"
+  },
+  "gen-5896": {
+   "type": "BOUNTY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-86"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5896",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-309"
+   ],
+   "location": "map-1271"
+  },
+  "gen-5918": {
+   "type": "HEART",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-86"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5918",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-309"
+   ],
+   "location": "map-1271"
+  },
+  "gen-5910": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-86"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5910",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-309"
+   ],
+   "location": "map-1271"
+  },
+  "gen-5917": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-86"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5917",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-309"
+   ],
+   "location": "point-5917"
+  },
+  "gen-5919": {
+   "type": "ADVENTURE",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-86"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5919",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-309"
+   ],
+   "location": "map-1271"
+  }
+ }
+}

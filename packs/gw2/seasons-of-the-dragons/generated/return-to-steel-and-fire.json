@@ -1,0 +1,375 @@
+{
+ "sources": {
+  "wiki-return-301": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_Steel_and_Fire",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-95": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-570": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-569": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "access-ach-5883": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "access-ach-5871": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "access-ach-5957": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1370": {
+   "kind": "ZONE",
+   "map": 1370,
+   "waypoints": [
+    3081
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5886": {
+   "api": 5886,
+   "name": "Return to the Eye of the North",
+   "scope": "ACCOUNT",
+   "tiers": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5985",
+    "ach-5900",
+    "ach-5974",
+    "ach-5987",
+    "ach-6016",
+    "ach-5937",
+    "ach-5883",
+    "ach-5871",
+    "ach-5957"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5985": {
+   "api": 5985,
+   "name": "Return to Forging Steel",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5900": {
+   "api": 5900,
+   "name": "Return to Darkrime Delves",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5974": {
+   "api": 5974,
+   "name": "Crop Harvester: Forging Steel",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5987": {
+   "api": 5987,
+   "name": "Woodland Management: Forging Steel",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6016": {
+   "api": 6016,
+   "name": "Ore Miner: Forging Steel",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5937": {
+   "api": 5937,
+   "name": "Local Response: Forging Steel",
+   "scope": "ACCOUNT",
+   "tiers": [
+    20
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5883": {
+   "api": 5883,
+   "name": "Back to the Past",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5871": {
+   "api": 5871,
+   "name": "Treasure Hunter: Darkrime Delves",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5957": {
+   "api": 5957,
+   "name": "(Bonus) Strike Back: Rally at the Eye",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5985": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-95",
+     "unlock:quest-570"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5985",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-301"
+   ]
+  },
+  "gen-5900": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-95",
+     "unlock:quest-569"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5900",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-301"
+   ]
+  },
+  "gen-5974": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5974",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-301"
+   ]
+  },
+  "gen-5987": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5987",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-301"
+   ]
+  },
+  "gen-6016": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6016",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-301"
+   ]
+  },
+  "gen-5937": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5937",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-301"
+   ]
+  },
+  "gen-5883": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:access-ach-5883"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5883",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-301"
+   ],
+   "location": "map-1370"
+  },
+  "gen-5871": {
+   "type": "COLLECT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:access-ach-5871"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5871",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-301"
+   ]
+  },
+  "gen-5957": {
+   "type": "STRIKE",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:access-ach-5957"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5957",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-301"
+   ]
+  }
+ }
+}

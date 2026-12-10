@@ -1,0 +1,488 @@
+{
+ "sources": {
+  "wiki-return-302": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_Jormag_Rising",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5874": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Destroy_the_Ruinbringer",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5972": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Flight_of_the_Eagle_Spirit",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5984": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/The_Ox%27s_Yoke",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5996": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Arena_of_the_Wolverine",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-97": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-576": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-579": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-580": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "story-96": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1371": {
+   "kind": "ZONE",
+   "map": 1371,
+   "waypoints": [
+    3172,
+    3186
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "point-5874": {
+   "kind": "POINT",
+   "map": 1371,
+   "coord": [
+    50945.0,
+    18211.0
+   ],
+   "waypoints": [
+    3186
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5874"
+   ]
+  },
+  "point-5972": {
+   "kind": "POINT",
+   "map": 1371,
+   "coord": [
+    51899.7,
+    19052.3
+   ],
+   "waypoints": [
+    3186
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5972"
+   ]
+  },
+  "point-5984": {
+   "kind": "POINT",
+   "map": 1371,
+   "coord": [
+    50674.6,
+    19308.4
+   ],
+   "waypoints": [
+    3186
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5984"
+   ]
+  },
+  "point-5996": {
+   "kind": "POINT",
+   "map": 1371,
+   "coord": [
+    51757.2,
+    19485.1
+   ],
+   "waypoints": [
+    3186
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5996"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5926": {
+   "api": 5926,
+   "name": "Return to Drizzlewood Coast 2",
+   "scope": "ACCOUNT",
+   "tiers": [
+    2,
+    4,
+    6,
+    9
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5913",
+    "ach-5965",
+    "ach-5940",
+    "ach-5998",
+    "ach-5874",
+    "ach-5970",
+    "ach-5972",
+    "ach-5984",
+    "ach-5996"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5913": {
+   "api": 5913,
+   "name": "Return to Behind Enemy Lines",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5965": {
+   "api": 5965,
+   "name": "Return to A Simple Negotiation",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5940": {
+   "api": 5940,
+   "name": "Return to One Charr, One Dragon, One Champion",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5998": {
+   "api": 5998,
+   "name": "Local Response: Drizzlewood Coast 2",
+   "scope": "ACCOUNT",
+   "tiers": [
+    20
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5874": {
+   "api": 5874,
+   "name": "Revenge of the Ruinbringer",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5970": {
+   "api": 5970,
+   "name": "Revenge of the Claw of Jormag",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5972": {
+   "api": 5972,
+   "name": "Adventurous Spirit: Flight of the Eagle Spirit",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5984": {
+   "api": 5984,
+   "name": "Adventurous Spirit: The Ox's Yoke",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5996": {
+   "api": 5996,
+   "name": "Adventurous Spirit: Arena of the Wolverine",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5913": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-97",
+     "unlock:quest-576"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5913",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-302"
+   ]
+  },
+  "gen-5965": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-97",
+     "unlock:quest-579"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5965",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-302"
+   ]
+  },
+  "gen-5940": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-97",
+     "unlock:quest-580"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5940",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-302"
+   ]
+  },
+  "gen-5998": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-96",
+       "unlock:story-97"
+      ]
+     },
+     "objective:ach-5885"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5998",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-302"
+   ],
+   "location": "map-1371"
+  },
+  "gen-5874": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-96",
+       "unlock:story-97"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5874",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-302"
+   ],
+   "location": "point-5874"
+  },
+  "gen-5970": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-96",
+       "unlock:story-97"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5970",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-302"
+   ],
+   "location": "map-1371"
+  },
+  "gen-5972": {
+   "type": "ADVENTURE",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-96",
+       "unlock:story-97"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5972",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-302"
+   ],
+   "location": "point-5972"
+  },
+  "gen-5984": {
+   "type": "ADVENTURE",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-96",
+       "unlock:story-97"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5984",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-302"
+   ],
+   "location": "point-5984"
+  },
+  "gen-5996": {
+   "type": "ADVENTURE",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-96",
+       "unlock:story-97"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5996",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-302"
+   ],
+   "location": "point-5996"
+  }
+ }
+}

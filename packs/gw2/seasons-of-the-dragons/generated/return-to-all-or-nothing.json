@@ -1,0 +1,517 @@
+{
+ "sources": {
+  "wiki-return-307": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_All_or_Nothing",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5909": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Defeat_the_Wrathbringer",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5873": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Defeat_Sulypix_before_it_drains_your_reclaimed_oil",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-89": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-543": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-545": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-542": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1310": {
+   "kind": "ZONE",
+   "map": 1310,
+   "waypoints": [
+    2982,
+    3001,
+    3002,
+    3003
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "point-5909": {
+   "kind": "POINT",
+   "map": 1310,
+   "coord": [
+    58736.0,
+    35247.0
+   ],
+   "waypoints": [
+    3003
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5909"
+   ]
+  },
+  "point-5873": {
+   "kind": "POINT",
+   "map": 1310,
+   "coord": [
+    57036.0,
+    38331.0
+   ],
+   "waypoints": [
+    2982
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5873"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-6023": {
+   "api": 6023,
+   "name": "Return to Thunderhead Peaks",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3,
+    6,
+    9,
+    12
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-6013",
+    "ach-5904",
+    "ach-5895",
+    "ach-5870",
+    "ach-5941",
+    "ach-6004",
+    "ach-5955",
+    "ach-6017",
+    "ach-5979",
+    "ach-5959",
+    "ach-5909",
+    "ach-5873"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-6013": {
+   "api": 6013,
+   "name": "Return to Scion & Champion",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5904": {
+   "api": 5904,
+   "name": "Return to The Crystal Blooms",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5895": {
+   "api": 5895,
+   "name": "Return to The Crystal Dragon",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5870": {
+   "api": 5870,
+   "name": "Crop Harvester: Thunderhead Peaks",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5941": {
+   "api": 5941,
+   "name": "Woodland Management: Thunderhead Peaks",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6004": {
+   "api": 6004,
+   "name": "Ore Miner: Thunderhead Peaks",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5955": {
+   "api": 5955,
+   "name": "Local Response: Thunderhead Peaks",
+   "scope": "ACCOUNT",
+   "tiers": [
+    20
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6017": {
+   "api": 6017,
+   "name": "Adventurous Spirit: Thunderhead Peaks",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5979": {
+   "api": 5979,
+   "name": "Treasure Hunter: Thunderhead Peaks",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5959": {
+   "api": 5959,
+   "name": "Renowned Hero: Thunderhead Peaks",
+   "scope": "ACCOUNT",
+   "tiers": [
+    4
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5909": {
+   "api": 5909,
+   "name": "Revenge of the Wrathbringer",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5873": {
+   "api": 5873,
+   "name": "Revenge of Sulypix",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-6013": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-89",
+     "unlock:quest-543"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6013",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-307"
+   ]
+  },
+  "gen-5904": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-89",
+     "unlock:quest-545"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5904",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-307"
+   ]
+  },
+  "gen-5895": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-89",
+     "unlock:quest-542"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5895",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-307"
+   ]
+  },
+  "gen-5870": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-89"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5870",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-307"
+   ],
+   "location": "map-1310"
+  },
+  "gen-5941": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-89"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5941",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-307"
+   ],
+   "location": "map-1310"
+  },
+  "gen-6004": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-89"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6004",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-307"
+   ],
+   "location": "map-1310"
+  },
+  "gen-5955": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-89"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5955",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-307"
+   ],
+   "location": "map-1310"
+  },
+  "gen-6017": {
+   "type": "ADVENTURE",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-89"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6017",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-307"
+   ],
+   "location": "map-1310"
+  },
+  "gen-5979": {
+   "type": "COLLECT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-89"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5979",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-307"
+   ],
+   "location": "map-1310"
+  },
+  "gen-5959": {
+   "type": "HEART",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-89"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5959",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-307"
+   ],
+   "location": "map-1310"
+  },
+  "gen-5909": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-89"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5909",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-307"
+   ],
+   "location": "point-5909"
+  },
+  "gen-5873": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-89"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5873",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-307"
+   ],
+   "location": "point-5873"
+  }
+ }
+}

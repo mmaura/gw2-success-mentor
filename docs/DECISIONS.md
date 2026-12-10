@@ -57,6 +57,9 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D49 | 2026-12-10 | La Maîtrise « Hors des ombres » (3050) entre dans le pack *Saisons des dragons* comme objectif facultatif. | D47, VISION |
 | D50 | 2026-12-10 | Tranche Q36 : une contribution peut viser un élément précis d'un succès dont l'API décrit les éléments (`bits` de la définition). Un élément est fait si le compte le liste ou si le succès est achevé ; non lu, il est `UNKNOWN`. Chaque élément a au moins une action. | R15, `model/catalogue.md` |
 | D51 | 2026-12-10 | Contenu validé (D24) : *Return to Out of the Shadows* et Maîtrise « Hors des ombres ». | `packs/gw2/seasons-of-the-dragons/` |
+| D52 | 2026-12-10 | Partie de la phase 3 avancée : générateur de packs en Python sans dépendance (`builder/`). Fichiers générés dans `<pack>/generated/`, jamais modifiés à la main ; les fichiers manuels ne sont jamais écrits par le générateur et l'emportent en cas de conflit. Ce qui n'est pas sourcé est listé dans `generated/REVIEW.md`. | `ROADMAP.md`, I4, D47 |
+| D53 | 2026-12-10 | Allège D24 pour le contenu généré : le propriétaire valide chaque modèle une fois, puis seulement les cas particuliers. | D24, D52 |
+| D54 | 2026-12-10 | Modèles du générateur validés (D53) : histoire, récolte, événements et boss, puzzles et divers, missions instanciées, coffres, courses et aventures, cœurs et primes. | `builder/`, D52 |
 
 ## Questions ouvertes
 

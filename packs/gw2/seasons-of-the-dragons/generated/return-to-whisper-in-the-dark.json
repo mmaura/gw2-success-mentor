@@ -1,0 +1,365 @@
+{
+ "sources": {
+  "wiki-return-298": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_Whisper_in_the_Dark",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-93": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-562": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-559": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-561": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1343": {
+   "kind": "ZONE",
+   "map": 1343,
+   "waypoints": [
+    3111,
+    3129
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5991": {
+   "api": 5991,
+   "name": "Return to Bjora Marches 1",
+   "scope": "ACCOUNT",
+   "tiers": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5983",
+    "ach-5881",
+    "ach-5964",
+    "ach-5956",
+    "ach-5936",
+    "ach-5906",
+    "ach-5971",
+    "ach-5903",
+    "ach-5942"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5983": {
+   "api": 5983,
+   "name": "Return to Silence",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5881": {
+   "api": 5881,
+   "name": "Return to What's Left Behind",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5964": {
+   "api": 5964,
+   "name": "Return to The Invitation",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5936": {
+   "api": 5936,
+   "name": "Crop Harvester: Bjora Marches",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5906": {
+   "api": 5906,
+   "name": "Woodland Management: Bjora Marches",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5971": {
+   "api": 5971,
+   "name": "Ore Miner: Bjora Marches",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5903": {
+   "api": 5903,
+   "name": "Revenge of the Icebrood Construct",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5942": {
+   "api": 5942,
+   "name": "(Bonus) Strike Back: Raven Sanctum",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5983": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-93",
+     "unlock:quest-562"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5983",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-298"
+   ]
+  },
+  "gen-5881": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-93",
+     "unlock:quest-559"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5881",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-298"
+   ]
+  },
+  "gen-5964": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-93",
+     "unlock:quest-561"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5964",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-298"
+   ]
+  },
+  "gen-5936": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-93",
+       "unlock:lws5-2"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5936",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-298"
+   ],
+   "location": "map-1343"
+  },
+  "gen-5906": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-93",
+       "unlock:lws5-2"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5906",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-298"
+   ],
+   "location": "map-1343"
+  },
+  "gen-5971": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-93",
+       "unlock:lws5-2"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5971",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-298"
+   ],
+   "location": "map-1343"
+  },
+  "gen-5903": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-93",
+       "unlock:lws5-2"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5903",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-298"
+   ],
+   "location": "map-1343"
+  },
+  "gen-5942": {
+   "type": "STRIKE",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     {
+      "any": [
+       "unlock:story-93",
+       "unlock:lws5-2"
+      ]
+     }
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5942",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-298"
+   ],
+   "location": "map-1343"
+  }
+ }
+}

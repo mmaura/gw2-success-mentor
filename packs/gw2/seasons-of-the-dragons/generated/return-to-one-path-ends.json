@@ -1,0 +1,378 @@
+{
+ "sources": {
+  "wiki-return-294": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_One_Path_Ends",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-66": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-469": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-473": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-468": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1203": {
+   "kind": "ZONE",
+   "map": 1203,
+   "waypoints": [
+    2543
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5748": {
+   "api": 5748,
+   "name": "Return to Siren's Landing",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3,
+    5,
+    7,
+    9
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5821",
+    "ach-5795",
+    "ach-5746",
+    "ach-5811",
+    "ach-5824",
+    "ach-5789",
+    "ach-5739",
+    "ach-5815",
+    "ach-5794"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5821": {
+   "api": 5821,
+   "name": "Return to White Mantle Hideout",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5795": {
+   "api": 5795,
+   "name": "Return to Shining Blade Headquarters",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5746": {
+   "api": 5746,
+   "name": "Return to The Last Chance",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5811": {
+   "api": 5811,
+   "name": "Crop Harvester: Siren's Landing",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5824": {
+   "api": 5824,
+   "name": "Woodland Management: Siren's Landing",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5789": {
+   "api": 5789,
+   "name": "Ore Miner: Siren's Landing",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5739": {
+   "api": 5739,
+   "name": "Local Response: Siren's Landing",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5815": {
+   "api": 5815,
+   "name": "Treasure Hunter: Abaddon's Reliquary",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5794": {
+   "api": 5794,
+   "name": "Reconquering Abaddon's Ascent",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5821": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-66",
+     "unlock:quest-469"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5821",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-294"
+   ]
+  },
+  "gen-5795": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-66",
+     "unlock:quest-473"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5795",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-294"
+   ]
+  },
+  "gen-5746": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-66",
+     "unlock:quest-468"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5746",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-294"
+   ]
+  },
+  "gen-5811": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-66"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5811",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-294"
+   ],
+   "location": "map-1203"
+  },
+  "gen-5824": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-66"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5824",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-294"
+   ],
+   "location": "map-1203"
+  },
+  "gen-5789": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-66"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5789",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-294"
+   ],
+   "location": "map-1203"
+  },
+  "gen-5739": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-66"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5739",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-294"
+   ],
+   "location": "map-1203"
+  },
+  "gen-5815": {
+   "type": "COLLECT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-66"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5815",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-294"
+   ],
+   "location": "map-1203"
+  },
+  "gen-5794": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-66"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5794",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-294"
+   ],
+   "location": "map-1203"
+  }
+ }
+}

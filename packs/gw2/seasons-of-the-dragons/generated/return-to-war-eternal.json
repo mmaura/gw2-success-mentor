@@ -1,0 +1,336 @@
+{
+ "sources": {
+  "wiki-return-304": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_War_Eternal",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-90": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-549": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-547": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1317": {
+   "kind": "ZONE",
+   "map": 1317,
+   "waypoints": [
+    3025,
+    3026,
+    3038,
+    3046
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5995": {
+   "api": 5995,
+   "name": "Return to Dragonfall",
+   "scope": "ACCOUNT",
+   "tiers": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5877",
+    "ach-5922",
+    "ach-5921",
+    "ach-5902",
+    "ach-5863",
+    "ach-5939",
+    "ach-6003",
+    "ach-5997"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5877": {
+   "api": 5877,
+   "name": "Return to The End",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5922": {
+   "api": 5922,
+   "name": "Return to Descent",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5921": {
+   "api": 5921,
+   "name": "Crop Harvester: Dragonfall",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5902": {
+   "api": 5902,
+   "name": "Woodland Management: Dragonfall",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5863": {
+   "api": 5863,
+   "name": "Ore Miner: Dragonfall",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5939": {
+   "api": 5939,
+   "name": "Local Response: Dragonfall",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6003": {
+   "api": 6003,
+   "name": "Revenge of Kralkatorrik",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5997": {
+   "api": 5997,
+   "name": "Revenge of the Champions: Dragonfall",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5877": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-90",
+     "unlock:quest-549"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5877",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-304"
+   ]
+  },
+  "gen-5922": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-90",
+     "unlock:quest-547"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5922",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-304"
+   ]
+  },
+  "gen-5921": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-90"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5921",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-304"
+   ],
+   "location": "map-1317"
+  },
+  "gen-5902": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-90"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5902",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-304"
+   ],
+   "location": "map-1317"
+  },
+  "gen-5863": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-90"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5863",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-304"
+   ],
+   "location": "map-1317"
+  },
+  "gen-5939": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-90"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5939",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-304"
+   ],
+   "location": "map-1317"
+  },
+  "gen-6003": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-90"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6003",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-304"
+   ],
+   "location": "map-1317"
+  },
+  "gen-5997": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-90"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5997",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-304"
+   ],
+   "location": "map-1317"
+  }
+ }
+}

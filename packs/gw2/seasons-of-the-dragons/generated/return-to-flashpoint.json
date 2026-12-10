@@ -1,0 +1,382 @@
+{
+ "sources": {
+  "wiki-return-287": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_Flashpoint",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-65": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-466": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-464": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "access-ach-5839": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "access-ach-5800": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1195": {
+   "kind": "ZONE",
+   "map": 1195,
+   "waypoints": [
+    2493,
+    2509,
+    2517
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5751": {
+   "api": 5751,
+   "name": "Return to Draconis Mons",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3,
+    5,
+    7,
+    9
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5818",
+    "ach-5745",
+    "ach-5778",
+    "ach-5826",
+    "ach-5723",
+    "ach-5806",
+    "ach-5839",
+    "ach-5800",
+    "ach-5777"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5818": {
+   "api": 5818,
+   "name": "Return to Taimi's Pet Project",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5745": {
+   "api": 5745,
+   "name": "Return to Heart of the Volcano",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5778": {
+   "api": 5778,
+   "name": "Crop Harvester: Draconis Mons",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5826": {
+   "api": 5826,
+   "name": "Woodland Management: Draconis Mons",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5723": {
+   "api": 5723,
+   "name": "Ore Miner: Draconis Mons",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5806": {
+   "api": 5806,
+   "name": "Local Response: Draconis Mons",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5839": {
+   "api": 5839,
+   "name": "Revenge of the Destroyer Twins",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5800": {
+   "api": 5800,
+   "name": "Second Dive: Hot Splashes",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5777": {
+   "api": 5777,
+   "name": "Reconquering the Searing Ascent",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5818": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-65",
+     "unlock:quest-466"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5818",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-287"
+   ]
+  },
+  "gen-5745": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-65",
+     "unlock:quest-464"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5745",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-287"
+   ]
+  },
+  "gen-5778": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-65"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5778",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-287"
+   ],
+   "location": "map-1195"
+  },
+  "gen-5826": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-65"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5826",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-287"
+   ],
+   "location": "map-1195"
+  },
+  "gen-5723": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-65"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5723",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-287"
+   ],
+   "location": "map-1195"
+  },
+  "gen-5806": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-65"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5806",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-287"
+   ],
+   "location": "map-1195"
+  },
+  "gen-5839": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:access-ach-5839"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5839",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-287"
+   ]
+  },
+  "gen-5800": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:access-ach-5800"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5800",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-287"
+   ]
+  },
+  "gen-5777": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-65"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5777",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-287"
+   ],
+   "location": "map-1195"
+  }
+ }
+}

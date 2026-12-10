@@ -1,0 +1,356 @@
+{
+ "sources": {
+  "wiki-return-290": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_Rising_Flames",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5783": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Protect_the_energy_relays_to_help_Smoosh-a-Tron_defeat_Vermignus",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-56": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-441": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-444": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1175": {
+   "kind": "ZONE",
+   "map": 1175,
+   "waypoints": [
+    2389,
+    2399,
+    2400,
+    2424
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "point-5783": {
+   "kind": "POINT",
+   "map": 1175,
+   "coord": [
+    39557.0,
+    45421.0
+   ],
+   "waypoints": [
+    2400
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5783"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5743": {
+   "api": 5743,
+   "name": "Return to Ember Bay",
+   "scope": "ACCOUNT",
+   "tiers": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5774",
+    "ach-5716",
+    "ach-5734",
+    "ach-5720",
+    "ach-5833",
+    "ach-5755",
+    "ach-5783",
+    "ach-5741"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5774": {
+   "api": 5774,
+   "name": "Return to Taimi's Game",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5716": {
+   "api": 5716,
+   "name": "Return to Dragon Vigil",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5734": {
+   "api": 5734,
+   "name": "Crop Harvester: Ember Bay",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5720": {
+   "api": 5720,
+   "name": "Woodland Management: Ember Bay",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5833": {
+   "api": 5833,
+   "name": "Ore Miner: Ember Bay",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5755": {
+   "api": 5755,
+   "name": "Local Response: Ember Bay",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5783": {
+   "api": 5783,
+   "name": "Revenge of Vermignus",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5741": {
+   "api": 5741,
+   "name": "Reconquer the Chalice of Tears",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5774": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-56",
+     "unlock:quest-441"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5774",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-290"
+   ]
+  },
+  "gen-5716": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-56",
+     "unlock:quest-444"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5716",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-290"
+   ]
+  },
+  "gen-5734": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-56"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5734",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-290"
+   ],
+   "location": "map-1175"
+  },
+  "gen-5720": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-56"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5720",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-290"
+   ],
+   "location": "map-1175"
+  },
+  "gen-5833": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-56"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5833",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-290"
+   ],
+   "location": "map-1175"
+  },
+  "gen-5755": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-56"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5755",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-290"
+   ],
+   "location": "map-1175"
+  },
+  "gen-5783": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-56"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5783",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-290"
+   ],
+   "location": "point-5783"
+  },
+  "gen-5741": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-56"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5741",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-290"
+   ],
+   "location": "map-1175"
+  }
+ }
+}

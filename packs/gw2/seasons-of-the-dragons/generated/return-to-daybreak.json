@@ -1,0 +1,651 @@
+{
+ "sources": {
+  "wiki-return-310": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_Daybreak",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5891": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Defeat_Warden_Amala",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5880": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Defeat_Awakened_Archon_Iberu",
+   "checked": "2026-12-10"
+  },
+  "wiki-page-5916": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Prepare_for_a_race_to_Issnur_Bay",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-85": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-505": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-509": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-504": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-508": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1263": {
+   "kind": "ZONE",
+   "map": 1263,
+   "waypoints": [
+    2810,
+    2825,
+    2842
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  },
+  "point-5891": {
+   "kind": "POINT",
+   "map": 1263,
+   "coord": [
+    57026.0,
+    61273.0
+   ],
+   "waypoints": [
+    2825
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5891"
+   ]
+  },
+  "point-5880": {
+   "kind": "POINT",
+   "map": 1263,
+   "coord": [
+    58316.0,
+    61444.0
+   ],
+   "waypoints": [
+    2825
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5880"
+   ]
+  },
+  "point-5916": {
+   "kind": "POINT",
+   "map": 1263,
+   "coord": [
+    56573.0,
+    60490.0
+   ],
+   "waypoints": [
+    2810
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5916"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5948": {
+   "api": 5948,
+   "name": "Return to the Domain of Istan",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3,
+    7,
+    11,
+    15
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5977",
+    "ach-6007",
+    "ach-5950",
+    "ach-6027",
+    "ach-5976",
+    "ach-5887",
+    "ach-5865",
+    "ach-6019",
+    "ach-5890",
+    "ach-6000",
+    "ach-5912",
+    "ach-5862",
+    "ach-5891",
+    "ach-5880",
+    "ach-5916"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5977": {
+   "api": 5977,
+   "name": "Return to Eye of the Brandstorm",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6007": {
+   "api": 6007,
+   "name": "Return to Cave of the Sunspear Champion",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5950": {
+   "api": 5950,
+   "name": "Return to The Hero of Istan",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6027": {
+   "api": 6027,
+   "name": "Return to Fahranur, the First City",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5976": {
+   "api": 5976,
+   "name": "Crop Harvester: Domain of Istan",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5887": {
+   "api": 5887,
+   "name": "Woodland Management: Domain of Istan",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5865": {
+   "api": 5865,
+   "name": "Ore Miner: Domain of Istan",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6019": {
+   "api": 6019,
+   "name": "Local Response: Domain of Istan",
+   "scope": "ACCOUNT",
+   "tiers": [
+    20
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5890": {
+   "api": 5890,
+   "name": "Adventurous Spirit: Domain of Istan",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-6000": {
+   "api": 6000,
+   "name": "Bounty Hunter: Domain of Istan",
+   "scope": "ACCOUNT",
+   "tiers": [
+    5
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5912": {
+   "api": 5912,
+   "name": "Renowned Hero: Domain of Istan",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5862": {
+   "api": 5862,
+   "name": "Treasure Hunter: Domain of Istan",
+   "scope": "ACCOUNT",
+   "tiers": [
+    3
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5891": {
+   "api": 5891,
+   "name": "Revenge of Warden Amala",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5880": {
+   "api": 5880,
+   "name": "Revenge of Archon Iberu",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5916": {
+   "api": 5916,
+   "name": "Course Favorite: Domain of Istan",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5977": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-85",
+     "unlock:quest-505"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5977",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ]
+  },
+  "gen-6007": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-85",
+     "unlock:quest-509"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6007",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ]
+  },
+  "gen-5950": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-85",
+     "unlock:quest-504"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5950",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ]
+  },
+  "gen-6027": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-85",
+     "unlock:quest-508"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6027",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ]
+  },
+  "gen-5976": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-85"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5976",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ],
+   "location": "map-1263"
+  },
+  "gen-5887": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-85"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5887",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ],
+   "location": "map-1263"
+  },
+  "gen-5865": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-85"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5865",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ],
+   "location": "map-1263"
+  },
+  "gen-6019": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-85"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6019",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ],
+   "location": "map-1263"
+  },
+  "gen-5890": {
+   "type": "ADVENTURE",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-85"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5890",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ],
+   "location": "map-1263"
+  },
+  "gen-6000": {
+   "type": "BOUNTY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-85"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-6000",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ],
+   "location": "map-1263"
+  },
+  "gen-5912": {
+   "type": "HEART",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-85"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5912",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ],
+   "location": "map-1263"
+  },
+  "gen-5862": {
+   "type": "COLLECT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:pof",
+     "unlock:story-85"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5862",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ],
+   "location": "map-1263"
+  },
+  "gen-5891": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-85"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5891",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ],
+   "location": "point-5891"
+  },
+  "gen-5880": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-85"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5880",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ],
+   "location": "point-5880"
+  },
+  "gen-5916": {
+   "type": "ADVENTURE",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:story-85"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5916",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-310"
+   ],
+   "location": "point-5916"
+  }
+ }
+}

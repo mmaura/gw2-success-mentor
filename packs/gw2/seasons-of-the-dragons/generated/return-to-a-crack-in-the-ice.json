@@ -1,0 +1,347 @@
+{
+ "sources": {
+  "wiki-return-289": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Return_to_A_Crack_in_the_Ice",
+   "checked": "2026-12-10"
+  },
+  "api-maps": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/continents",
+   "checked": "2026-12-10"
+  }
+ },
+ "unlocks": {
+  "story-63": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  },
+  "quest-453": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-451": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "quest-446": {
+   "scope": "CHARACTER",
+   "verify": "MANUAL"
+  },
+  "access-ach-5738": {
+   "scope": "ACCOUNT",
+   "verify": "MANUAL"
+  }
+ },
+ "locations": {
+  "map-1178": {
+   "kind": "ZONE",
+   "map": 1178,
+   "waypoints": [
+    2429,
+    2433
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  }
+ },
+ "objectives": {
+  "ach-5779": {
+   "api": 5779,
+   "name": "Return to Bitterfrost Frontier",
+   "scope": "ACCOUNT",
+   "tiers": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "validation": "api-counter",
+   "members": [
+    "ach-5840",
+    "ach-5722",
+    "ach-5736",
+    "ach-5832",
+    "ach-5740",
+    "ach-5763",
+    "ach-5780",
+    "ach-5738"
+   ],
+   "completion": "EQUIVALENT"
+  },
+  "ach-5840": {
+   "api": 5840,
+   "name": "Return to Precocious Aurene",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5722": {
+   "api": 5722,
+   "name": "Return to The Bitter Cold",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5736": {
+   "api": 5736,
+   "name": "Return to Frozen Out",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5832": {
+   "api": 5832,
+   "name": "Crop Harvester: Bitterfrost Frontier",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5740": {
+   "api": 5740,
+   "name": "Woodland Management: Bitterfrost Frontier",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5763": {
+   "api": 5763,
+   "name": "Ore Miner: Bitterfrost Frontier",
+   "scope": "ACCOUNT",
+   "tiers": [
+    30
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5780": {
+   "api": 5780,
+   "name": "Local Response: Bitterfrost Frontier",
+   "scope": "ACCOUNT",
+   "tiers": [
+    15
+   ],
+   "validation": "api-counter"
+  },
+  "ach-5738": {
+   "api": 5738,
+   "name": "Second Dive: Cold Feet",
+   "scope": "ACCOUNT",
+   "tiers": [
+    1
+   ],
+   "validation": "api-counter"
+  }
+ },
+ "actions": {
+  "gen-5840": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-63",
+     "unlock:quest-453"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5840",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-289"
+   ]
+  },
+  "gen-5722": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-63",
+     "unlock:quest-451"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5722",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-289"
+   ]
+  },
+  "gen-5736": {
+   "type": "STORY",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-63",
+     "unlock:quest-446"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5736",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-289"
+   ]
+  },
+  "gen-5832": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-63"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5832",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-289"
+   ],
+   "location": "map-1178"
+  },
+  "gen-5740": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-63"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5740",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-289"
+   ],
+   "location": "map-1178"
+  },
+  "gen-5763": {
+   "type": "GATHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-63"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5763",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-289"
+   ],
+   "location": "map-1178"
+  },
+  "gen-5780": {
+   "type": "EVENT",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:story-63"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5780",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-289"
+   ],
+   "location": "map-1178"
+  },
+  "gen-5738": {
+   "type": "OTHER",
+   "scope": "CHARACTER",
+   "repeat": {
+    "limit": "UNLIMITED",
+    "confidence": "PROBABLE"
+   },
+   "conditions": {
+    "all": [
+     "unlock:hot",
+     "unlock:access-ach-5738"
+    ]
+   },
+   "contributes": [
+    {
+     "objective": "ach-5738",
+     "amount": 1
+    }
+   ],
+   "sources": [
+    "api-achievements",
+    "wiki-return-289"
+   ]
+  }
+ }
+}
