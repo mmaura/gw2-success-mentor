@@ -1,0 +1,15 @@
+{
+ "unlocks.pof.title": "Path of Fire",
+ "unlocks.lws4-6.title": "Monde vivant, saison 4, épisode 6",
+ "unlocks.story-descent.title": "Étape Descent accessible",
+ "events.engage-kralkatorrik.title": "Engage Kralkatorrik",
+ "events.engage-kralkatorrik.trigger": "Les trois camps de la carte au palier 4, puis Break the Crystal Dragon",
+ "actions.story-the-end.title": "Terminer l'étape d'histoire The End",
+ "actions.story-descent.title": "Terminer l'étape d'histoire Descent",
+ "actions.gather-plants.title": "Récolter une plante à Dragonfall",
+ "actions.gather-wood.title": "Couper un arbre à Dragonfall",
+ "actions.gather-ore.title": "Miner un filon à Dragonfall",
+ "actions.any-event.title": "Réussir un événement à Dragonfall",
+ "actions.any-champion.title": "Vaincre un champion à Dragonfall",
+ "actions.kralkatorrik.title": "Réussir Engage Kralkatorrik"
+}

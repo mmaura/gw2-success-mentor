@@ -1,6 +1,6 @@
 # Modèle de données — index
 
-Contrat **conceptuel** : concepts, relations, règles. Il ne fixe ni format, ni base de données, ni framework (Q03–Q10).
+Contrat **conceptuel** : concepts, relations, règles. Il ne fixe ni format, ni base de données, ni framework (D41, D46).
 Statut : `[V]` (D40).
 
 ## Fichiers

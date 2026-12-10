@@ -1,0 +1,47 @@
+{
+ "format": 1,
+ "pack": {
+  "id": "essai-dragonfall",
+  "version": "0.0.0",
+  "gameBuild": 211544,
+  "languages": ["fr", "en"],
+  "defaultLanguage": "fr"
+ },
+ "sources": {
+  "api": {"type": "API", "url": "https://api.guildwars2.com/v2/achievements", "checked": "2026-12-10"},
+  "wiki-rtwe": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Return_to_War_Eternal", "checked": "2026-12-10"},
+  "wiki-ek": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Engage_Kralkatorrik", "checked": "2026-12-10"}
+ },
+ "unlocks": {
+  "pof": {"scope": "ACCOUNT", "verify": "API"},
+  "lws4-6": {"scope": "ACCOUNT", "verify": "MANUAL"},
+  "story-descent": {"scope": "CHARACTER", "verify": "MANUAL"}
+ },
+ "locations": {
+  "dragonfall": {"kind": "ZONE", "map": 1317, "waypoints": [3025, 3026, 3038, 3046]}
+ },
+ "events": {
+  "engage-kralkatorrik": {"availability": "VARIABLE", "location": "dragonfall", "sources": ["wiki-ek"]}
+ },
+ "objectives": {
+  "ach-5995": {"api": 5995, "name": "Return to Dragonfall", "scope": "ACCOUNT", "tiers": [2, 4, 6, 8], "validation": "api-counter", "members": ["ach-5877", "ach-5922", "ach-5921", "ach-5902", "ach-5863", "ach-5939", "ach-6003", "ach-5997"], "completion": "EQUIVALENT"},
+  "ach-5877": {"api": 5877, "name": "Return to The End", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5922": {"api": 5922, "name": "Return to Descent", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5921": {"api": 5921, "name": "Crop Harvester: Dragonfall", "scope": "ACCOUNT", "tiers": [15], "validation": "api-counter"},
+  "ach-5902": {"api": 5902, "name": "Woodland Management: Dragonfall", "scope": "ACCOUNT", "tiers": [30], "validation": "api-counter"},
+  "ach-5863": {"api": 5863, "name": "Ore Miner: Dragonfall", "scope": "ACCOUNT", "tiers": [30], "validation": "api-counter"},
+  "ach-5939": {"api": 5939, "name": "Local Response: Dragonfall", "scope": "ACCOUNT", "tiers": [30], "validation": "api-counter"},
+  "ach-6003": {"api": 6003, "name": "Revenge of Kralkatorrik", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5997": {"api": 5997, "name": "Revenge of the Champions: Dragonfall", "scope": "ACCOUNT", "tiers": [3], "validation": "api-counter"}
+ },
+ "actions": {
+  "story-the-end": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws4-6"]}, "contributes": [{"objective": "ach-5877", "amount": 1}], "sources": ["wiki-rtwe"]},
+  "story-descent": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws4-6", "unlock:story-descent"]}, "contributes": [{"objective": "ach-5922", "amount": 1}], "sources": ["wiki-rtwe"]},
+  "gather-plants": {"type": "GATHER", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws4-6"]}, "contributes": [{"objective": "ach-5921", "amount": 1}], "sources": ["wiki-rtwe"], "location": "dragonfall"},
+  "gather-wood": {"type": "GATHER", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws4-6"]}, "contributes": [{"objective": "ach-5902", "amount": 1}], "sources": ["wiki-rtwe"], "location": "dragonfall"},
+  "gather-ore": {"type": "GATHER", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws4-6"]}, "contributes": [{"objective": "ach-5863", "amount": 1}], "sources": ["wiki-rtwe"], "location": "dragonfall"},
+  "any-event": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws4-6"]}, "contributes": [{"objective": "ach-5939", "amount": 1}], "sources": ["wiki-rtwe"], "location": "dragonfall"},
+  "any-champion": {"type": "KILL", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws4-6"]}, "contributes": [{"objective": "ach-5997", "amount": 1}], "sources": ["wiki-rtwe"], "location": "dragonfall"},
+  "kralkatorrik": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws4-6"]}, "contributes": [{"objective": "ach-6003", "amount": 1}, {"objective": "ach-5939", "amount": 1, "confidence": "PROBABLE"}], "sources": ["wiki-rtwe", "wiki-ek"], "location": "dragonfall", "event": "engage-kralkatorrik"}
+ }
+}

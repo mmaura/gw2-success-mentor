@@ -20,6 +20,13 @@ client/   api, planner, storage, ui
 dist/     manifest.json, packs/
 ```
 
+## Contrôle des packs `[V]` (D41)
+Erreurs bloquantes : succès ou waypoint absent de l'API, nom ou paliers différents de l'API, composition différente du wiki (D35), référence inconnue, cycle, objectif sans action, action sans source, langue déclarée incomplète (D43).
+
+## Langues `[V]` (D43)
+- Données des packs sans texte affichable ; `texts/<langue>.json` par pack, et un fichier par langue pour l'interface et les codes de raison du moteur.
+- Noms de succès, cartes et waypoints : API GW2 (`lang` = fr, en, de, es, zh). Noms d'événements : `texts/`.
+
 ## Responsabilités logiques
 Décomposition logique, qui n'impose pas un package par ligne.
 

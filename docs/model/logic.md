@@ -50,7 +50,7 @@ Ces quatre dimensions sont indépendantes. Elles qualifient chaque affirmation o
 | État de connaissance | L'information est-elle disponible et cohérente ? | `KNOWN`, `UNKNOWN`, `CONFLICTING` |
 | Confiance | Quel crédit accorder à une affirmation connue ? | `VERIFIED`, `PROBABLE`, `ESTIMATED` |
 | Provenance | D'où vient l'information ? | `API`, `DOCUMENTATION`, `MANUAL`, `DEDUCTION`, avec source et contexte |
-| Fraîcheur | Quand a-t-elle été vérifiée ou observée ? | date/heure ; validité ou expiration éventuelle (Q06) |
+| Fraîcheur | Quand a-t-elle été vérifiée ou observée ? | date/heure ; validité éventuelle (packs : D45 ; compte : Q06) |
 
 - `UNKNOWN` est un état de connaissance, pas un niveau de confiance.
 - Une donnée `VERIFIED` à sa date peut être périmée aujourd'hui.

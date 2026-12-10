@@ -1,11 +1,11 @@
 # Entités du catalogue
 
 Données versionnées, sourcées (R17), sans aucun fait personnel. Les cardinalités sont dans `cardinalities.md`.
-Les attributs listés sont conceptuels ; leur représentation reste ouverte (Q03).
+Les attributs listés sont conceptuels ; leur représentation suit D41.
 
 ## Pack
 Ensemble cohérent de contenus distribuables : objectifs, actions et données de référence.
-Attributs : identifiant stable, nom, version, périmètre, langue éventuelle, date de publication, sources.
+Attributs : identifiant stable, nom, version, périmètre, langues déclarées et langue par défaut (D43), version du jeu vérifiée (D45), date de publication, sources.
 
 ## Objective
 Résultat à atteindre : succès, méta-succès, collection, objectif de progression.
@@ -33,7 +33,7 @@ Feuille d'un arbre de conditions d'action. Elle porte :
 
 ## RepeatPolicy
 Trois dimensions distinctes :
-- **limite** : `UNIQUE`, `UNLIMITED` (selon le contenu connu) ou `LIMITED` (N réalisations par période) ;
+- **limite** : `UNIQUE`, `UNLIMITED` (selon le contenu connu, D42) ou `LIMITED` (N réalisations par période) ;
 - **portée** : `ACCOUNT` ou `CHARACTER` ;
 - **période** et règle de reset, si nécessaire (R08).
 

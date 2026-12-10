@@ -46,19 +46,22 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D38 | 2026-12-10 | Tranche Q02 : un `ActionPlan` désigne un personnage si la portée d'exécution est `CHARACTER`. | R18, `model/cardinalities.md` |
 | D39 | 2026-12-10 | Complète D06 : un objectif à paliers est atteint quand son palier le plus élevé l'est, et ne porte aucune expression d'achèvement propre. | R10 |
 | D40 | 2026-12-10 | Tranche Q01 : modèle conceptuel validé dans son ensemble, hors contenus reportés (D29, D36). Validé sur documents seulement : le premier pack pourra imposer des ajustements. | `model/` |
+| D41 | 2026-12-10 | Tranche Q03 et Q10. Packs écrits en JSON, un fichier par méta dans `packs/gw2/<pack>/` ; références par identifiant lisible typé ; arbres imbriqués ; paliers de méta déduits de la liste des membres. Distribution : un fichier compilé par pack et un `manifest.json` (version, empreinte). Contrôles automatiques bloquants. | `ARCHITECTURE.md`, exemple `tools/explore/pack-essai/` |
+| D42 | 2026-12-10 | Une action sans limite de répétition sourcée est notée `UNLIMITED` avec la confiance `PROBABLE`. | R09, `model/catalogue.md` |
+| D43 | 2026-12-10 | Application multilingue ; français (défaut) et anglais au départ. Complète D41 : un seul pack par contenu, qui déclare ses langues et sa langue par défaut ; ses textes vivent dans un fichier par langue, jamais dans les données. Noms du jeu tirés de l'API à la compilation quand elle les fournit. Une langue déclarée incomplète bloque la publication ; une langue absente est remplacée par celle par défaut, avec signalement. Le moteur produit des codes de raison, traduits à l'affichage. | I4, I5, `ARCHITECTURE.md` |
+| D44 | 2026-12-10 | Tranche Q08 : heures enregistrées en UTC, à la minute, affichées dans le fuseau du joueur. | R08, D32 |
+| D45 | 2026-12-10 | Tranche Q06 pour les packs : chaque pack contient son registre de sources (type, adresse, date de vérification), sans expiration. Si la version du jeu a changé depuis la vérification, le pack est signalé « à revérifier », sans blocage. | R17 |
+| D46 | 2026-12-10 | Phase 1 close. Q04, Q05, Q07, Q09 et le reste de Q06 sont reportées en phase 4. | ROADMAP |
 
 ## Questions ouvertes
 
 | ID | Nature | Question | Contexte |
 |---|---|---|---|
-| Q03 |  | Représentation physique des arbres logiques et des références typées. | `model/logic.md` |
-| Q04 |  | `ObjectiveState` : projection recalculée, matérialisée ou mixte ? | `model/personal.md` |
-| Q05 |  | Stratégie de déduplication et de conservation des observations. | R20 |
-| Q06 |  | Forme du registre de sources, dates d'expiration, politique de fraîcheur. | `model/logic.md` |
-| Q07 |  | États d'exécution et de participation nécessaires au premier périmètre. | `model/personal.md` |
-| Q08 |  | Convention de fuseau et précision temporelle des calendriers. | R08 |
-| Q09 |  | Mécanisme de déclaration et de traçabilité de la résolution des preuves contradictoires. | R16 |
-| Q10 |  | Format de distribution des packs et validation automatique de leur contenu. | `ARCHITECTURE.md` |
+| Q04 |  | Reportée en phase 4 (D46). `ObjectiveState` : projection recalculée, matérialisée ou mixte ? | `model/personal.md` |
+| Q05 |  | Reportée en phase 4 (D46). Stratégie de déduplication et de conservation des observations. | R20 |
+| Q06 |  | Reportée en phase 4 (D46). Politique de fraîcheur des données du compte, dont les fausses contradictions entre relevés de dates différentes. | `model/logic.md`, D28 |
+| Q07 |  | Reportée en phase 4 (D46). États d'exécution et de participation nécessaires au premier périmètre. | `model/personal.md` |
+| Q09 |  | Reportée en phase 4 (D46). Mécanisme de déclaration et de traçabilité de la résolution des preuves contradictoires. | R16 |
 | Q11 | A | Validation des pistes technologiques. | `ARCHITECTURE.md` |
 | Q12 | F | Permissions API GW2 nécessaires : liste à confirmer à chaque nouveau périmètre ; `account` requis par tout `/v2/account/*`. Constats : `exploration/api-access.md` §3. | `ARCHITECTURE.md` |
 | Q15 | M | Frontières de modules, cycle de vie recommandation/exécution, données obsolètes, rétention des historiques. | `ARCHITECTURE.md` |
