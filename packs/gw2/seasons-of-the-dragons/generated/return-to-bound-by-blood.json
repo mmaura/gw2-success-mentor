@@ -10,6 +10,11 @@
    "url": "https://api.guildwars2.com/v2/continents",
    "checked": "2026-12-10"
   },
+  "wiki-timer": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Widget:Event_timer/data.json",
+   "checked": "2026-12-10"
+  },
   "wiki-page-5968": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/A_Concert_for_the_Ages",
@@ -84,6 +89,124 @@
    "confidence": "PROBABLE",
    "sources": [
     "wiki-page-6012"
+   ]
+  }
+ },
+ "events": {
+  "gen-5962": {
+   "location": "map-1330",
+   "availability": "RECURRING",
+   "confidence": "PROBABLE",
+   "cycle": {
+    "lead": [
+     {
+      "open": false,
+      "minutes": 10
+     }
+    ],
+    "pattern": [
+     {
+      "open": true,
+      "minutes": 15
+     },
+     {
+      "open": false,
+      "minutes": 105
+     }
+    ]
+   },
+   "sources": [
+    "wiki-timer"
+   ]
+  },
+  "gen-5968": {
+   "location": "point-5968",
+   "availability": "RECURRING",
+   "confidence": "PROBABLE",
+   "cycle": {
+    "lead": [
+     {
+      "open": false,
+      "minutes": 10
+     }
+    ],
+    "pattern": [
+     {
+      "open": false,
+      "minutes": 90
+     },
+     {
+      "open": true,
+      "minutes": 15
+     },
+     {
+      "open": false,
+      "minutes": 15
+     }
+    ]
+   },
+   "sources": [
+    "wiki-timer"
+   ]
+  },
+  "gen-6020": {
+   "location": "map-1330",
+   "availability": "RECURRING",
+   "confidence": "PROBABLE",
+   "cycle": {
+    "lead": [
+     {
+      "open": false,
+      "minutes": 10
+     }
+    ],
+    "pattern": [
+     {
+      "open": false,
+      "minutes": 28
+     },
+     {
+      "open": true,
+      "minutes": 22
+     },
+     {
+      "open": false,
+      "minutes": 70
+     }
+    ]
+   },
+   "sources": [
+    "wiki-timer"
+   ]
+  },
+  "gen-6012": {
+   "location": "point-6012",
+   "availability": "RECURRING",
+   "confidence": "PROBABLE",
+   "cycle": {
+    "lead": [
+     {
+      "open": false,
+      "minutes": 10
+     }
+    ],
+    "pattern": [
+     {
+      "open": false,
+      "minutes": 55
+     },
+     {
+      "open": true,
+      "minutes": 20
+     },
+     {
+      "open": false,
+      "minutes": 45
+     }
+    ]
+   },
+   "sources": [
+    "wiki-timer"
    ]
   }
  },
@@ -483,7 +606,8 @@
     "api-achievements",
     "wiki-return-299"
    ],
-   "location": "map-1330"
+   "location": "map-1330",
+   "event": "gen-5962"
   },
   "gen-5968": {
    "type": "EVENT",
@@ -507,7 +631,8 @@
     "api-achievements",
     "wiki-return-299"
    ],
-   "location": "point-5968"
+   "location": "point-5968",
+   "event": "gen-5968"
   },
   "gen-6020": {
    "type": "EVENT",
@@ -531,7 +656,8 @@
     "api-achievements",
     "wiki-return-299"
    ],
-   "location": "map-1330"
+   "location": "map-1330",
+   "event": "gen-6020"
   },
   "gen-6012": {
    "type": "EVENT",
@@ -555,7 +681,8 @@
     "api-achievements",
     "wiki-return-299"
    ],
-   "location": "point-6012"
+   "location": "point-6012",
+   "event": "gen-6012"
   },
   "gen-5978": {
    "type": "OTHER",

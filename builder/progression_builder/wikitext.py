@@ -32,5 +32,11 @@ def coordinates(box: dict[str, str]) -> list[float] | None:
     return [float(m[1]), float(m[2])] if m else None
 
 
+def plain_link(text: str) -> str:
+    """Titre visé par un lien wiki, ou texte nu ; commentaires et modèles retirés."""
+    text = re.sub(r"<!--.*?-->|\{\{.*?\}\}", "", text, flags=re.S)
+    return re.sub(r"\[\[([^|\]]+)(?:\|[^\]]*)?\]\]", r"\1", text).strip()
+
+
 def requires(box: dict[str, str] | None) -> list[str]:
     return sorted({x.strip().lower() for x in re.split(r"[,;]", (box or {}).get("requires", "")) if x.strip()})

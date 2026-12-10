@@ -15,6 +15,11 @@
    "url": "https://wiki.guildwars2.com/wiki/Destroy_the_Ruinbringer",
    "checked": "2026-12-10"
   },
+  "wiki-page-5970": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Defeat_the_Claw_of_Jormag_(Drizzlewood_Coast)",
+   "checked": "2026-12-10"
+  },
   "wiki-page-5972": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Flight_of_the_Eagle_Spirit",
@@ -123,6 +128,22 @@
    "confidence": "PROBABLE",
    "sources": [
     "wiki-page-5996"
+   ]
+  }
+ },
+ "events": {
+  "gen-5874": {
+   "location": "point-5874",
+   "availability": "VARIABLE",
+   "sources": [
+    "wiki-page-5874"
+   ]
+  },
+  "gen-5970": {
+   "location": "map-1371",
+   "availability": "VARIABLE",
+   "sources": [
+    "wiki-page-5970"
    ]
   }
  },
@@ -366,7 +387,8 @@
     "api-achievements",
     "wiki-return-302"
    ],
-   "location": "point-5874"
+   "location": "point-5874",
+   "event": "gen-5874"
   },
   "gen-5970": {
    "type": "EVENT",
@@ -395,7 +417,8 @@
     "api-achievements",
     "wiki-return-302"
    ],
-   "location": "map-1371"
+   "location": "map-1371",
+   "event": "gen-5970"
   },
   "gen-5972": {
    "type": "ADVENTURE",

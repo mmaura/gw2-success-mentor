@@ -20,6 +20,11 @@
    "url": "https://wiki.guildwars2.com/wiki/Defeat_Awakened_Archon_Iberu",
    "checked": "2026-12-10"
   },
+  "wiki-timer": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Widget:Event_timer/data.json",
+   "checked": "2026-12-10"
+  },
   "wiki-page-5916": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Prepare_for_a_race_to_Issnur_Bay",
@@ -104,6 +109,41 @@
    "confidence": "PROBABLE",
    "sources": [
     "wiki-page-5916"
+   ]
+  }
+ },
+ "events": {
+  "gen-5891": {
+   "location": "point-5891",
+   "availability": "VARIABLE",
+   "sources": [
+    "wiki-page-5891"
+   ]
+  },
+  "gen-5880": {
+   "location": "point-5880",
+   "availability": "RECURRING",
+   "confidence": "PROBABLE",
+   "cycle": {
+    "lead": [
+     {
+      "open": true,
+      "minutes": 15
+     }
+    ],
+    "pattern": [
+     {
+      "open": false,
+      "minutes": 90
+     },
+     {
+      "open": true,
+      "minutes": 30
+     }
+    ]
+   },
+   "sources": [
+    "wiki-timer"
    ]
   }
  },
@@ -597,7 +637,8 @@
     "api-achievements",
     "wiki-return-310"
    ],
-   "location": "point-5891"
+   "location": "point-5891",
+   "event": "gen-5891"
   },
   "gen-5880": {
    "type": "EVENT",
@@ -621,7 +662,8 @@
     "api-achievements",
     "wiki-return-310"
    ],
-   "location": "point-5880"
+   "location": "point-5880",
+   "event": "gen-5880"
   },
   "gen-5916": {
    "type": "ADVENTURE",

@@ -9,6 +9,11 @@
    "type": "API",
    "url": "https://api.guildwars2.com/v2/continents",
    "checked": "2026-12-10"
+  },
+  "wiki-page-5839": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Cull_the_destroyers",
+   "checked": "2026-12-10"
   }
  },
  "unlocks": {
@@ -22,10 +27,6 @@
   },
   "quest-464": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
-  },
-  "access-ach-5839": {
-   "scope": "ACCOUNT",
    "verify": "MANUAL"
   },
   "access-ach-5800": {
@@ -44,6 +45,21 @@
    ],
    "sources": [
     "api-maps"
+   ]
+  },
+  "point-5839": {
+   "kind": "POINT",
+   "map": 1195,
+   "coord": [
+    36648.0,
+    41838.0
+   ],
+   "waypoints": [
+    2493
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5839"
    ]
   }
  },
@@ -315,7 +331,7 @@
    "conditions": {
     "all": [
      "unlock:hot",
-     "unlock:access-ach-5839"
+     "unlock:story-65"
     ]
    },
    "contributes": [
@@ -327,7 +343,8 @@
    "sources": [
     "api-achievements",
     "wiki-return-287"
-   ]
+   ],
+   "location": "point-5839"
   },
   "gen-5800": {
    "type": "OTHER",

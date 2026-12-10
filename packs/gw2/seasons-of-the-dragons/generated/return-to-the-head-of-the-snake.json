@@ -9,6 +9,11 @@
    "type": "API",
    "url": "https://api.guildwars2.com/v2/continents",
    "checked": "2026-12-10"
+  },
+  "wiki-page-5781": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Defeat_the_massive_earth_elemental_and_stop_the_Harathi_High_Sage",
+   "checked": "2026-12-10"
   }
  },
  "unlocks": {
@@ -44,6 +49,21 @@
    ],
    "sources": [
     "api-maps"
+   ]
+  },
+  "point-5781": {
+   "kind": "POINT",
+   "map": 1185,
+   "coord": [
+    46041.0,
+    25636.0
+   ],
+   "waypoints": [
+    2479
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5781"
    ]
   }
  },
@@ -328,7 +348,7 @@
     "api-achievements",
     "wiki-return-288"
    ],
-   "location": "map-1185"
+   "location": "point-5781"
   },
   "gen-5718": {
    "type": "OTHER",

@@ -97,6 +97,19 @@ class Sources:
                     out[title] = text[final]
         return out
 
+    def wiki_embedding(self, template: str) -> list[str]:
+        """Pages (espace principal) qui emploient un modèle."""
+        out: list[str] = []
+        more: dict[str, str] = {}
+        while True:
+            query = urllib.parse.urlencode({"action": "query", "format": "json", "formatversion": 2, "list": "embeddedin",
+                                            "eititle": template, "einamespace": 0, "eilimit": 500, **more})
+            data = self.get(f"{WIKI}/api.php?{query}", 1.0)
+            out += [p["title"] for p in data["query"]["embeddedin"]]
+            if "continue" not in data:
+                return out
+            more = data["continue"]
+
     def map_detail(self, info: dict, lang: str = "en") -> dict | None:
         """Carte avec waypoints ; l'étage par défaut ne la contient pas toujours."""
         for floor in dict.fromkeys([info["default_floor"], *sorted(info["floors"])]):

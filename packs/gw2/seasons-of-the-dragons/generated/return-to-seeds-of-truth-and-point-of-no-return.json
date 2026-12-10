@@ -79,6 +79,15 @@
    ]
   }
  },
+ "events": {
+  "gen-5750": {
+   "location": "point-5750",
+   "availability": "VARIABLE",
+   "sources": [
+    "wiki-page-5750"
+   ]
+  }
+ },
  "objectives": {
   "ach-5758": {
    "api": 5758,
@@ -403,7 +412,8 @@
     "api-achievements",
     "wiki-return-286"
    ],
-   "location": "point-5750"
+   "location": "point-5750",
+   "event": "gen-5750"
   }
  }
 }

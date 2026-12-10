@@ -9,6 +9,8 @@ from progression_builder import __main__ as cli
 from progression_builder import wikitext
 from progression_builder.check import KINDS, check
 from progression_builder.generate import Generator, Output, classify, fill_count, nearest
+from progression_builder.wrappers.wiki_achievements import WikiAchievements
+from progression_builder.wrappers.timers import cycle_of
 from progression_builder.sources import SourceError, Sources
 
 CONFIG = cli.load(cli.ROOT / "builder/config/seasons-of-the-dragons.json")
@@ -47,6 +49,23 @@ class Units(unittest.TestCase):
         self.assertEqual(merged["locations"]["x"], "manuel")
         with self.assertRaises(ValueError):
             cli.merge(manual, Output(files={"a": {"unlocks": {"u": 1}}, "b": {"unlocks": {"u": 2}}}))
+
+    def test_cycle(self):
+        seq = {"partial": [{"r": 0, "d": 10}], "pattern": [{"r": 2, "d": 15}, {"r": 3, "d": 5}, {"r": 0, "d": 100}]}
+        self.assertEqual(cycle_of(seq, {2, 3}), {"lead": [{"open": False, "minutes": 10}],
+                                                  "pattern": [{"open": True, "minutes": 20}, {"open": False, "minutes": 100}]})
+
+    def test_wiki_objectives(self):
+        w = WikiAchievements.__new__(WikiAchievements)
+        w.rows = {1: {"objectives": "[[P#achievement2|B]]\n[[P#achievement99|C]]\n[[Q#D|D]]\n[[P#achievement98|?]]"},
+                  2: {"objectives": "[[Lion's Arch]] [[Claypool]]"}}
+        names = {"C": [3], "D": [4], "Claypool": [5]}
+        self.assertEqual(w.objectives(1, names, {2, 3, 4, 5}),
+                         {"members": [2, 3, 4], "repaired": [[99, 3]], "unresolved": ["P#achievement98"]})
+        self.assertEqual(w.objectives(2, names, {5}), {"steps": ["Lion's Arch", "Claypool"]})
+
+    def test_plain_link(self):
+        self.assertEqual(wikitext.plain_link("[[A (b)|c]]"), "A (b)")
 
     def test_offline(self):
         with tempfile.TemporaryDirectory() as d, self.assertRaises(SourceError):

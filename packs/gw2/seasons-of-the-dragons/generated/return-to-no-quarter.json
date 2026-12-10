@@ -66,6 +66,15 @@
    ]
   }
  },
+ "events": {
+  "gen-6022": {
+   "location": "point-6022",
+   "availability": "VARIABLE",
+   "sources": [
+    "wiki-page-6022"
+   ]
+  }
+ },
  "objectives": {
   "ach-5869": {
    "api": 5869,
@@ -431,7 +440,8 @@
     "api-achievements",
     "wiki-return-305"
    ],
-   "location": "point-6022"
+   "location": "point-6022",
+   "event": "gen-6022"
   },
   "gen-5925": {
    "type": "STRIKE",

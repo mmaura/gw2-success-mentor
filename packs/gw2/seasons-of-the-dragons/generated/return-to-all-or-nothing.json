@@ -15,6 +15,11 @@
    "url": "https://wiki.guildwars2.com/wiki/Defeat_the_Wrathbringer",
    "checked": "2026-12-10"
   },
+  "wiki-timer": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Widget:Event_timer/data.json",
+   "checked": "2026-12-10"
+  },
   "wiki-page-5873": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Defeat_Sulypix_before_it_drains_your_reclaimed_oil",
@@ -81,6 +86,72 @@
    "confidence": "PROBABLE",
    "sources": [
     "wiki-page-5873"
+   ]
+  }
+ },
+ "events": {
+  "gen-5909": {
+   "location": "point-5909",
+   "availability": "RECURRING",
+   "confidence": "PROBABLE",
+   "cycle": {
+    "lead": [
+     {
+      "open": true,
+      "minutes": 5
+     },
+     {
+      "open": false,
+      "minutes": 55
+     }
+    ],
+    "pattern": [
+     {
+      "open": false,
+      "minutes": 45
+     },
+     {
+      "open": true,
+      "minutes": 20
+     },
+     {
+      "open": false,
+      "minutes": 55
+     }
+    ]
+   },
+   "sources": [
+    "wiki-timer"
+   ]
+  },
+  "gen-5873": {
+   "location": "point-5873",
+   "availability": "RECURRING",
+   "confidence": "PROBABLE",
+   "cycle": {
+    "lead": [
+     {
+      "open": false,
+      "minutes": 45
+     },
+     {
+      "open": true,
+      "minutes": 15
+     }
+    ],
+    "pattern": [
+     {
+      "open": false,
+      "minutes": 105
+     },
+     {
+      "open": true,
+      "minutes": 15
+     }
+    ]
+   },
+   "sources": [
+    "wiki-timer"
    ]
   }
  },
@@ -487,7 +558,8 @@
     "api-achievements",
     "wiki-return-307"
    ],
-   "location": "point-5909"
+   "location": "point-5909",
+   "event": "gen-5909"
   },
   "gen-5873": {
    "type": "EVENT",
@@ -511,7 +583,8 @@
     "api-achievements",
     "wiki-return-307"
    ],
-   "location": "point-5873"
+   "location": "point-5873",
+   "event": "gen-5873"
   }
  }
 }

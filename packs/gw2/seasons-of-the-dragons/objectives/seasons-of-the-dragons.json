@@ -1,0 +1,26 @@
+{
+ "sources": {
+  "sotd-wiki-current-events": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Current_Events", "checked": "2026-12-10"}
+ },
+ "unlocks": {
+  "sotd-icebrood-5-done": {"scope": "ACCOUNT", "verify": "MANUAL"}
+ },
+ "locations": {
+  "sotd-eye-of-the-north": {"kind": "ZONE", "map": 1370, "waypoints": [3081], "sources": ["sotd-wiki-current-events"]}
+ },
+ "objectives": {
+  "ach-5790": {"api": 5790, "name": "Seasons of the Dragons", "scope": "ACCOUNT", "tiers": [4, 10, 16, 24], "validation": "api-counter", "members": ["ach-5773", "ach-5804", "ach-5829", "ach-5758", "ach-5742", "ach-5743", "ach-5779", "ach-5756", "ach-5751", "ach-5748", "ach-5948", "ach-5884", "ach-6005", "ach-5901", "ach-6023", "ach-5995", "ach-5888", "ach-5991", "ach-6024", "ach-5886", "ach-5869", "ach-5926", "ach-5861", "ach-5960"], "completion": "EQUIVALENT"},
+  "ach-5823": {"api": 5823, "name": "Return to Research", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5830": {"api": 5830, "name": "Studying Scarlet", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5851": {"api": 5851, "name": "Peer Review", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5990": {"api": 5990, "name": "Parallel Analysis", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5960": {"api": 5960, "name": "End Conjecture", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"}
+ },
+ "actions": {
+  "sotd-taimi-5823": {"type": "TALK", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "location": "sotd-eye-of-the-north", "conditions": {"all": ["unlock:sotd-icebrood-5-done"]}, "contributes": [{"objective": "ach-5823", "amount": 1}], "sources": ["api-achievements", "sotd-wiki-current-events"]},
+  "sotd-taimi-5830": {"type": "TALK", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "location": "sotd-eye-of-the-north", "conditions": {"all": ["objective:ach-5823", "objective:ach-5758"]}, "contributes": [{"objective": "ach-5830", "amount": 1}], "sources": ["api-achievements", "sotd-wiki-current-events"]},
+  "sotd-taimi-5851": {"type": "TALK", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "location": "sotd-eye-of-the-north", "conditions": {"all": ["objective:ach-5830", "objective:ach-5748"]}, "contributes": [{"objective": "ach-5851", "amount": 1}], "sources": ["api-achievements", "sotd-wiki-current-events"]},
+  "sotd-taimi-5990": {"type": "TALK", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "location": "sotd-eye-of-the-north", "conditions": {"all": ["objective:ach-5851", "objective:ach-5995"]}, "contributes": [{"objective": "ach-5990", "amount": 1}], "sources": ["api-achievements", "sotd-wiki-current-events"]},
+  "sotd-taimi-5960": {"type": "TALK", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "location": "sotd-eye-of-the-north", "conditions": {"all": ["objective:ach-5990", "objective:ach-5861"]}, "contributes": [{"objective": "ach-5960", "amount": 1}], "sources": ["api-achievements", "sotd-wiki-current-events"]}
+ }
+}

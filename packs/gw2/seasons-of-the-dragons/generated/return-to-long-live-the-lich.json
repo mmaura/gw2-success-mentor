@@ -9,6 +9,11 @@
    "type": "API",
    "url": "https://api.guildwars2.com/v2/continents",
    "checked": "2026-12-10"
+  },
+  "wiki-page-5875": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/End_the_plague_experiments",
+   "checked": "2026-12-10"
   }
  },
  "unlocks": {
@@ -27,10 +32,6 @@
   "quest-532": {
    "scope": "CHARACTER",
    "verify": "MANUAL"
-  },
-  "access-ach-5875": {
-   "scope": "ACCOUNT",
-   "verify": "MANUAL"
   }
  },
  "locations": {
@@ -43,6 +44,30 @@
    ],
    "sources": [
     "api-maps"
+   ]
+  },
+  "point-5875": {
+   "kind": "POINT",
+   "map": 1288,
+   "coord": [
+    65257.0,
+    63086.0
+   ],
+   "waypoints": [
+    2903
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5875"
+   ]
+  }
+ },
+ "events": {
+  "gen-5875": {
+   "location": "point-5875",
+   "availability": "VARIABLE",
+   "sources": [
+    "wiki-page-5875"
    ]
   }
  },
@@ -392,8 +417,7 @@
    },
    "conditions": {
     "all": [
-     "unlock:pof",
-     "unlock:access-ach-5875"
+     "unlock:story-87"
     ]
    },
    "contributes": [
@@ -405,7 +429,9 @@
    "sources": [
     "api-achievements",
     "wiki-return-300"
-   ]
+   ],
+   "location": "point-5875",
+   "event": "gen-5875"
   }
  }
 }

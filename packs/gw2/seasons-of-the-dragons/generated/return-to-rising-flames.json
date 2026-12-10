@@ -60,6 +60,15 @@
    ]
   }
  },
+ "events": {
+  "gen-5783": {
+   "location": "point-5783",
+   "availability": "VARIABLE",
+   "sources": [
+    "wiki-page-5783"
+   ]
+  }
+ },
  "objectives": {
   "ach-5743": {
    "api": 5743,
@@ -326,7 +335,8 @@
     "api-achievements",
     "wiki-return-290"
    ],
-   "location": "point-5783"
+   "location": "point-5783",
+   "event": "gen-5783"
   },
   "gen-5741": {
    "type": "OTHER",

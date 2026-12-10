@@ -9,6 +9,11 @@
    "type": "API",
    "url": "https://api.guildwars2.com/v2/continents",
    "checked": "2026-12-10"
+  },
+  "wiki-page-6003": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Engage_Kralkatorrik",
+   "checked": "2026-12-10"
   }
  },
  "unlocks": {
@@ -37,6 +42,15 @@
    ],
    "sources": [
     "api-maps"
+   ]
+  }
+ },
+ "events": {
+  "gen-6003": {
+   "location": "map-1317",
+   "availability": "VARIABLE",
+   "sources": [
+    "wiki-page-6003"
    ]
   }
  },
@@ -306,7 +320,8 @@
     "api-achievements",
     "wiki-return-304"
    ],
-   "location": "map-1317"
+   "location": "map-1317",
+   "event": "gen-6003"
   },
   "gen-5997": {
    "type": "EVENT",

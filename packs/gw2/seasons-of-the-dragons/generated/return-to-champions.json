@@ -9,6 +9,11 @@
    "type": "API",
    "url": "https://api.guildwars2.com/v2/continents",
    "checked": "2026-12-10"
+  },
+  "wiki-timer": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Widget:Event_timer/data.json",
+   "checked": "2026-12-10"
   }
  },
  "unlocks": {
@@ -30,10 +35,6 @@
   },
   "quest-598": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
-  },
-  "access-ach-5966": {
-   "scope": "ACCOUNT",
    "verify": "MANUAL"
   }
  },
@@ -271,6 +272,43 @@
    ],
    "sources": [
     "api-maps"
+   ]
+  },
+  "map-1370": {
+   "kind": "ZONE",
+   "map": 1370,
+   "waypoints": [
+    3081
+   ],
+   "sources": [
+    "api-maps"
+   ]
+  }
+ },
+ "events": {
+  "gen-5966": {
+   "location": "map-1370",
+   "availability": "RECURRING",
+   "confidence": "PROBABLE",
+   "cycle": {
+    "lead": [],
+    "pattern": [
+     {
+      "open": false,
+      "minutes": 60
+     },
+     {
+      "open": true,
+      "minutes": 20
+     },
+     {
+      "open": false,
+      "minutes": 40
+     }
+    ]
+   },
+   "sources": [
+    "wiki-timer"
    ]
   }
  },
@@ -792,7 +830,7 @@
    "conditions": {
     "all": [
      "unlock:pof",
-     "unlock:access-ach-5966"
+     "unlock:story-98"
     ]
    },
    "contributes": [
@@ -804,7 +842,9 @@
    "sources": [
     "api-achievements",
     "wiki-return-308"
-   ]
+   ],
+   "location": "map-1370",
+   "event": "gen-5966"
   }
  }
 }

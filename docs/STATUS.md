@@ -13,9 +13,9 @@ Phase 2 — premier pack GW2 (`ROADMAP.md`). Phase 1 close (D46).
 - Outils jetables `tools/explore/` (échantillons dans `samples/`, ignoré par Git ; clé hors dépôt).
 
 ## Prochaine étape
-Pack *Saisons des dragons* : compléter `generated/REVIEW.md` ; reste le méta final 5790 (D35).
+Wrappers par source (D56) : base des 8 600 succès construite et modèle validé (`builder/`) ; ensuite coffres, puzzles et collections.
+Pack *Saisons des dragons* : 23 métas et méta final 5790 (D55) ; reste `generated/REVIEW.md`.
 Généré, modèles validés (D54) : 21 métas « Return » (`builder/`, D52).
-Écrit, contenu à valider (D24) : *Return to Shadow in the Ice*.
 Écrit et validé (D51) : *Return to Out of the Shadows* et la Maîtrise « Hors des ombres » (D49) (`packs/gw2/seasons-of-the-dragons/`).
 
 Questions reportées : Q04–Q07 et Q09 en phase 4 (D46) ; Q25–Q29 (D36) et Q30–Q33 (D29) après le premier pack.

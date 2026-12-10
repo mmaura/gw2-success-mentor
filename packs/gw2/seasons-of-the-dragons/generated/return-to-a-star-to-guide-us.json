@@ -19,6 +19,11 @@
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Destroy_the_Death-Branded_Shatterer",
    "checked": "2026-12-10"
+  },
+  "wiki-timer": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Widget:Event_timer/data.json",
+   "checked": "2026-12-10"
   }
  },
  "unlocks": {
@@ -85,6 +90,45 @@
    "confidence": "PROBABLE",
    "sources": [
     "wiki-page-5927"
+   ]
+  }
+ },
+ "events": {
+  "gen-5963": {
+   "location": "point-5963",
+   "availability": "VARIABLE",
+   "sources": [
+    "wiki-page-5963"
+   ]
+  },
+  "gen-5927": {
+   "location": "point-5927",
+   "availability": "RECURRING",
+   "confidence": "PROBABLE",
+   "cycle": {
+    "lead": [
+     {
+      "open": false,
+      "minutes": 75
+     },
+     {
+      "open": true,
+      "minutes": 15
+     }
+    ],
+    "pattern": [
+     {
+      "open": false,
+      "minutes": 105
+     },
+     {
+      "open": true,
+      "minutes": 15
+     }
+    ]
+   },
+   "sources": [
+    "wiki-timer"
    ]
   }
  },
@@ -536,7 +580,8 @@
     "api-achievements",
     "wiki-return-306"
    ],
-   "location": "point-5963"
+   "location": "point-5963",
+   "event": "gen-5963"
   },
   "gen-5927": {
    "type": "EVENT",
@@ -560,7 +605,8 @@
     "api-achievements",
     "wiki-return-306"
    ],
-   "location": "point-5927"
+   "location": "point-5927",
+   "event": "gen-5927"
   },
   "gen-5898": {
    "type": "OTHER",

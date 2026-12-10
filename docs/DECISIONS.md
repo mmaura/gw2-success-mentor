@@ -60,6 +60,8 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D52 | 2026-12-10 | Partie de la phase 3 avancée : générateur de packs en Python sans dépendance (`builder/`). Fichiers générés dans `<pack>/generated/`, jamais modifiés à la main ; les fichiers manuels ne sont jamais écrits par le générateur et l'emportent en cas de conflit. Ce qui n'est pas sourcé est listé dans `generated/REVIEW.md`. | `ROADMAP.md`, I4, D47 |
 | D53 | 2026-12-10 | Allège D24 pour le contenu généré : le propriétaire valide chaque modèle une fois, puis seulement les cas particuliers. | D24, D52 |
 | D54 | 2026-12-10 | Modèles du générateur validés (D53) : histoire, récolte, événements et boss, puzzles et divers, missions instanciées, coffres, courses et aventures, cœurs et primes. | `builder/`, D52 |
+| D55 | 2026-12-10 | Écart D35 tranché pour le méta final 5790 : les 23 métas « Return » et *End Conjecture* (5960) ; l'ID 9991 cité par le wiki est 5748. | D35, `packs/gw2/seasons-of-the-dragons/` |
+| D56 | 2026-12-10 | L'unité de travail est la source : un wrapper générique par source alimente une base commune de tous les succès, d'où des règles tirent les packs. Le propriétaire valide le modèle de chaque source, et non le contenu ligne par ligne (remplace D24 et D53 sur ce point). Ordre : succès, puis coffres, puzzles et collections, puis objets légendaires. | `builder/`, D47, D52 |
 
 ## Questions ouvertes
 

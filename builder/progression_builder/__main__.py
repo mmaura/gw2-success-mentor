@@ -11,8 +11,9 @@ from pathlib import Path
 from typing import Any
 
 from .check import KINDS, check
-from .generate import Generator, Output, waypoints_of
+from .generate import Generator, Output
 from .sources import SourceError, Sources
+from .wrappers.maps import waypoints_of
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -86,9 +87,8 @@ def main(argv: list[str]) -> int:
         out = gen.run()
         pack = merge(manual, out)
         waypoints: set[int] = set()
-        infos = {m["id"]: m for m in gen.all_maps.values()}
         for m in {x["map"] for x in pack["locations"].values()}:
-            waypoints |= {w["id"] for w in waypoints_of(src.map_detail(infos[m]) or {"points_of_interest": {}})}
+            waypoints |= {w["id"] for w in waypoints_of(gen.maps.detail(m))}
         api = src.api_ids("/v2/achievements", [o["api"] for o in pack["objectives"].values()])
     except (SourceError, ValueError) as error:
         print(f"échec : {error}", file=sys.stderr)

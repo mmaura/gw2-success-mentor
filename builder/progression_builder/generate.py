@@ -1,4 +1,4 @@
-"""Génération d'un pack : structure depuis l'API, recoupée avec le wiki (D35), actions par modèles.
+"""Règles du pack « Return » : structure depuis l'API, recoupée avec le wiki (D35), actions par modèles.
 
 Ce qui n'est pas établi par une source est listé dans « review », jamais deviné (I4).
 """
@@ -10,6 +10,15 @@ from typing import Any
 
 from . import wikitext
 from .sources import Sources
+from .wrappers import timers, wiki_pages
+from .wrappers.achievements import Achievements
+from .wrappers.maps import Maps, waypoints_of
+from .wrappers.stories import Stories
+from .wrappers.timers import Timers, cycle_of
+from .wrappers.wiki_achievements import WikiAchievements
+from .wrappers.wiki_pages import WikiPages
+
+SCHEDULE = "horaire ou déclenchement"
 
 LANGS = ("fr", "en")
 TOKENS = {"path of fire": "pof", "heart of thorns": "hot", "end of dragons": "eod"}
@@ -28,7 +37,7 @@ TEMPLATES: list[tuple[str, re.Pattern[str], tuple[str, ...]]] = [
     ("ADVENTURE", re.compile(r"^(Adventurous Spirit|Course Favorite): "), ("lieu précis",)),
     ("MISSION", re.compile(r"^Second Response: "), ("point d'entrée",)),
     ("STRIKE", re.compile(r"^\(Bonus\) Strike Back: "), ("point d'entrée",)),
-    ("EVENT", re.compile(r"Revenge\b"), ("horaire ou déclenchement",)),
+    ("EVENT", re.compile(r"Revenge\b"), (SCHEDULE,)),
 ]
 
 
@@ -63,51 +72,28 @@ def nearest(point: list[float], waypoints: list[dict]) -> int | None:
     return min(waypoints, key=lambda w: ((w["coord"][0] - point[0]) ** 2 + (w["coord"][1] - point[1]) ** 2, w["id"]))["id"]
 
 
-def plain(text: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", text.lower())
-
-
 def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower().replace("'", "")).strip("-")
-
-
-def waypoints_of(detail: dict) -> list[dict]:
-    return sorted((p for p in detail["points_of_interest"].values() if p["type"] == "waypoint"), key=lambda p: p["id"])
 
 
 class Generator:
     def __init__(self, src: Sources, config: dict, manual: dict[str, dict]) -> None:
         self.src, self.config, self.manual, self.out = src, config, manual, Output()
         self.covered = {c["objective"] for a in manual["actions"].values() for c in a["contributes"]}
-        self.quests = {l: {q["id"]: q for q in src.api("/v2/quests?ids=all", l)} for l in LANGS}
-        self.stories = {l: {s["id"]: s for s in src.api("/v2/stories?ids=all", l)} for l in LANGS}
-        # Plusieurs étapes portent parfois le même nom : elles sont alors ambiguës.
-        self.by_quest: dict[str, list[int]] = {}
-        for q in self.quests["en"].values():
-            self.by_quest.setdefault(plain(q["name"]), []).append(q["id"])
-        self.living = {x["id"] for x in src.api("/v2/stories/seasons?ids=all") if x["name"].startswith(("Living World", "The Icebrood"))}
-        ids = src.api("/v2/maps")
-        self.maps: dict[str, dict] = {}
-        self.all_maps = src.api_ids("/v2/maps", ids)
-        for m in sorted(self.all_maps.values(), key=lambda m: -m["id"]):
-            if m["type"] == "Public":
-                self.maps[m["name"]] = m
+        self.stories, self.maps, self.timers = Stories(src, LANGS), Maps(src), Timers(src)
+        self.pages, self.achievements, self.wiki = WikiPages(src), Achievements(src), WikiAchievements(src)
 
     def run(self) -> Output:
-        categories = {c["id"]: c for c in self.src.api("/v2/achievements/categories?ids=all")}
-        chosen = [categories[i] for i in self.config["categories"]]
-        listing = {c["id"]: [a["id"] if isinstance(a, dict) else a for a in c["achievements"]] for c in chosen}
+        chosen = [self.achievements.categories[i] for i in self.config["categories"]]
+        listing = {c["id"]: self.achievements.listing(c["id"]) for c in chosen}
         every = [i for ids in listing.values() for i in ids]
-        self.ach = {l: self.src.api_ids("/v2/achievements", every, l) for l in LANGS}
-        self.pages = self.src.wiki([c["name"] for c in chosen])
-        self.rows = {c["id"]: wikitext.achievement_rows(self.pages.get(c["name"], "")) for c in chosen}
-        for rows in self.rows.values():
-            for i, r in rows.items():
-                r["page"] = self.config["pages"].get(str(i), r.get("page", ""))
-        wanted = [self._page(r) for rows in self.rows.values() for r in rows.values()]
-        names = {self._zone(a) for a in self.ach["en"].values()}
-        self.zone_names = sorted(n for n in names if n)
-        self.pages.update(self.src.wiki([p for p in wanted if p] + self.zone_names))
+        self.ach = {l: {i: self.achievements.all(l)[i] for i in every} for l in LANGS}
+        self.rows = {i: dict(self.wiki.rows[i]) for i in every if i in self.wiki.rows}
+        for i, page in self.config["pages"].items():
+            self.rows[int(i)]["page"] = page
+        self.zone_names = sorted({z for a in self.ach["en"].values() if (z := self._zone(a))})
+        self.pages.load([c["name"] for c in chosen])
+        self.pages.load([p for r in self.rows.values() if (p := self._page(r))] + self.zone_names)
         self._index_places()
         self.in_pack = {f"ach-{i}" for i in every} | set(self.manual["objectives"])
         for c in chosen:
@@ -124,10 +110,10 @@ class Generator:
         if ": " in a["name"]:
             zone = re.sub(r" \d$", "", a["name"].split(": ", 1)[1])
             zone = alias.get(zone, zone)
-            if zone in self.maps:
+            if zone in self.maps.public:
                 return zone
-        found = [n for n in self.maps if len(n) > 5 and n in a["requirement"]]
-        found += [z for k, z in alias.items() if k in a["requirement"] and z in self.maps]
+        found = [n for n in self.maps.public if len(n) > 5 and n in a["requirement"]]
+        found += [z for k, z in alias.items() if k in a["requirement"] and z in self.maps.public]
         return max(sorted(set(found)), key=len) if found else None
 
     def _index_places(self) -> None:
@@ -135,19 +121,59 @@ class Generator:
         owners: dict[str, set[str]] = {}
         for zone in self.zone_names:
             owners.setdefault(zone, set()).add(zone)
-            for s in (self.src.map_detail(self.maps[zone]) or {}).get("sectors", {}).values():
+            for s in (self.maps.detail(self.maps.public[zone]["id"]) or {}).get("sectors", {}).values():
                 owners.setdefault(s.get("name", ""), set()).add(zone)
+        self.episode_names = {n.lower(): i for n, i in self.stories.by_name.items()}
         self.places = {n: z.pop() for n, z in owners.items() if n and len(z) == 1}
-        stories = {re.sub(r"^\d+\. ", "", s["name"]): s["id"] for s in self.stories["en"].values()}
+        stories = self.stories.by_name
         self.zone_episodes: dict[str, list[int]] = {}
         for zone in self.zone_names:
-            if m := EPISODE.search(self.pages.get(zone, "")):
+            if m := EPISODE.search(self.pages.text(zone)):
                 names = re.findall(r"\[\[(.+?)\]\]", m[1])
                 if all(n in stories for n in names):
                     self.zone_episodes[zone] = [stories[n] for n in names]
 
+    def _timer(self, row: dict[str, str]) -> tuple[dict, set[int]] | None:
+        """Horaire publié pour la page du succès, sinon pour le méta-événement dont elle fait partie."""
+        page = self._page(row) or ""
+        meta = wikitext.plain_link((self.pages.box(page, "Event") or {}).get("meta event", ""))
+        return self.timers.find(page) or self.timers.find(meta)
+
+    def _event(self, i: int, row: dict[str, str], action: dict[str, Any]) -> bool:
+        """Rattache l'action à un événement. Faux si ni horaire ni déclencheur n'est sourcé."""
+        if "location" not in action:
+            return False
+        key, page = f"gen-{i}", self._page(row) or ""
+        event: dict[str, Any] = {"location": action["location"]}
+        if timer := self._timer(row):
+            event |= {"availability": "RECURRING", "confidence": "PROBABLE", "cycle": cycle_of(timer[0]["sequences"], timer[1]), "sources": ["wiki-timer"]}
+            self.doc["sources"]["wiki-timer"] = {"type": "DOCUMENTATION", "url": timers.PAGE, "checked": self.config["checked"]}
+        else:
+            box = self.pages.box(page, "Event") or {}
+            before = " / ".join(x for x in (wikitext.plain_link(x) for x in box.get("previous", "").split(";")) if x)
+            meta = wikitext.plain_link(box.get("meta event", ""))
+            if before:
+                trigger = {"fr": f"Suit l'événement (nom anglais) : {before}", "en": f"Follows the event: {before}"}
+            elif meta and meta != page:
+                trigger = {"fr": f"Fait partie du méta-événement (nom anglais) : {meta}", "en": f"Part of the meta event: {meta}"}
+            else:
+                return False
+            source = f"wiki-page-{i}"
+            self.doc["sources"][source] = self._page_source(page)
+            event |= {"availability": "VARIABLE", "sources": [source]}
+            for l in LANGS:
+                self.out.texts[l][f"events.{key}.trigger"] = trigger[l]
+        for l in LANGS:
+            self.out.texts[l][f"events.{key}.title"] = self.ach[l][i]["name"]
+        self.doc["events"][key] = event
+        action["event"] = key
+        return True
+
+    def _page_source(self, page: str) -> dict[str, str]:
+        return {"type": "DOCUMENTATION", "url": wiki_pages.url(page), "checked": self.config["checked"]}
+
     def _page_box(self, row: dict[str, str]) -> dict[str, str]:
-        return wikitext.infobox(self.pages.get(self._page(row) or "", ""), r"[\w ]+") or {}
+        return self.pages.box(self._page(row)) or {}
 
     def _zone_of(self, a: dict, row: dict[str, str]) -> str | None:
         """Carte nommée par le succès, sinon celle de sa page wiki."""
@@ -157,18 +183,16 @@ class Generator:
         for name in (box.get("location", ""), box.get("within", "")):
             if name in self.places:
                 return self.places[name]
+        if (timer := self._timer(row)) and timer[0]["name"] in self.maps.public:
+            return timer[0]["name"]
         if coord := wikitext.coordinates(box):
-            inside = []
-            for zone in self.zone_names:
-                (x1, y1), (x2, y2) = self.maps[zone]["continent_rect"]
-                if x1 <= coord[0] <= x2 and y1 <= coord[1] <= y2:
-                    inside.append(zone)
+            inside = self.maps.containing(coord, self.zone_names)
             if len(inside) == 1:
                 return inside[0]
         return None
 
     def _category(self, category: dict, ids: list[int]) -> None:
-        title, rows = category["name"], self.rows[category["id"]]
+        title, rows = category["name"], self.rows
         metas = [i for i in ids if "CategoryDisplay" in self.ach["en"][i]["flags"]]
         if len(metas) != 1:
             self.out.errors.append(f"{title} : {len(metas)} métas au lieu d'un")
@@ -185,13 +209,12 @@ class Generator:
                 self.out.errors.append(f"{title} : nom de {i} différent ({rows[i].get('name')} / {self.ach['en'][i]['name']})")
         self.source = f"wiki-return-{category['id']}"
         self.doc: dict[str, dict] = {
-            "sources": {self.source: {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/" + title.replace(" ", "_").replace("'", "%27"),
-                                      "checked": self.config["checked"]}},
+            "sources": {self.source: self._page_source(title)},
             "unlocks": {}, "locations": {}, "events": {}, "objectives": {}, "actions": {}}
-        box = wikitext.infobox(self.pages[title], "Achievement category")
+        box = self.pages.box(title, "Achievement category")
         self.access = wikitext.requires(box)
         quests = {i: self._quest(i, rows.get(i, {})) for i in kids}
-        self.episodes = sorted({self.quests["en"][q]["story"] for q in quests.values() if q})
+        self.episodes = sorted({self.stories.quests["en"][q]["story"] for q in quests.values() if q})
         for i in [meta, *kids]:
             key = f"ach-{i}"
             if key not in self.manual["objectives"]:
@@ -211,9 +234,9 @@ class Generator:
         if not m:
             return None
         for name in (m[1], re.sub(r" \(.+\)$", "", row.get("page", ""))):
-            found = self.by_quest.get(plain(name), [])
+            found = self.stories.quests_named(name)
             # Homonymes : seules les saisons du Monde vivant sont concernées ici.
-            found = [q for q in found if self.stories["en"][self.quests["en"][q]["story"]]["season"] in self.living]
+            found = [q for q in found if self.stories.season_of(q)["name"].startswith(("Living World", "The Icebrood"))]
             if len(found) == 1:
                 return found[0]
         return 0  # étape d'histoire non identifiée
@@ -227,12 +250,7 @@ class Generator:
 
     def _episode(self, story: int) -> str:
         key = self.config["episodes"].get(str(story), f"story-{story}")
-        return self._unlock(key, "ACCOUNT", "MANUAL", {l: self._story_title(story, l) for l in LANGS})
-
-    def _story_title(self, story: int, lang: str) -> str:
-        s = self.stories[lang][story]
-        seasons = {x["id"]: x["name"] for x in self.src.api("/v2/stories/seasons?ids=all", lang)}
-        return f"{seasons[s['season']]} – {s['name']}"
+        return self._unlock(key, "ACCOUNT", "MANUAL", {l: self.stories.title(story, l) for l in LANGS})
 
     def _access(self, tokens: list[str], stories: list[int], zone: str | None, key: str) -> list[Any]:
         """Conditions d'accès. Un épisode inconnu devient un accès à confirmer par le joueur."""
@@ -243,14 +261,16 @@ class Generator:
                 out.append(self._unlock(t, "ACCOUNT", "MANUAL", dict.fromkeys(LANGS, EXPANSIONS[t])))
             elif re.fullmatch(r"lws\d", t):
                 seasonal = True
+            elif t in self.episode_names:
+                stories = list(dict.fromkeys([*stories, self.episode_names[t]])) if len(stories) < 2 else stories
             else:
                 self.out.note(key, f"accès ({t})")
         if stories:
             parts = [self._episode(x) for x in stories]
             out.append(parts[0] if len(parts) == 1 else {"any": parts})
         elif seasonal and zone:
-            info = self.maps[zone]
-            names = {l: self.src.api(f"/v2/maps?ids={info['id']}", l)[0]["name"] for l in LANGS}
+            info = self.maps.public[zone]
+            names = {l: self.maps.name(info["id"], l) for l in LANGS}
             out.append(self._unlock(f"access-{info['id']}", "CHARACTER", "MANUAL", {"fr": f"Accès à la carte {names['fr']}", "en": f"Access to the {names['en']} map"}))
         elif seasonal:
             out.append(self._unknown_access(key))
@@ -264,8 +284,8 @@ class Generator:
                                                                    "en": f"Access to the content of “{self.ach['en'][i]['name']}”"})
 
     def _map_location(self, zone: str) -> tuple[str, list[dict]] | None:
-        info = self.maps[zone]
-        detail = self.src.map_detail(info)
+        info = self.maps.public[zone]
+        detail = self.maps.detail(info["id"])
         if detail is None:
             return None
         points = waypoints_of(detail)
@@ -281,14 +301,14 @@ class Generator:
         kind, gaps = ("STORY", ()) if quest is not None else classify(a["name"])
         action: dict[str, Any] = {"type": kind, "scope": "CHARACTER", "repeat": UNLIMITED}
         if quest:
-            conditions = self._access(self.access, [self.quests["en"][quest]["story"]], None, key)
+            conditions = self._access(self.access, [self.stories.quests["en"][quest]["story"]], None, key)
             conditions.append(self._unlock(f"quest-{quest}", "CHARACTER", "MANUAL", {
-                "fr": f"Étape « {self.quests['fr'][quest]['name']} » accessible",
-                "en": f"“{self.quests['en'][quest]['name']}” step available"}))
+                "fr": f"Étape « {self.stories.quests['fr'][quest]['name']} » accessible",
+                "en": f"“{self.stories.quests['en'][quest]['name']}” step available"}))
         else:
             if quest == 0:
                 gaps += ("étape d'histoire non identifiée",)
-            box = wikitext.infobox(self.pages.get(zone or "", ""), "Location")
+            box = self.pages.box(zone, "Location")
             page = wikitext.requires(self._page_box(row))
             zone_tokens = wikitext.requires(box)
             if any(t.startswith("lws") and t not in zone_tokens for t in page) and box:
@@ -318,6 +338,8 @@ class Generator:
                     gaps = tuple(g for g in gaps if g != "lieu précis")
             else:
                 gaps += ("carte",)
+        if SCHEDULE in gaps and self._event(i, row, action):
+            gaps = tuple(g for g in gaps if g != SCHEDULE)
         self.out.note(key, *gaps) if gaps else None
         name = f"gen-{i}"
         self.doc["actions"][name] = action
@@ -335,7 +357,7 @@ class Generator:
         coord = wikitext.coordinates(self._page_box(row))
         if coord is None:
             return map_key
-        info = self.maps[zone]
+        info = self.maps.public[zone]
         (x1, y1), (x2, y2) = info["continent_rect"]
         if not (x1 <= coord[0] <= x2 and y1 <= coord[1] <= y2):
             self.out.note(key, "coordonnées du wiki hors de la carte")
@@ -343,7 +365,7 @@ class Generator:
         point = f"point-{key[4:]}"
         near = nearest(coord, points)
         source = f"wiki-page-{key[4:]}"
-        self.doc["sources"][source] = {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/" + page.replace(" ", "_").replace("'", "%27"), "checked": self.config["checked"]}
+        self.doc["sources"][source] = self._page_source(page)
         self.doc["locations"][point] = {"kind": "POINT", "map": info["id"], "coord": coord, "waypoints": [near] if near else [],
                                         "confidence": "PROBABLE", "sources": [source]}
         if map_key in self.doc["locations"] and not any(a.get("location") == map_key for a in self.doc["actions"].values()):
