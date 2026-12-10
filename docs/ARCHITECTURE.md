@@ -21,7 +21,7 @@ dist/     manifest.json, packs/
 ```
 
 ## Contrôle des packs `[V]` (D41)
-Erreurs bloquantes : succès ou waypoint absent de l'API, nom ou paliers différents de l'API, composition différente du wiki (D35), référence inconnue, cycle, objectif sans action, action sans source, langue déclarée incomplète (D43).
+Erreurs bloquantes : succès ou waypoint absent de l'API, nom ou paliers différents de l'API, composition différente du wiki (D35), référence inconnue, cycle, objectif sans action, action sans source, langue déclarée incomplète (D43), élément de succès absent de l'API ou sans action (D50).
 
 ## Langues `[V]` (D43)
 - Données des packs sans texte affichable ; `texts/<langue>.json` par pack, et un fichier par langue pour l'interface et les codes de raison du moteur.

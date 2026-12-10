@@ -46,7 +46,7 @@ Distincte de la durée d'exécution (R08). Cumulable avec `RepeatPolicy` (R09). 
 ## TheoreticalEffect
 Ce que l'action est censée produire. Catégories :
 - `RESOURCE` : consommation ou production ;
-- `OBJECTIVE_PROGRESS` : progression d'un objectif ou d'un palier ;
+- `OBJECTIVE_PROGRESS` : progression d'un objectif, d'un palier, ou d'un élément précis d'un objectif (D50) ;
 - `UNLOCK` : acquisition d'un déblocage ;
 - `AVAILABILITY` : modification de disponibilité ou déclenchement d'un cooldown.
 

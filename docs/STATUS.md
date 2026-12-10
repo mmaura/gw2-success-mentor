@@ -14,7 +14,7 @@ Phase 2 — premier pack GW2 (`ROADMAP.md`). Phase 1 close (D46).
 
 ## Prochaine étape
 Écrire le pack *Saisons des dragons* : 23 métas « Return », 242 sous-succès et le méta final 5790, en commençant par les métas déjà avancés sur le compte.
-Écrit, en attente de validation du contenu (D24) : *Return to Out of the Shadows* et la Maîtrise « Hors des ombres » (D49) (`packs/gw2/seasons-of-the-dragons/`).
+Écrit et validé (D51) : *Return to Out of the Shadows* et la Maîtrise « Hors des ombres » (D49) (`packs/gw2/seasons-of-the-dragons/`).
 
 Questions reportées : Q04–Q07 et Q09 en phase 4 (D46) ; Q25–Q29 (D36) et Q30–Q33 (D29) après le premier pack.
 Ne commencer ni moteur, ni Data Builder, ni interface avant leur phase (`ROADMAP.md`).

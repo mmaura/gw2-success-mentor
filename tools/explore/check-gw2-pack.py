@@ -76,6 +76,24 @@ def main(folder: str) -> int:
         ids = [by_name.get(n.removesuffix(" (achievement)"), []) for n in names]
         if ids and len(owner) == 1 and all(len(x) == 1 for x in ids):
             wiki[owner[0]] = {x[0] for x in ids}
+    # D50 : un succès aux éléments décrits par l'API est couvert élément par élément.
+    for oid, o in p["objectives"].items():
+        bits = api.get(o["api"], {}).get("bits", [])
+        found = set()
+        for aid, act in p["actions"].items():
+            for c in act["contributes"]:
+                if c["objective"] != oid:
+                    continue
+                el = c.get("element")
+                if el is None:
+                    errors += [f"{aid} : élément de {oid} non précisé"] if bits else []
+                elif not 0 <= el["index"] < len(bits):
+                    errors.append(f"{aid} : élément {el['index']} absent de {oid}")
+                elif (el.get("item"), el.get("text")) != (bits[el["index"]].get("id"), bits[el["index"]].get("text")):
+                    errors.append(f"{aid} : élément {el['index']} de {oid} différent de l'API")
+                else:
+                    found.add(el["index"])
+        errors += [f"{oid} : élément {k} sans action" for k in sorted(set(range(len(bits))) - found)]
     # D32 : règle cyclique.
     for key, v in p["events"].items():
         if (v["availability"] == "RECURRING") != ("cycle" in v):
