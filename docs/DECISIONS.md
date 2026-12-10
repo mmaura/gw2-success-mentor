@@ -52,6 +52,9 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D44 | 2026-12-10 | Tranche Q08 : heures enregistrées en UTC, à la minute, affichées dans le fuseau du joueur. | R08, D32 |
 | D45 | 2026-12-10 | Tranche Q06 pour les packs : chaque pack contient son registre de sources (type, adresse, date de vérification), sans expiration. Si la version du jeu a changé depuis la vérification, le pack est signalé « à revérifier », sans blocage. | R17 |
 | D46 | 2026-12-10 | Phase 1 close. Q04, Q05, Q07, Q09 et le reste de Q06 sont reportées en phase 4. | ROADMAP |
+| D47 | 2026-12-10 | Objectif du produit : couvrir et rendre cherchables tous les succès, événements et objets légendaires, sur deux niveaux. **Catalogue complet** produit automatiquement et contrôlé, sans validation unitaire ; **guides détaillés** rédigés progressivement, validés par le propriétaire (D24). Un contenu sans guide est affiché « pas encore de guide ». Packs par thème chargés à la demande, une seule recherche pour le joueur. D29 et D36 restent des reports : les objets légendaires et les objectifs périodiques devront être traités. | I3, I4, ROADMAP |
+| D48 | 2026-12-10 | Sources des guides : API et wiki (faits seulement, rédigés et sourcés). Le Bus Magique : aucune extraction ni adaptation sans accord écrit de l'éditeur ; liens vers ses pages seulement après l'avoir informé, sans usage commercial. | I4, https://www.lebusmagique.fr/about/legal/ (art. 3), https://www.lebusmagique.fr/about/cgu/ (art. 9 et 11) |
+| D49 | 2026-12-10 | La Maîtrise « Hors des ombres » (3050) entre dans le pack *Saisons des dragons* comme objectif facultatif. | D47, VISION |
 
 ## Questions ouvertes
 
@@ -75,3 +78,5 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | Q31 | M | Reportée (D29). Arbre de fabrication : déclaré explicitement dans le pack, ou déduit par le moteur des effets `RESOURCE` des actions (chaînage arrière, besoins nets moins quantités possédées) ? | `exploration/conflux.md`, I5 |
 | Q32 | M | Reportée (D29). Un objectif peut-il produire une ressource (récompense de 5220) ? `TheoreticalEffect` est aujourd'hui rattaché à `Action` seule. | `exploration/conflux.md` |
 | Q33 | F, M | Reportée (D29). Effets probabilistes (butin aléatoire, résultat de forge) à taux non sourcé : quantité `UNKNOWN`, fourchette `ESTIMATED`, ou exclusion de la planification ? | `exploration/conflux.md`, Q28 |
+| Q35 | F | Source de la liste complète des événements de carte : `/v2/events` a répondu 503 le 2026-12-10. | D47 |
+| Q36 | M | Progression par élément : l'API indique quel élément d'un succès est fait (`bits` décrits dans sa définition : fantômes de 3070, pages de 3060, 3071 et 3075). Permettre à une contribution de viser un élément, pour ne proposer que ceux qui manquent ? | `packs/gw2/seasons-of-the-dragons/` |

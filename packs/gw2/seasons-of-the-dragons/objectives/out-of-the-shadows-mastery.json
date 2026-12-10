@@ -1,0 +1,69 @@
+{
+ "sources": {
+  "wiki-blood-and-stone": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Blood_and_Stone", "checked": "2026-12-10"},
+  "wiki-reaper-of-magic": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Reaper_of_Magic", "checked": "2026-12-10"},
+  "wiki-night": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/The_spirits_mostly_come_out_at_night._Mostly...", "checked": "2026-12-10"},
+  "wiki-alari": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Alari_Doubleblade", "checked": "2026-12-10"},
+  "wiki-day-night": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Widget:Event_timer/data.json", "checked": "2026-12-10"},
+  "wiki-conspiracy": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Conspiracy_of_Dunces", "checked": "2026-12-10"},
+  "wiki-kasandra": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Apprentice_Kasandra%27s_Notebook", "checked": "2026-12-10"},
+  "wiki-valis": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Grand_Savant_Valis_the_Learned%27s_Research_Journal_(achievement)", "checked": "2026-12-10"},
+  "wiki-bauer": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/The_Memoirs_of_Justiciar_Bauer", "checked": "2026-12-10"},
+  "wiki-haunted-canyons": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Haunted_Canyons", "checked": "2026-12-10"}
+ },
+ "unlocks": {
+  "oots-step-3": {"scope": "CHARACTER", "verify": "MANUAL", "sources": ["wiki-blood-and-stone"]},
+  "oots-step-4": {"scope": "CHARACTER", "verify": "MANUAL", "sources": ["wiki-reaper-of-magic"]}
+ },
+ "locations": {
+  "oots-haunted-canyons": {"kind": "ZONE", "map": 1165, "waypoints": [], "sources": ["wiki-haunted-canyons"]}
+ },
+ "events": {
+  "oots-night-spirits": {"availability": "RECURRING", "confidence": "PROBABLE", "cycle": {"lead": [{"open": true, "minutes": 25}], "pattern": [{"open": false, "minutes": 80}, {"open": true, "minutes": 40}]}, "location": "oots-haunted-canyons", "sources": ["wiki-night", "wiki-day-night"]},
+  "oots-bloodstone-maw": {"availability": "VARIABLE", "location": "oots-bloodstone-fen", "sources": ["wiki-bloodstone-maw"]}
+ },
+ "objectives": {
+  "ach-3050": {"api": 3050, "name": "\"Out of the Shadows\" Mastery", "scope": "ACCOUNT", "tiers": [1, 5, 10, 18], "validation": "api-counter", "members": ["ach-3042", "ach-3054", "ach-3056", "ach-3059", "ach-3074", "ach-3065", "ach-3082", "ach-3064", "ach-3077", "ach-3062", "ach-3049", "ach-3081", "ach-3040", "ach-3070", "ach-3073", "ach-3072", "ach-3053", "ach-3076", "ach-3088"], "completion": "EQUIVALENT"},
+  "ach-3042": {"api": 3042, "name": "Eir's Memorial in Hoelbrak", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3054": {"api": 3054, "name": "Research in Rata Novus", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3056": {"api": 3056, "name": "Blood and Stone", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3059": {"api": 3059, "name": "Reaper of Magic", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3074": {"api": 3074, "name": "A Shadow's Deeds", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3065": {"api": 3065, "name": "Confessor's Stronghold", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3082": {"api": 3082, "name": "The Sky Is Falling", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3064": {"api": 3064, "name": "Ain't Got Time for This", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3077": {"api": 3077, "name": "Was It Blue or Red?", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3062": {"api": 3062, "name": "Dive Master: Just Dropping By", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3049": {"api": 3049, "name": "Grief Counseling", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3081": {"api": 3081, "name": "Magic Unbound: The Gathering", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3040": {"api": 3040, "name": "Reversal of Fortune", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3070": {"api": 3070, "name": "Lost Souls", "scope": "ACCOUNT", "tiers": [1, 2, 4], "validation": "api-counter"},
+  "ach-3073": {"api": 3073, "name": "This Time, Stay Dead", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3072": {"api": 3072, "name": "Mantle Pieces", "scope": "ACCOUNT", "tiers": [5, 50, 200], "validation": "api-counter"},
+  "ach-3053": {"api": 3053, "name": "Conspiracy of Dunces", "scope": "ACCOUNT", "tiers": [3], "validation": "api-counter", "members": ["ach-3075", "ach-3060", "ach-3071"], "completion": "EQUIVALENT"},
+  "ach-3076": {"api": 3076, "name": "Jade Carving", "scope": "ACCOUNT", "tiers": [1, 3, 10], "validation": "api-counter"},
+  "ach-3088": {"api": 3088, "name": "Available Guardian", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-3075": {"api": 3075, "name": "Apprentice Kasandra's Notebook", "scope": "ACCOUNT", "tiers": [1, 7, 15], "validation": "api-counter"},
+  "ach-3060": {"api": 3060, "name": "Grand Savant Valis the Learned's Research Journal", "scope": "ACCOUNT", "tiers": [1, 7, 15], "validation": "api-counter"},
+  "ach-3071": {"api": 3071, "name": "The Memoirs of Justiciar Bauer", "scope": "ACCOUNT", "tiers": [1, 7, 15], "validation": "api-counter"}
+ },
+ "actions": {
+  "oots-story-blood-and-stone": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1", "unlock:oots-step-3"]}, "contributes": [{"objective": "ach-3056", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-blood-and-stone"]},
+  "oots-story-reaper-of-magic": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1", "unlock:oots-step-4"]}, "contributes": [{"objective": "ach-3059", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-reaper-of-magic"]},
+  "oots-sky-is-falling": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1", "unlock:oots-step-5", "unlock:counter-magic"]}, "contributes": [{"objective": "ach-3082", "amount": 1}, {"objective": "ach-3074", "amount": 1}, {"objective": "ach-5732", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-shadows-deeds"], "location": "oots-tomb-of-the-confessors"},
+  "oots-sentry-golems": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-3064", "amount": 1}, {"objective": "ach-3054", "amount": 1}, {"objective": "ach-5834", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-rata-novus"]},
+  "oots-entry-puzzle": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-3077", "amount": 1}, {"objective": "ach-3054", "amount": 1}, {"objective": "ach-5834", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-rata-novus"]},
+  "oots-night-1-ehrin": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-3070", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-night"], "location": "oots-haunted-canyons", "event": "oots-night-spirits"},
+  "oots-night-2-nyle": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-3070", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-night"], "location": "oots-haunted-canyons", "event": "oots-night-spirits"},
+  "oots-night-3-josa": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-3070", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-night"], "location": "oots-haunted-canyons", "event": "oots-night-spirits"},
+  "oots-night-4-lloyd": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-3070", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-night"], "location": "oots-haunted-canyons", "event": "oots-night-spirits"},
+  "oots-night-5-alari": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-3049", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-night", "wiki-alari"], "location": "oots-haunted-canyons", "event": "oots-night-spirits"},
+  "oots-jade-constructs": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-3076", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-bloodstone-maw"], "location": "oots-bloodstone-fen", "event": "oots-bloodstone-maw"},
+  "oots-white-mantle": {"type": "KILL", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-3072", "amount": 1}], "sources": ["wiki-oots-achievements"], "location": "oots-bloodstone-fen"},
+  "oots-unbound-magic": {"type": "GATHER", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-3081", "amount": 1}], "sources": ["wiki-oots-achievements"], "location": "oots-diving-goggles"},
+  "oots-reversal-of-fortune": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-3040", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-hablion"], "location": "oots-colosseum", "event": "oots-hablion"},
+  "oots-journal-kasandra": {"type": "COLLECT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-3075", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-kasandra"], "location": "oots-bloodstone-fen"},
+  "oots-journal-valis": {"type": "COLLECT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-3060", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-valis"], "location": "oots-bloodstone-fen"},
+  "oots-journal-bauer": {"type": "COLLECT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-3071", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-bauer"], "location": "oots-bloodstone-fen"}
+ }
+}

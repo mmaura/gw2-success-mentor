@@ -1,0 +1,60 @@
+{
+ "sources": {
+  "wiki-rtoots": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Return_to_Out_of_the_Shadows", "checked": "2026-12-10"},
+  "wiki-eirs-memorial": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Eir%27s_Memorial_in_Hoelbrak", "checked": "2026-12-10"},
+  "wiki-rata-novus": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Research_in_Rata_Novus", "checked": "2026-12-10"},
+  "wiki-shadows-deeds": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/A_Shadow%27s_Deeds", "checked": "2026-12-10"},
+  "wiki-confessors-stronghold": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Confessor%27s_Stronghold", "checked": "2026-12-10"},
+  "wiki-hablion": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Defeat_the_spirit_of_Justiciar_Hablion", "checked": "2026-12-10"},
+  "wiki-unbound-guardian": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Disperse_the_Unbound_Guardian", "checked": "2026-12-10"},
+  "wiki-bloodstone-maw": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Bloodstone_Maw_(meta_event)", "checked": "2026-12-10"},
+  "wiki-tomb": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Tomb_of_the_Confessors", "checked": "2026-12-10"},
+  "wiki-colosseum": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Colosseum_of_the_Faithful", "checked": "2026-12-10"},
+  "wiki-oots-achievements": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Out_of_the_Shadows_(achievements)", "checked": "2026-12-10"},
+  "wiki-counter-magic": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Counter_Magic", "checked": "2026-12-10"},
+  "api-map-1165": {"type": "API", "url": "https://api.guildwars2.com/v2/continents/1/floors/0/regions/10/maps/1165", "checked": "2026-12-10"}
+ },
+ "unlocks": {
+  "oots-step-5": {"scope": "CHARACTER", "verify": "MANUAL", "sources": ["wiki-shadows-deeds"]},
+  "oots-step-6": {"scope": "CHARACTER", "verify": "MANUAL", "sources": ["wiki-confessors-stronghold"]},
+  "counter-magic": {"scope": "ACCOUNT", "verify": "API", "mastery": [13, 1], "sources": ["wiki-counter-magic", "wiki-shadows-deeds"]}
+ },
+ "locations": {
+  "oots-bloodstone-fen": {"kind": "ZONE", "map": 1165, "waypoints": [2367, 2369, 2379, 2382], "sources": ["api-map-1165"]},
+  "oots-tomb-of-the-confessors": {"kind": "POINT", "map": 1165, "coord": [35211, 30446], "waypoints": [2379], "sources": ["wiki-tomb", "wiki-shadows-deeds"]},
+  "oots-colosseum": {"kind": "POINT", "map": 1165, "coord": [35491, 30821], "waypoints": [2382], "confidence": "PROBABLE", "sources": ["wiki-colosseum"]},
+  "oots-unbound-guardian": {"kind": "POINT", "map": 1165, "coord": [35120, 30768], "waypoints": [2367], "confidence": "PROBABLE", "sources": ["wiki-unbound-guardian"]},
+  "oots-diving-goggles": {"kind": "ZONE", "map": 1165, "waypoints": [2382], "sources": ["wiki-oots-achievements"]}
+ },
+ "events": {
+  "oots-hablion": {"availability": "VARIABLE", "location": "oots-colosseum", "sources": ["wiki-hablion"]},
+  "oots-unbound-guardian": {"availability": "VARIABLE", "location": "oots-unbound-guardian", "sources": ["wiki-unbound-guardian", "wiki-bloodstone-maw"]}
+ },
+ "objectives": {
+  "ach-5742": {"api": 5742, "name": "Return to Bloodstone Fen", "scope": "ACCOUNT", "tiers": [3, 5, 7, 11], "validation": "api-counter", "members": ["ach-5797", "ach-5834", "ach-5732", "ach-5771", "ach-5822", "ach-5791", "ach-5737", "ach-5759", "ach-5786", "ach-5766", "ach-5721"], "completion": "EQUIVALENT"},
+  "ach-5797": {"api": 5797, "name": "Return to Eir's Memorial in Hoelbrak", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5834": {"api": 5834, "name": "Return to Research in Rata Novus", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5732": {"api": 5732, "name": "Return to A Shadow's Deeds", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5771": {"api": 5771, "name": "Return to Confessor's Stronghold", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5822": {"api": 5822, "name": "Crop Harvester: Bloodstone Fen", "scope": "ACCOUNT", "tiers": [15], "validation": "api-counter"},
+  "ach-5791": {"api": 5791, "name": "Woodland Management: Bloodstone Fen", "scope": "ACCOUNT", "tiers": [30], "validation": "api-counter"},
+  "ach-5737": {"api": 5737, "name": "Ore Miner: Bloodstone Fen", "scope": "ACCOUNT", "tiers": [30], "validation": "api-counter"},
+  "ach-5759": {"api": 5759, "name": "Local Response: Bloodstone Fen", "scope": "ACCOUNT", "tiers": [15], "validation": "api-counter"},
+  "ach-5786": {"api": 5786, "name": "Hablion's Revenge", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5766": {"api": 5766, "name": "Unbound Guardian's Revenge", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"},
+  "ach-5721": {"api": 5721, "name": "Second Dive: Bloodstone Fen", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"}
+ },
+ "actions": {
+  "oots-story-eirs-memorial": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-5797", "amount": 1}, {"objective": "ach-3042", "amount": 1}], "sources": ["wiki-rtoots", "wiki-eirs-memorial"]},
+  "oots-story-rata-novus": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-5834", "amount": 1}, {"objective": "ach-3054", "amount": 1}], "sources": ["wiki-rtoots", "wiki-rata-novus"]},
+  "oots-story-shadows-deeds": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1", "unlock:oots-step-5", "unlock:counter-magic"]}, "contributes": [{"objective": "ach-5732", "amount": 1}, {"objective": "ach-3074", "amount": 1}], "sources": ["wiki-rtoots", "wiki-shadows-deeds"], "location": "oots-tomb-of-the-confessors"},
+  "oots-story-confessors-stronghold": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1", "unlock:oots-step-6"]}, "contributes": [{"objective": "ach-5771", "amount": 1}, {"objective": "ach-3065", "amount": 1}], "sources": ["wiki-rtoots", "wiki-confessors-stronghold"], "location": "oots-colosseum"},
+  "oots-gather-plants": {"type": "GATHER", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-5822", "amount": 1}], "sources": ["wiki-rtoots"], "location": "oots-bloodstone-fen"},
+  "oots-gather-wood": {"type": "GATHER", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-5791", "amount": 1}], "sources": ["wiki-rtoots"], "location": "oots-bloodstone-fen"},
+  "oots-gather-ore": {"type": "GATHER", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-5737", "amount": 1}], "sources": ["wiki-rtoots"], "location": "oots-bloodstone-fen"},
+  "oots-any-event": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-5759", "amount": 1}], "sources": ["wiki-rtoots"], "location": "oots-bloodstone-fen"},
+  "oots-hablion": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-5786", "amount": 1}, {"objective": "ach-5759", "amount": 1, "confidence": "PROBABLE"}, {"objective": "ach-3073", "amount": 1}], "sources": ["wiki-rtoots", "wiki-hablion"], "location": "oots-colosseum", "event": "oots-hablion"},
+  "oots-unbound-guardian": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-5766", "amount": 1}, {"objective": "ach-5759", "amount": 1, "confidence": "PROBABLE"}, {"objective": "ach-3088", "amount": 1}], "sources": ["wiki-rtoots", "wiki-unbound-guardian", "wiki-bloodstone-maw"], "location": "oots-unbound-guardian", "event": "oots-unbound-guardian"},
+  "oots-diving-goggles": {"type": "EXPLORE", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "contributes": [{"objective": "ach-5721", "amount": 1}, {"objective": "ach-3062", "amount": 1}], "sources": ["wiki-rtoots", "wiki-oots-achievements"], "location": "oots-diving-goggles"}
+ }
+}

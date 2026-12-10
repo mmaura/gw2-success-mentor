@@ -14,6 +14,7 @@ Ils ne préfigurent pas le Data Builder (phase 3), qui sera conçu séparément.
 | `analyze-return.py` | Croise pages « Return to … », API et compte | — | `samples/analysis/` |
 | `fetch-wiki.sh "Titre" …` | API MediaWiki du wiki officiel | non | `samples/wiki/` |
 | `pack-essai/check-pack.py PACK SUCCÈS CARTE` | Essai de format de pack (Q03, Q10) sur Return to Dragonfall | non | sortie standard |
+| `check-gw2-pack.py DOSSIER` | Contrôle d'un pack réel (D41, D43, D35), en attendant le Data Builder | non | sortie standard |
 
 Dépendances : `bash`, `curl`, `jq`, `python3` (bibliothèque standard). Lancer `python3 -I`.
 Collections API : liste d'ID puis lots `?ids=`, exhaustivité contrôlée (la pagination `?page=` s'est révélée non stable).

@@ -1,7 +1,7 @@
 # Vision et besoins fonctionnels
 
 ## But
-Application web qui planifie la progression dans Guild Wars 2. Premier contenu : le succès *Saisons des dragons*. D'autres succès s'ajoutent sans modifier le moteur (I3).
+Application web qui planifie la progression dans Guild Wars 2. Premier contenu : le succès *Saisons des dragons*. But final : tous les succès, événements et objets légendaires, avec recherche (D47). Les contenus s'ajoutent sans modifier le moteur (I3).
 
 Le tableau de bord indique en permanence :
 - ce qu'il reste à accomplir ;

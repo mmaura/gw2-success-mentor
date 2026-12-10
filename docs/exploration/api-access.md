@@ -46,3 +46,6 @@ Charge utile lisible : `iat`, `exp`, `permissions`, `sub` (identifiant opaque).
 | `account` est requis par tous les points `/v2/account/*` testés | tests §2 et cas d'étude |
 | Points utilisés par les cas d'étude : `account`, `progression`, `characters`, `inventories`, `wallet`, `unlocks`, `wvw` | `conflux.md`, `return-to-dragonfall.md` |
 | Inutilisés à ce jour : `tradingpost`, `guilds`, `builds`, `pvp` | idem |
+
+## 4. Extensions possédées (CPT, 2026-12-09)
+`/v2/account` (`access`) n'affiche pas `HeartOfThorns`, alors que le compte a accompli des étapes d'histoire qui l'exigent selon WIKI. Une extension absente de `access` est donc `UNKNOWN`, jamais « non possédée » (R15).

@@ -1,2 +1,3 @@
 # Échantillons d'exploration : peuvent contenir des données personnelles (tools/explore/README.md)
 samples/
+__pycache__/
