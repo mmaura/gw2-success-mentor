@@ -5,5 +5,5 @@ __pycache__/
 build/
 # Packs compilés (builder/README.md)
 dist/
-# Outils de développement du moteur
+# Outils de développement du moteur et du client
 node_modules/

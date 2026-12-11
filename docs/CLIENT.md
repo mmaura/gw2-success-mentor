@@ -22,27 +22,9 @@ Les succès quotidiens, hebdomadaires et répétables sont consultables, mais pa
 Plus tard : historique, sauvegarde, notifications d'événement.
 
 ## 3. Écran Maintenant
-```text
-┌──────────────────────────────────────────────────────┐
-│ ★ Saisons 0/24  ★ Gobeurs 3/23  Lu à 18:41 [Relire]  │
-│ Personnage [ Alpha ▾ ]   Je suis à [ Front. Bjora ▾ ]│
-├──────────────────────────────────────────────────────┤
-│ MAINTENANT                                           │
-│ Vaincre Drakkar                                      │
-│ Frontière de Bjora · [&BPkL…] [Copier]               │
-│ Ouvre dans 7 min (19:05)                             │
-│  + Tu es déjà sur place                              │
-│  + Achève « Vengeance de Drakkar »                   │
-│  ? Horaire probable                                  │
-│ [C'est fait]  [Pas maintenant]                       │
-├──────────────────────────────────────────────────────┤
-│ Ici aussi ★ Plantes (reste 14) · Bois (reste 27)     │
-│ Sinon       Fosse à limons, Grothmar — dans 7 min    │
-├──────────────────────────────────────────────────────┤
-│ Saison 4, ép. 2 : as-tu cet épisode ?                │
-│ [Oui] [Non] [Plus tard]                              │
-└──────────────────────────────────────────────────────┘
-```
+Mise en avant, dans l'ordre : nom exact du succès et son icône ; favori servi ; ce qu'il faut faire ; événement du jeu (nom exact, horaire, suite) ; éléments manquants ; point de passage. Puis : métas dont il fait partie, pourquoi cette proposition, ce qui reste à vérifier.
+
+Sections : « À faire maintenant », « À faire ici » (une ligne par succès), « À faire ailleurs », question, favoris. Aucun symbole sans texte, hormis l'étoile des favoris.
 
 | Geste | Effet |
 |---|---|
@@ -74,7 +56,7 @@ Le moteur propose toujours parmi **tous** les succès, les favoris d'abord. Un c
 - Les favoris sont à égalité entre eux.
 
 ## 5. Autres écrans
-**Succès** : recherche, et listes toutes prêtes.
+**Codex des succès** : groupes et catégories du jeu, dans son ordre. Recherche dans les noms, textes, éléments, événements et récompenses ; filtres par état et type de récompense ; tris par ordre du jeu, nom, points, presque finis. Les listes ci-dessous s'obtiennent par ces filtres.
 
 | Liste | Contenu |
 |---|---|
@@ -96,11 +78,12 @@ Le moteur propose toujours parmi **tous** les succès, les favoris d'abord. Un c
 | Succès | `/v2/account/achievements` | `account`, `progression` |
 | Maîtrises (accès `mastery`) | `/v2/account/masteries` | `account`, `progression` |
 | Personnages, étapes d'histoire (D68) | `/v2/characters`, `/v2/characters/:id/quests` | `account`, `characters` |
-| Extensions | `/v2/account` (`access`) | `account` |
+| Identité du compte | `/v2/account` (`id`) | `account` |
 
 - Une extension ou une étape absente de l'API reste inconnue (R15, D68).
-- Lecture à l'ouverture, sur demande, et quelques minutes après « C'est fait ». L'API servant des données différées, une lecture trop proche serait prise pour un démenti : **délai à mesurer**.
-- Une lecture incomplète (panne, 429) est rejetée en bloc : l'ancienne reste, avec sa date. `[À vérifier]` permissions exactes (Q12) et sens du niveau des maîtrises.
+- Lecture à l'ouverture, sur demande, et quelques minutes après « C'est fait ». L'API servant des données différées, une lecture trop proche serait prise pour un démenti. Une lecture ne dément donc que ce qui a plus de 10 min : valeur prudente, **à mesurer**.
+- Une lecture incomplète (panne, 429) est rejetée en bloc : l'ancienne reste, avec sa date. `[À vérifier]` permissions exactes (Q12) et sens du niveau des maîtrises ; d'ici là, une maîtrise n'est reconnue que si elle est acquise dans les deux sens possibles (compté depuis 0 ou 1).
+- Extensions : non lues, car le pack ne dit pas à quel nom de l'API correspond un accès ; elles passent par une question.
 
 ## 7. Clé et sécurité (D71)
 Le joueur saisit sa clé **une seule fois**. Elle reste dans son navigateur jusqu'à ce qu'il choisisse « Oublier ma clé ».
@@ -114,7 +97,7 @@ L'application demande au navigateur un stockage **persistant**. Il peut néanmoi
 
 | Protection | Mesure |
 |---|---|
-| Scripts | Aucun tiers. CSP : tout interdit, sauf l'application elle-même et `api.guildwars2.com` |
+| Scripts | Aucun tiers. CSP : tout interdit, sauf l'application elle-même, `api.guildwars2.com` et les images de `render.guildwars2.com` (icônes officielles, sans référent) |
 | Clé et subtoken | `no-referrer`, `no-store`, jamais journalisés ni affichés ; URL exclues du cache hors ligne |
 | Clé trop large | Signalée à la saisie, avec les droits en trop |
 | Affichage | Échappement par Svelte ; HTML brut (`{@html}`) interdit |

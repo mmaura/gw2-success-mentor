@@ -48,6 +48,7 @@ function say(x: Why | WhyNot | Reason | { code: "PLACE_UNKNOWN" }): string {
     case "FOR_FAVORITES": return `★ ${x.objectives.map((o) => title(`objectives.${o}`)).join(", ")}`;
     case "NOT_FAVORITE": return "pas un favori";
     case "NO_GUIDE": return "pas encore de guide : accès et lieu à vérifier";
+    case "CHOSEN": return "choisie par toi";
     case "SAME_PLACE": return "tu es déjà sur place";
     case "EVENT_OPEN": return `événement en cours jusqu'à ${hour(x.until)}`;
     case "EVENT_SOON": return `l'événement ouvre à ${hour(x.from)}`;

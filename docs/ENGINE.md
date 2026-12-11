@@ -50,7 +50,7 @@ Constat : toute action utile dépend d'au moins un fait que le joueur n'a pas en
 Sur le compte d'essai, en partie avancé, la déduction seule en donne 73 sur 210 utiles, sans aucune question.
 
 ## 5. Choix de la prochaine action
-**Sans durée ni distance sourcées, la fonction `C = αT + βD + γW + δR` n'est pas calculable** (I4). À la place, des critères appliqués dans l'ordre, chacun ne départageant que les ex æquo du précédent. Les favoris forment le critère 0 (`CLIENT.md` §4).
+**Sans durée ni distance sourcées, la fonction `C = αT + βD + γW + δR` n'est pas calculable** (I4). À la place, des critères appliqués dans l'ordre, chacun ne départageant que les ex æquo du précédent. Les favoris forment le critère 0 (`CLIENT.md` §4). Une action choisie par le joueur passe avant tout, tant qu'elle reste faisable.
 
 **Lieu** = carte de l'action ; à défaut (77 étapes d'histoire), son méta. Le lieu courant est celui de la dernière action choisie, modifiable par le joueur : l'API ne donne pas sa position.
 
@@ -71,7 +71,7 @@ Codes de raison (D43), jamais de phrase dans le moteur. Chacun porte les donnée
 
 | Famille | Codes |
 |---|---|
-| Pourquoi celle-ci | `FOR_FAVORITES`, `SAME_PLACE`, `EVENT_SOON`, `EVENT_OPEN`, `COMPLETES_OBJECTIVES`, `ADVANCES_OBJECTIVES`, `UNLOCKS_ACTIONS`, `NEAREST_META` |
+| Pourquoi celle-ci | `FOR_FAVORITES`, `CHOSEN`, `SAME_PLACE`, `EVENT_SOON`, `EVENT_OPEN`, `COMPLETES_OBJECTIVES`, `ADVANCES_OBJECTIVES`, `UNLOCKS_ACTIONS`, `NEAREST_META` |
 | Réserves | `NO_GUIDE`, `EVENT_VARIABLE`, `LIMIT_UNKNOWN`, `SCHEDULE_PROBABLE`, `ACCESS_DEDUCED`, `PLACE_UNKNOWN` |
 | Pourquoi pas celle-là | `ACCESS_UNKNOWN`, `ACCESS_MISSING`, `OBJECTIVE_REQUIRED`, `OBJECTIVE_UNKNOWN`, `AWAITING_CONFIRMATION`, `EVENT_CLOSED`, `LIMIT_REACHED`, `REFUSED`, `NOT_FAVORITE`, `OTHER_PLACE`, `RANKED_AFTER` (avec le critère qui départage) |
 

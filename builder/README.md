@@ -22,4 +22,6 @@ Sur un nouveau poste, le cache est vide : la première exécution interroge les 
 
 Le catalogue publie tous les succès visibles, sans guide. Ceux qui ne sont pas proposés d'office (`dormant`) : `config/catalogue.json`.
 
+Événements d'un pack : `config/events.json` donne leur page du wiki ; la compilation en tire le nom officiel (API) et la suite.
+
 Origines d'objets consignées à la main : `config/origins.json`. Modèle des sources : `docs/exploration/sources.md`.

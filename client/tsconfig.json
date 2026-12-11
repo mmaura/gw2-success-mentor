@@ -1,0 +1,10 @@
+{
+ "compilerOptions": {
+  "target": "es2024", "lib": ["es2024", "dom", "dom.iterable"], "types": ["svelte", "vite/client", "node"],
+  "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "strict": true,
+  "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true, "noFallthroughCasesInSwitch": true,
+  "noUnusedLocals": true, "noUnusedParameters": true, "noImplicitReturns": true, "resolveJsonModule": true,
+  "verbatimModuleSyntax": true, "erasableSyntaxOnly": true, "allowImportingTsExtensions": true, "skipLibCheck": true
+ },
+ "include": ["src", "test", "vite.config.ts"]
+}

@@ -41,6 +41,8 @@ export interface Context {
   character?: string;
   /** Lieu courant (docs/ENGINE.md §5) : celui de la dernière action choisie. */
   place?: string;
+  /** Action choisie par le joueur : elle reste la prochaine tant qu'elle est proposable. */
+  chosen?: string;
   refusals?: Refusal[];
   /** Questions remises à plus tard, par identifiant. */
   postponed?: string[];

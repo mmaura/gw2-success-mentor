@@ -1,7 +1,7 @@
 """Catalogue de tous les succès visibles (D47, D73), au format des packs, sans guide.
 
 Une action par succès, ou par carte quand le wiki situe ses éléments. Rien n'y dit si l'action est accessible :
-chaque action porte `guide: false`. Un succès `dormant` (historique, festival, saison passée) n'est pas proposé
+chaque action porte `guide: false` et n'a pas de texte : celui du jeu est sous `objectives.<id>.requirement`. Un succès `dormant` (historique, festival, saison passée) n'est pas proposé
 d'office ; un succès périodique n'a pas d'action (D36).
 """
 from __future__ import annotations
@@ -80,9 +80,12 @@ def assemble(records: list[dict[str, Any]], config: dict[str, Any], places: dict
         pack["objectives"][key] = {
             "api": i, "name": r["name"]["en"], "scope": "ACCOUNT", "tiers": [t["count"] for t in r["tiers"]], "validation": "api-counter", "category": r["category"],
             **({"members": members[key], "completion": "EQUIVALENT"} if key in members else {}),
+            **({"points": points} if (points := sum(t.get("points", 0) for t in r["tiers"])) else {}),
             **({"rewards": r["rewards"]} if "rewards" in r else {}), **({"dormant": True} if dormant else {})}
         for l in LANGS:
             texts[l][f"objectives.{key}.title"] = r["name"][l] or r["name"]["en"]
+            if wish := clean(fill_count(r.get("requirement", {}).get(l, ""), count)):
+                texts[l][f"objectives.{key}.requirement"] = wish
             for e in r.get("elements", []):
                 label = clean((e.get("name") or e.get("text") or {}).get(l) or (e.get("name") or e.get("text") or {}).get("en") or "")
                 hint = clean(e["text"][l]) if "name" in e and "text" in e else ""
@@ -109,9 +112,6 @@ def assemble(records: list[dict[str, Any]], config: dict[str, Any], places: dict
                 for w in spots[where]["waypoints"]:
                     pack["waypoints"][str(w)] = {"map": where, "coord": default[w][1]["coord"], "code": default[w][1]["chat_link"]}
             pack["actions"][name] = action
-            for l in LANGS:
-                wish = clean(fill_count(r.get("requirement", {}).get(l, ""), count)) or r["name"][l] or r["name"]["en"]
-                texts[l][f"actions.{name}.title"] = wish
     for l in LANGS:
         blank = [k for k, v in texts[l].items() if not v.strip()]
         if blank:
@@ -122,6 +122,26 @@ def assemble(records: list[dict[str, Any]], config: dict[str, Any], places: dict
     return pack, texts
 
 
+def icon(url: str) -> str:
+    """Partie variable de l'adresse d'une icône officielle."""
+    m = re.fullmatch(r"https://render\.guildwars2\.com/file/([0-9A-F]+/\d+)\.png", url)
+    if not m:
+        raise ValueError(f"adresse d'icône inattendue : {url}")
+    return m[1]
+
+
+def rewards(src: Sources, pack: dict[str, Any], texts: dict[str, dict[str, str]]) -> None:
+    """Noms des récompenses, et icônes des objets. Une récompense absente de l'API reste sans nom."""
+    given = [x for o in pack["objectives"].values() for x in o.get("rewards", [])]
+    for kind, table, path in (("Item", "items", "/v2/items"), ("Title", "titles", "/v2/titles")):
+        ids = sorted({x["id"] for x in given if x["type"] == kind} & set(src.api(path)))
+        for l in LANGS:
+            found = src.api_ids(path, ids, l)
+            texts[l] |= {f"{table}.{i}.title": n for i, x in found.items() if (n := clean(x["name"]))}
+            if kind == "Item":
+                pack[table] = {str(i): {"icon": icon(x["icon"])} for i, x in found.items() if x.get("icon")}
+
+
 def build(src: Sources, records: list[dict[str, Any]], config: dict[str, Any], maps: Maps) -> tuple[dict[str, Any], dict[str, dict[str, str]]]:
     places = {l: waypoints(src, maps, l) for l in LANGS}
     ids = sorted({m for m, _ in places[LANGS[0]].values()})
@@ -130,8 +150,18 @@ def build(src: Sources, records: list[dict[str, Any]], config: dict[str, Any], m
     api = Achievements(src)
     chosen = {o["category"] for o in pack["objectives"].values()}
     group = {c: g for g in api.groups for c in g["categories"]}
-    pack["categories"] = {str(c): {"group": group[c]["id"], "order": api.categories[c]["order"]} for c in sorted(chosen)}
+    pack["categories"] = {str(c): {"group": group[c]["id"], "order": api.categories[c]["order"], "icon": icon(api.categories[c]["icon"])} for c in sorted(chosen)}
     pack["groups"] = {g["id"]: {"order": g["order"]} for g in api.groups if any(group[c]["id"] == g["id"] for c in chosen)}
+    for c in chosen:
+        for n, i in enumerate(api.listing(c)):
+            if (o := pack["objectives"].get(f"ach-{i}")) and o["category"] == c:
+                o["rank"] = n
+    for o in pack["objectives"].values():
+        if url := api.all()[o["api"]].get("icon"):
+            o["icon"] = icon(url)
+    files = {f["id"]: f["icon"] for f in src.api("/v2/files?ids=all")}
+    pack["icons"] = {k: icon(files[f"map_{k}"]) for k in ("waypoint", "special_event", "story")}
+    rewards(src, pack, texts)
     for l in LANGS:
         names = {c["id"]: c["name"] for c in src.api("/v2/achievements/categories?ids=all", l)}
         texts[l] |= {f"categories.{c}.title": names[int(c)] for c in pack["categories"]}

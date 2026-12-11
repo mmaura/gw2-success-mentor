@@ -191,6 +191,18 @@ describe("favoris (D74)", () => {
   });
 });
 
+describe("action choisie par le joueur", () => {
+  test("elle reste la prochaine, même ailleurs", () => {
+    const r = recommend(world(), facts(), context({ ...A, chosen: "b1" }));
+    assert.deepEqual([r.next?.state.action, r.next?.because, r.next?.why[0]?.code], ["b1", "CHOSEN", "CHOSEN"]);
+    assert.equal(r.alternatives[0]?.place, "map:1");
+  });
+  test("infaisable ou refusée : choix normal", () => {
+    assert.equal(recommend(world({}, { b1: { conditions: "unlock:door" } }), facts(), context({ ...A, chosen: "b1" })).next?.state.action, "a1");
+    assert.equal(recommend(world(), facts(), context({ ...A, chosen: "b1", refusals: [{ action: "b1", until: null }] })).next?.state.action, "a1");
+  });
+});
+
 describe("catalogue sans guide", () => {
   const bare = asPack({
     ...pack(), locations: {}, unlocks: {},

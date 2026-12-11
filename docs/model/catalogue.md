@@ -63,6 +63,7 @@ Accès ou capacité requis ou accordé. Attributs : identifiant, description, po
 Sorte d'événement. Attributs :
 - type de disponibilité : `SCHEDULED`, `RECURRING`, `PLAYER_TRIGGERED`, `VARIABLE` (dépend d'un état du jeu non observable par l'API, par exemple la progression collective d'une carte ; disponibilité `UNKNOWN` sans signalement) ;
 - description du déclencheur, pour `VARIABLE` ;
+- nom exact dans le jeu, événements précédents de sa suite, méta-événement éventuel ;
 - règle horaire éventuelle ; pour `RECURRING`, règle cyclique : décalage initial depuis 00:00 UTC, puis motif de durées répété jusqu'à 24:00 UTC (D32) ;
 - durée estimée, marge d'arrivée ;
 - prérequis, `Location`, sources.

@@ -8,9 +8,8 @@ from pathlib import Path
 from unittest import mock
 
 from progression_builder import __main__ as cli
-from progression_builder import catalogue
+from progression_builder import catalogue, events, wikitext
 from progression_builder import compile as packer
-from progression_builder import wikitext
 from progression_builder.base import match_rows
 from progression_builder.wrappers import wiki_tables
 from progression_builder.check import KINDS, check, cycles
@@ -318,8 +317,8 @@ class Catalogue(unittest.TestCase):
     def test_simple(self):
         pack, texts = self.make(self.record(1, requirement={"fr": "<c=@x>Tuer  ours</c>", "en": "Kill  bears"}, tiers=[{"count": 3}]), {**self.record(2), "category": 1})
         self.assertFalse(pack["actions"]["cat-1"]["guide"])
-        self.assertEqual(texts["fr"]["actions.cat-1.title"], "Tuer 3 ours")
-        self.assertEqual(texts["fr"]["actions.cat-2.title"], "S2")
+        self.assertEqual(texts["fr"]["objectives.ach-1.requirement"], "Tuer 3 ours")
+        self.assertNotIn("objectives.ach-2.requirement", texts["fr"])
 
     def test_hidden_is_left_out(self):
         hidden = self.record(1)
@@ -352,6 +351,30 @@ class Catalogue(unittest.TestCase):
     def test_prerequisite(self):
         pack, _ = self.make(self.record(1), self.record(2, prerequisites=[1, 99]))
         self.assertEqual(pack["actions"]["cat-2"]["conditions"], {"all": ["objective:ach-1"]})
+
+
+class EventNames(unittest.TestCase):
+    PAGES = {
+        "End (map)": "{{Event infobox\n| id = 11111111-1111-1111-1111-111111111111\n| previous = Middle\n| meta event = [[Meta (meta event)]]\n}}",
+        "Middle": "{{Event infobox\n| previous = Left; Right\n}}\n[[fr:Milieu (carte)]]",
+        "Left": "", "Right": "{{Event infobox\n| previous = Start\n}}", "Meta (meta event)": "",
+    }
+
+    def test_names_and_chain(self):
+        e = events.Events.__new__(events.Events)
+        e.langs = ("fr", "en")
+        e.names = {"fr": {"11111111-1111-1111-1111-111111111111": "Fin.", "2": "Gauche"}, "en": {"11111111-1111-1111-1111-111111111111": "End.", "2": "Left."}}
+        e.by_name = {"End": {"11111111-1111-1111-1111-111111111111"}, "Left": {"2"}}
+        pages = self.PAGES
+
+        class Pages:
+            load = staticmethod(lambda titles: None)
+            text = staticmethod(lambda t: pages.get(t, ""))
+            box = staticmethod(lambda t, kind: wikitext.infobox(pages.get(t, ""), kind))
+        e.pages = Pages()
+        self.assertEqual(e.texts("x", "End (map)")["fr"], {
+            "events.x.title": "Fin.", "events.x.before.0": "Gauche / Right (nom anglais)", "events.x.before.1": "Milieu", "events.x.meta": "Meta (nom anglais)"})
+        self.assertEqual(e.texts("x", "End (map)")["en"]["events.x.before.1"], "Middle")
 
 
 class Compile(unittest.TestCase):

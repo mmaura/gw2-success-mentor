@@ -7,6 +7,7 @@ import { get, type Pack } from "./pack.ts";
 /** Pourquoi cette action. */
 export type Why =
   | { code: "FOR_FAVORITES"; objectives: string[] }
+  | { code: "CHOSEN" }
   | { code: "SAME_PLACE"; place: string }
   | { code: "EVENT_OPEN" | "EVENT_SOON"; from: number; until: number }
   | { code: "NEAREST_META"; objective: string; left: number | null }
@@ -20,7 +21,7 @@ export type WhyNot =
   | { code: "REFUSED"; until: number | null }
   | { code: "NOT_FAVORITE" }
   | { code: "OTHER_PLACE"; place: string }
-  | { code: "RANKED_AFTER"; criterion: "EVENT_FIRST" | "EVENT_ORDER" | Criterion };
+  | { code: "RANKED_AFTER"; criterion: "CHOSEN" | "EVENT_FIRST" | "EVENT_ORDER" | Criterion };
 
 type Criterion = "FAVORITE" | "CERTAINTY" | "COMPLETES_OBJECTIVES" | "UNLOCKS_ACTIONS" | "PLACE_KNOWN" | "ORDER";
 
@@ -31,7 +32,7 @@ export interface Proposal {
   /** Ce qui reste incertain, à afficher avec la proposition. */
   reserves: (Reason | { code: "PLACE_UNKNOWN" })[];
   /** Règle qui l'a désignée. */
-  because: "EVENT_OPEN" | "EVENT_SOON" | "SAME_PLACE" | "NEAREST_META";
+  because: "CHOSEN" | "EVENT_OPEN" | "EVENT_SOON" | "SAME_PLACE" | "NEAREST_META";
 }
 
 export interface Upcoming {
@@ -111,9 +112,10 @@ export function choose(pack: Pack, context: Context, objectives: ObjectiveStates
     return [...opening, ...places].filter((p) => !seen.has(p.place) && seen.add(p.place));
   }
 
+  const chosenByPlayer = candidates.find((c) => c.state.action === context.chosen);
   const eventHere = events.filter((c) => c.place === context.place && eligible(c)).sort(byClosing)[0];
   const actionHere = doable.find((c) => c.place === context.place && eligible(c));
-  const next = eventHere ? timed(eventHere) : actionHere ? propose(actionHere, "SAME_PLACE") : (elsewhere(context.place, eligible)[0] ?? null);
+  const next = chosenByPlayer ? propose(chosenByPlayer, "CHOSEN") : eventHere ? timed(eventHere) : actionHere ? propose(actionHere, "SAME_PLACE") : (elsewhere(context.place, eligible)[0] ?? null);
   return {
     next,
     nearby: next ? doable.filter((c) => c.place === next.place && c.state !== next.state).map((c) => c.state) : [],
@@ -139,6 +141,7 @@ export function choose(pack: Pack, context: Context, objectives: ObjectiveStates
     if (until !== undefined) return [{ code: "REFUSED", until }];
     const c = known.get(s);
     if (!c || !next) return s.reasons;
+    if (next.because === "CHOSEN") return [{ code: "RANKED_AFTER", criterion: "CHOSEN" }];
     if (!eligible(c)) return [{ code: "NOT_FAVORITE" }];
     if (c.place !== next.place) return [{ code: "OTHER_PLACE", place: c.place }];
     const chosen = known.get(next.state)!;
@@ -267,9 +270,10 @@ const byPlace = ordered<Candidate[]>(
 );
 
 function whyOf(c: Candidate, because: Proposal["because"], here: string | undefined): Why[] {
-  const why: Why[] = [];
+  const why: Why[] = because === "CHOSEN" ? [{ code: "CHOSEN" }] : [];
   if (c.state.favorites.length > 0) why.push({ code: "FOR_FAVORITES", objectives: c.state.favorites });
   const { window } = c.state;
+  if (because === "CHOSEN" && window) why.push({ code: proposable(c.state) ? "EVENT_OPEN" : "EVENT_SOON", ...window });
   if ((because === "EVENT_OPEN" || because === "EVENT_SOON") && window) why.push({ code: because, ...window });
   if (c.place === here) why.push({ code: "SAME_PLACE", place: c.place });
   if (because === "NEAREST_META" && !c.state.gains.some((g) => g.objective === c.meta)) why.push({ code: "NEAREST_META", objective: c.meta, left: Number.isFinite(c.left) ? c.left : null });

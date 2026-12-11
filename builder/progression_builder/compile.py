@@ -16,6 +16,7 @@ from typing import Any
 from . import base, catalogue
 from .__main__ import ROOT, load, load_manual, merge
 from .check import check
+from .events import Events
 from .generate import Output
 from .sources import SourceError, Sources
 from .wrappers.maps import Maps, waypoints_of
@@ -71,7 +72,7 @@ def entry(pack: dict[str, Any], body: bytes) -> dict[str, Any]:
     return {**about, "file": f"packs/{about['id']}.json", "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
 
 
-def compile_pack(root: Path, src: Sources, maps: Maps) -> dict[str, Any]:
+def compile_pack(root: Path, src: Sources, maps: Maps, pages: dict[str, str]) -> dict[str, Any]:
     pack, texts = read(root)
     about = pack["pack"]
     if about["id"] != root.name:
@@ -89,6 +90,12 @@ def compile_pack(root: Path, src: Sources, maps: Maps) -> dict[str, Any]:
     waypoints = {w["id"] for d in details[about["defaultLanguage"]].values() for w in waypoints_of(d)}
     if errors := check(pack, texts, achievements["en"], waypoints, {q["id"] for q in src.api("/v2/quests?ids=all")}):
         raise CompileError(*errors)
+    if unnamed := sorted(set(pack["events"]) - set(pages)):
+        raise CompileError(f"événements absents de builder/config/events.json : {unnamed}")
+    events = Events(src, tuple(about["languages"]))
+    for key in pack["events"]:
+        for l, named in events.texts(key, pages[key]).items():
+            texts[l] |= named
     return assemble(pack, texts, achievements, details)
 
 
@@ -107,7 +114,7 @@ def main(argv: list[str]) -> int:
         src = Sources(args.cache, args.max_age, args.offline, args.budget)
         maps = Maps(src)
         for current in roots:
-            pack = compile_pack(current.resolve(), src, maps)
+            pack = compile_pack(current.resolve(), src, maps, load(ROOT / "builder/config/events.json"))
             made.append((pack, encode(pack)))
         current = ROOT / "catalogue"
         data, texts = catalogue.build(src, base.build(src)[0], load(ROOT / "builder/config/catalogue.json"), maps)

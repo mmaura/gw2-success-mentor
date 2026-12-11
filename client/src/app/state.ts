@@ -1,0 +1,147 @@
+/** État du joueur et gestes : fonctions pures, chaque geste rend un nouvel état. */
+import type { AccessFact, ActionState, Context, Execution, Facts, Proposal, Question, Refusal } from "../../../engine/src/index.ts";
+import type { Reading } from "../api/gw2.ts";
+import type { Content } from "./content.ts";
+
+/** Conservé dans le navigateur. */
+export interface Saved {
+  favorites: string[];
+  accesses: AccessFact[];
+  executions: Execution[];
+  character?: string;
+  place?: string;
+}
+
+/** Oublié à la fermeture. */
+export interface Session {
+  refusals: Refusal[];
+  postponed: string[];
+  chosen?: string;
+}
+
+export interface State {
+  saved: Saved;
+  session: Session;
+}
+
+export const emptySaved = (): Saved => ({ favorites: [], accesses: [], executions: [] });
+export const initial = (saved: Saved = emptySaved()): State => ({ saved, session: { refusals: [], postponed: [] } });
+
+/**
+ * L'API sert des données différées : une lecture ne dément que ce qui est plus vieux que ce délai.
+ * Valeur prudente, à mesurer (docs/CLIENT.md §6).
+ */
+export const API_DELAY = 10 * 60_000;
+
+export function factsOf(content: Content, saved: Saved, reading: Reading | undefined): Facts {
+  if (!reading) return { accesses: saved.accesses, executions: saved.executions };
+  const at = reading.at - API_DELAY;
+  const rows = new Map(reading.achievements.map((r) => [r.id, r]));
+  const progress: NonNullable<Facts["reading"]>["progress"] = {};
+  for (const [id, { api }] of Object.entries(content.objectives)) {
+    const r = rows.get(api);
+    if (r) progress[id] = { current: r.current ?? 0, done: r.done ?? false, elements: r.bits ?? [] };
+  }
+  return {
+    reading: { at, progress },
+    accesses: [...saved.accesses, ...masteries(content, reading, at)],
+    executions: [...saved.executions, ...steps(content, saved.character, reading, at)],
+  };
+}
+
+/**
+ * Le sens du niveau n'est pas prouvé (compté depuis 0 ou depuis 1) : un accès n'est reconnu que s'il est acquis dans les deux cas.
+ * Sinon il reste inconnu, jamais refusé (R15).
+ */
+function masteries(content: Content, reading: Reading, at: number): AccessFact[] {
+  const levels = new Map(reading.masteries.map((m) => [m.id, m.level]));
+  return Object.entries(content.unlocks).flatMap(([unlock, { mastery }]): AccessFact[] =>
+    mastery && (levels.get(mastery[0]) ?? -1) >= mastery[1] ? [{ unlock, value: true, at }] : [],
+  );
+}
+
+/** Étapes d'histoire listées par l'API pour le personnage choisi (D68). */
+function steps(content: Content, character: string | undefined, reading: Reading, at: number): Execution[] {
+  const listed = new Set(character === undefined ? [] : reading.quests[character]);
+  return Object.entries(content.actions).flatMap(([action, { quest }]): Execution[] =>
+    quest !== undefined && listed.has(quest) && character !== undefined ? [{ action, state: "COMPLETED", at, observed: true, character }] : [],
+  );
+}
+
+export function contextOf(content: Content, { saved, session }: State, now: number): Context {
+  return {
+    now, active: content.active, refusals: session.refusals, postponed: session.postponed,
+    // Un favori retiré du jeu ne doit pas bloquer l'application.
+    favorites: saved.favorites.filter((id) => content.pack.objectives[id]),
+    ...(saved.character === undefined ? {} : { character: saved.character }),
+    ...(saved.place === undefined ? {} : { place: saved.place }),
+    ...(session.chosen === undefined ? {} : { chosen: session.chosen }),
+  };
+}
+
+const unchosen = ({ chosen: _, ...session }: Session): Session => session;
+
+export function complete(s: State, p: Proposal, now: number): State {
+  const { character } = s.saved;
+  const execution: Execution = { action: p.state.action, state: "COMPLETED", at: now, ...(character === undefined ? {} : { character }) };
+  return { saved: { ...s.saved, place: p.place, executions: [...s.saved.executions, execution] }, session: unchosen(s.session) };
+}
+
+/** Jusqu'à la fin de l'occurrence pour un événement à horaire, sinon jusqu'à la fin de la session. */
+export function refuse(s: State, { action, window }: ActionState): State {
+  return { ...s, session: { ...unchosen(s.session), refusals: [...s.session.refusals, { action, until: window?.until ?? null }] } };
+}
+
+export const restoreRefusals = (s: State): State => ({ ...s, session: { ...s.session, refusals: [] } });
+
+export function choose(s: State, action: string, place: string): State {
+  return { saved: { ...s.saved, place }, session: { ...s.session, chosen: action } };
+}
+
+export function toggleFavorite(s: State, id: string): State {
+  const { favorites } = s.saved;
+  return { ...s, saved: { ...s.saved, favorites: favorites.includes(id) ? favorites.filter((f) => f !== id) : [...favorites, id] } };
+}
+
+export function moveTo(s: State, place: string | undefined): State {
+  const { place: _, ...rest } = s.saved;
+  return { saved: place === undefined ? rest : { ...rest, place }, session: unchosen(s.session) };
+}
+
+export function playAs(s: State, character: string | undefined): State {
+  const { character: _, ...rest } = s.saved;
+  return { ...s, saved: character === undefined ? rest : { ...rest, character } };
+}
+
+export function postpone(s: State, q: Question): State {
+  return { ...s, session: { ...s.session, postponed: [...s.session.postponed, q.id] } };
+}
+
+/** Une réponse par accès demandé. */
+export function answer(s: State, content: Content, answers: Record<string, boolean>, now: number): State {
+  const { character } = s.saved;
+  const added = Object.entries(answers).flatMap(([unlock, value]): AccessFact[] => {
+    if (content.pack.unlocks[unlock]?.scope !== "CHARACTER") return [{ unlock, value, at: now }];
+    return character === undefined ? [] : [{ unlock, value, at: now, character }];
+  });
+  const same = (a: AccessFact, b: AccessFact): boolean => a.unlock === b.unlock && a.character === b.character;
+  return { ...s, saved: { ...s.saved, accesses: [...s.saved.accesses.filter((a) => !added.some((b) => same(a, b))), ...added] } };
+}
+
+/** Une réalisation que l'API n'a pas confirmée est retirée : l'action est à refaire. */
+export function withdraw(s: State, action: string): State {
+  return { ...s, saved: { ...s.saved, executions: s.saved.executions.filter((x) => x.action !== action) } };
+}
+
+/** Après une lecture : un autre compte ne reçoit pas les faits du précédent ; les favoris restent. */
+export function reconcile(s: State, previous: Reading | undefined, reading: Reading): State {
+  const { character, ...rest } = s.saved;
+  if (previous && previous.account !== reading.account) return initial({ ...emptySaved(), favorites: rest.favorites });
+  return character === undefined || reading.characters.includes(character) ? s : { ...s, saved: rest };
+}
+
+/** Faut-il relire pour confirmer une réalisation ? */
+export function readingDue(saved: Saved, reading: Reading | undefined, now: number): boolean {
+  if (!reading) return false;
+  return saved.executions.some((x) => x.at + API_DELAY > reading.at && x.at + API_DELAY < now);
+}
