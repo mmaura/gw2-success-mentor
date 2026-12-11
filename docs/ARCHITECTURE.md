@@ -1,21 +1,21 @@
 # Architecture
 
-Statut : `[P]` sauf les invariants I1–I5 (`AGENTS.md`). Aucune technologie n'est adoptée (Q11).
+Statut : `[P]` sauf les invariants I1–I5 (`AGENTS.md`). Seule techno adoptée : Python pour le Data Builder (D52) ; le reste relève de Q11.
 
 ## Composants
-- **A. Data Builder** (CLI Linux, nom provisoire `progression-builder`).
+- **A. Data Builder** (CLI Linux, `builder/`, en Python : D52).
   - Rôle : extraction des données publiques GW2, IDs de succès, dépendances, cartes et waypoints, horaires et cooldowns, validation, génération JSON, diff entre versions.
   - Détections attendues : cycles, succès API introuvables, actions sans localisation, cooldowns incohérents, objectifs sans méthode de validation, actions orphelines, horaires manquants ou non vérifiés.
   - Builds reproductibles. Exécutable à la main ou en traitement planifié (D22) ; publication selon D24.
-  - Commandes envisagées : `init`, `fetch gw2`, `validate <pack>`, `inspect achievement <id>`, `graph <pack>`, `build <pack>`, `export --output`, `diff v1 v2`.
+  - Commandes existantes : `builder/README.md`. Envisagées : `init`, `fetch gw2`, `validate <pack>`, `inspect achievement <id>`, `graph <pack>`, `build <pack>`, `export --output`, `diff v1 v2`.
 - **B. Static Data Server** : distribue HTML/CSS/JS, images, référentiels JSON, données pré-calculées et versions, mis à jour par les traitements planifiés (D22). Aucun traitement personnel. La compilation peut s'exécuter hors du serveur (tâche planifiée d'intégration continue) pour que l'hébergement reste purement statique (Q11).
 - **C. Client web** : saisie de la clé, synchronisation API, progression, stockage local, cooldowns, choix du succès, calcul du parcours, affichage. Utilisable hors ligne avec les dernières données locales ; les données obsolètes ou indisponibles sont signalées.
 
 ## Arborescence envisagée
 ```text
 engine/   dependency-resolver, cooldown-manager, scheduler, route-optimizer, progress-tracker
-builder/  extractors, validators, compilers, exporters
-packs/gw2/<pack>/
+builder/  progression_builder/ (wrappers, base, objects, generate, check), config, tests
+packs/gw2/<pack>/  pack.json, objectives/ (manuel), generated/, texts/
 client/   api, planner, storage, ui
 dist/     manifest.json, packs/
 ```
@@ -72,7 +72,7 @@ Décomposition logique, qui n'impose pas un package par ligne.
 ## Pistes technologiques (Q11)
 | Composant | Piste |
 |---|---|
-| Data Builder | Python, NetworkX |
+| Data Builder | Python sans dépendance : adopté (D52) |
 | Optimisation de référence | OR-Tools CP-SAT, pour comparer les algorithmes |
 | Client et planificateur | TypeScript, algorithme déterministe léger |
 | Stockage local | IndexedDB |

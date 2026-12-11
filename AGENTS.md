@@ -45,6 +45,8 @@ ne jamais désactiver une protection · examiner le risque de toute nouvelle dé
 | Composants, sécurité, pistes techno | `docs/ARCHITECTURE.md` |
 | Modèle de données (point d'entrée) | `docs/model/INDEX.md` |
 | Constats d'exploration (D19), outils | `docs/exploration/`, `tools/explore/` |
+| Modèle des sources (API, wiki) | `docs/exploration/sources.md` |
+| Construire packs et bases | `builder/README.md` |
 
 ## Écriture de la documentation
 - Un fait = un endroit. Ailleurs, citer l'identifiant (`I3`, `R10`, `D14`, `Q02`), ne pas reformuler.

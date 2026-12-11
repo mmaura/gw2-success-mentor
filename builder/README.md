@@ -13,4 +13,8 @@ python3 -m unittest discover -s tests
 `wrappers/` : un module par source, sans connaissance d'un contenu particulier. `base.py` : base commune. `generate.py` : règles du pack.
 
 Les sources restent en cache dans `samples/builder/` (D58). `--max-age 7` revérifie les données de plus de 7 jours ; `--budget` plafonne les requêtes (200 par défaut) ; `--offline` n'en fait aucune.
-Un pack en erreur n'est jamais écrit.
+Un pack en erreur n'est jamais écrit. Après un arrêt sur le plafond, relancer reprend où la collecte s'est arrêtée.
+
+Sur un nouveau poste, le cache est vide : la première exécution interroge les services externes, et les tests de référence sont ignorés tant que `samples/builder/` n'existe pas.
+
+Origines d'objets consignées à la main : `config/origins.json`. Modèle des sources : `docs/exploration/sources.md`.

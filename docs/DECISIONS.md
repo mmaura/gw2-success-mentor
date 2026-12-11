@@ -64,6 +64,8 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D56 | 2026-12-10 | L'unité de travail est la source : un wrapper générique par source alimente une base commune de tous les succès, d'où des règles tirent les packs. Le propriétaire valide le modèle de chaque source, et non le contenu ligne par ligne (remplace D24 et D53 sur ce point). Ordre : succès, puis coffres, puzzles et collections, puis objets légendaires. | `builder/`, D47, D52 |
 | D57 | 2026-12-11 | Le wiki reste utilisé à faible volume, bien que son `robots.txt` (lu le 2026-12-11) demande aux robots d'éviter `/api.php`, `/index.php` et les requêtes sémantiques. Provisoire, en attendant l'accord du wiki (`TODO.md`). | D52, D56 |
 | D58 | 2026-12-11 | Sobriété : les wrappers limitent au maximum la charge imposée aux services externes. Cache sans expiration par défaut, revérification avant retéléchargement, requêtes groupées, successives, espacées et plafonnées, arrêt au premier refus. | D57, `builder/` |
+| D59 | 2026-12-11 | Modèles des sources validés (D56) : succès ; fiches et tableaux d'éléments ; objets légendaires. | `exploration/sources.md` |
+| D60 | 2026-12-11 | Passage en phase 4 sans attendre la fin des phases 2 et 3 : d'abord la conception du moteur, soumise au propriétaire avant tout code. | ROADMAP, STATUS |
 
 ## Questions ouvertes
 

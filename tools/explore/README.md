@@ -1,7 +1,7 @@
 # Outils d'exploration (jetables)
 
 **Ce ne sont pas des outils de production.** Ils servent à confronter le modèle conceptuel aux données réelles (D19).
-Ils ne préfigurent pas le Data Builder (phase 3), qui sera conçu séparément.
+Le Data Builder est `builder/` : l'utiliser pour toute collecte, il limite la charge des services externes (D58).
 
 | Script | Source | Clé | Sortie |
 |---|---|---|---|
@@ -20,7 +20,8 @@ Dépendances : `bash`, `curl`, `jq`, `python3` (bibliothèque standard). Lancer 
 Collections API : liste d'ID puis lots `?ids=`, exhaustivité contrôlée (la pagination `?page=` s'est révélée non stable).
 
 ## Règles
-- `samples/` est ignoré par Git. `samples/account/` contient des données personnelles : à supprimer après usage (`rm -rf samples/`).
+- `samples/` est ignoré par Git. `samples/account/` contient des données personnelles : à supprimer après usage (`rm -rf samples/account/`).
+  **Ne pas effacer `samples/builder/`** : c'est le cache du builder ; le reconstruire solliciterait à nouveau le wiki (D58).
 - Clé API : variable `GW2_API_KEY`, sinon `~/.config/gw2-success-mentor/api-key` (hors dépôt, mode 600). Jamais dans le dépôt (I2).
 - Débit : 0,3 s entre requêtes API (limite 300/min par IP) ; 1 s pour le wiki.
 - Conditions d'utilisation : API soumise aux *Content Terms of Use* d'ArenaNet ; contenu du wiki sous GFDL.

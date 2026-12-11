@@ -1,22 +1,24 @@
 # État du projet
 
-**Mise à jour :** 2026-12-10
+**Mise à jour :** 2026-12-11
 
 ## Phase
-Phase 2 — premier pack GW2 (`ROADMAP.md`). Phase 1 close (D46).
+Phase 4 — moteur de planification, à concevoir (D60). Les phases 2 et 3 restent ouvertes (`TODO.md`).
 
 ## Acquis
-- Modèle conceptuel `model/` validé (D40) ; règles toutes `[V]` (D37).
-- Documentation restructurée en index (D12–D17). I1 révisé : exécution client au maximum, compilation serveur planifiée (D22–D24).
-- Exploration : `exploration/` — *Return to Dragonfall*, *Seasons of the Dragons*, Wintersday 2026, objet légendaire Conflux, accès API (CORS, subtokens) ; questions d'exploration tranchées ou reportées, nature F/M/A (D20).
-- Format des packs décidé (D41), multilingue (D43), éprouvé sur *Return to Dragonfall* : `tools/explore/pack-essai/`.
-- Outils jetables `tools/explore/` (échantillons dans `samples/`, ignoré par Git ; clé hors dépôt).
+- Modèle conceptuel validé : `model/` (D40). Format des packs : D41, D43.
+- Pack *Saisons des dragons* complet en structure : 24 métas, 294 objectifs, 312 actions (`packs/gw2/seasons-of-the-dragons/`).
+- Builder Python (`builder/README.md`) : wrappers par source, générateur du pack, bases de tous les succès et des objets légendaires.
+- Modèle des sources : `exploration/sources.md` (D59).
 
 ## Prochaine étape
-Wrappers par source (D56) : base des 8 600 succès construite et modèle validé (`builder/`) ; coffres, puzzles et collections : lus et modèle validé ; objets légendaires : lus et modèle validé (D57, D58).
-Pack *Saisons des dragons* : 23 métas et méta final 5790 (D55) ; reste `generated/REVIEW.md`.
-Généré, modèles validés (D54) : 21 métas « Return » (`builder/`, D52).
-Écrit et validé (D51) : *Return to Out of the Shadows* et la Maîtrise « Hors des ombres » (D49) (`packs/gw2/seasons-of-the-dragons/`).
+Soumettre la conception du moteur, **sans code** : ce qu'il calcule, comment il choisit la prochaine action, ce qu'il explique.
+1. Trancher les questions reportées en phase 4 : Q04–Q07, Q09 ; puis Q11 (techno du moteur) et Q15.
+2. S'appuyer sur le pack *Saisons des dragons* comme cas d'essai.
 
-Questions reportées : Q04–Q07 et Q09 en phase 4 (D46) ; Q25–Q29 (D36) et Q30–Q33 (D29) après le premier pack.
-Ne commencer ni moteur, ni interface, ni le reste du Data Builder avant leur phase (`ROADMAP.md`).
+À savoir pour la conception :
+- **Aucune durée estimée** dans le pack ; une estimation non sourcée relève de I4.
+- **Nombreux accès `MANUAL`** : environ 70 étapes d'histoire à confirmer par le joueur ; vérification par l'API non étudiée.
+- **54 actions incomplètes** (`generated/REVIEW.md`) ; certaines n'ont pas de lieu.
+- Contenu lu = fichiers manuels + générés, le manuel l'emporte (`load_manual` et `merge`, `builder/progression_builder/__main__.py`) ; pas encore de pack compilé (D41).
+- Objets légendaires : bases prêtes, mais modèle non étendu (Q30–Q33).
