@@ -81,11 +81,16 @@ class Sources:
         """Wikitexte par titre demandé (redirections suivies). Titre absent : clé absente."""
         out: dict[str, str] = {}
         todo = sorted(set(titles))
-        for start in range(0, len(todo), 40):
-            batch = todo[start:start + 40]
+        batches = [todo[n:n + 40] for n in range(0, len(todo), 40)]
+        while batches:
+            batch = batches.pop(0)
             query = urllib.parse.urlencode({"action": "query", "format": "json", "formatversion": 2, "redirects": 1,
                                             "prop": "revisions", "rvprop": "content", "rvslots": "main",
                                             "titles": "|".join(batch)})
+            if len(query) > 1800 and len(batch) > 1:  # adresse trop longue : refusée par le wiki
+                half = len(batch) // 2
+                batches[:0] = [batch[:half], batch[half:]]
+                continue
             q = self.get(f"{WIKI}/api.php?{query}", 1.0)["query"]
             target = {x["from"]: x["to"] for x in q.get("normalized", []) + q.get("redirects", [])}
             text = {p["title"]: p["revisions"][0]["slots"]["main"]["content"] for p in q["pages"] if "revisions" in p}

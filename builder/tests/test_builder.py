@@ -7,6 +7,8 @@ from pathlib import Path
 
 from progression_builder import __main__ as cli
 from progression_builder import wikitext
+from progression_builder.base import match_rows
+from progression_builder.wrappers import wiki_tables
 from progression_builder.check import KINDS, check
 from progression_builder.generate import Generator, Output, classify, fill_count, nearest
 from progression_builder.wrappers.wiki_achievements import WikiAchievements
@@ -63,6 +65,25 @@ class Units(unittest.TestCase):
         self.assertEqual(w.objectives(1, names, {2, 3, 4, 5}),
                          {"members": [2, 3, 4], "repaired": [[99, 3]], "unresolved": ["P#achievement98"]})
         self.assertEqual(w.objectives(2, names, {5}), {"steps": ["Lion's Arch", "Claypool"]})
+
+    def test_match_rows(self):
+        rows = [{"label": "Alpha (skin)"}, {"label": "Beta", "hint": "Find it."}, {"label": "Gamma", "links": ["Dry Top"]}]
+        self.assertEqual(match_rows(["Alpha", "Find it.", "Go to Dry Top"], rows, []), {0: (0, "name"), 1: (1, "name"), 2: (2, "position")})
+        # Rien ne confirme l'ordre, malgré un nombre de lignes égal.
+        self.assertEqual(match_rows(["x", "y", "z"], rows, []), {})
+        # Un nom contredit l'ordre.
+        self.assertEqual(match_rows(["Beta", "Go to Dry Top", "Dry Top"], rows, []), {0: (1, "name")})
+        # Ordre explicite du wiki.
+        self.assertEqual(match_rows(["Beta", "Alpha", "Go to Dry Top"], rows, [1, 0, 2])[2], (2, "position"))
+        # Nombre de lignes différent.
+        self.assertEqual(match_rows(["autre"], rows, []), {})
+
+    def test_tables(self):
+        text = "{{collection table header|col1=Zone}}\n{{collection table row|[[X|Y]]|col1=[[Z]]|near {{waypoint|W}} and [[N]].}}"
+        self.assertEqual(wiki_tables.rows(text), [{"label": "Y", "columns": {"Zone": "Z"}, "waypoints": ["W"], "links": ["X", "N", "Z"]}])
+
+    def test_section(self):
+        self.assertEqual(wikitext.section("== A ==\nx\n=== B ===\ny\n== C ==\nz", "a").strip(), "x\n=== B ===\ny")
 
     def test_plain_link(self):
         self.assertEqual(wikitext.plain_link("[[A (b)|c]]"), "A (b)")

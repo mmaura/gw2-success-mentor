@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -13,7 +14,12 @@ from typing import Any
 from . import wikitext
 from .sources import SourceError, Sources
 from .wrappers.achievements import Achievements
+from .wrappers import wiki_tables
+from .wrappers.names import Names
+from .wrappers.places import Places
+from .wrappers.stories import plain
 from .wrappers.wiki_achievements import WikiAchievements
+from .wrappers.wiki_pages import WikiPages
 
 ROOT = Path(__file__).resolve().parents[2]
 LANGS = ("fr", "en")
@@ -54,6 +60,46 @@ def wiki_part(i: int, wiki: WikiAchievements, by_name: dict[str, list[int]], kno
     return out | wiki.objectives(i, by_name, known)
 
 
+def mentions(text: str, row: dict[str, Any]) -> bool:
+    """Le texte de l'API cite-t-il un lieu ou une page de la ligne wiki ?"""
+    names = [row["label"], *row.get("columns", {}).values(), *row.get("links", [])]
+    return any(len(n) > 4 and n.lower() in text.lower() for n in names)
+
+
+def match_rows(texts: list[str], rows: list[dict[str, Any]], order: list[int]) -> dict[int, tuple[int, str]]:
+    """Élément de l'API vers ligne du wiki, et preuve : « name » ou « position ».
+
+    Par nom d'abord (libellé, sinon indice) ; un nom ambigu est écarté. Par position ensuite (`order` : élément
+    attendu pour chaque ligne), si le nombre de lignes est le même et que l'ordre est confirmé : aucun nom ne le
+    contredit, et les quatre cinquièmes des lignes le confirment par leur nom ou par un lieu ou une page cités.
+    """
+    keys = [{plain(re.sub(r" \([^()]*\)$", "", r["label"])), plain(r["label"]), plain(r.get("hint", ""))} - {""} for r in rows]
+    labels = [plain(t) for t in texts]
+    out: dict[int, tuple[int, str]] = {}
+    for n, label in enumerate(labels):
+        found = [k for k, names in enumerate(keys) if label in names]
+        if label and len(found) == 1 and labels.count(label) == 1:
+            out[n] = (found[0], "name")
+    if rows and len(rows) == len(labels):
+        expected = order if sorted(order) == list(range(len(rows))) else list(range(len(rows)))
+        confirmed = sum(n in out or mentions(texts[n], rows[k]) for k, n in enumerate(expected))
+        if all(expected[k] == n for n, (k, _) in out.items()) and confirmed * 5 >= len(rows) * 4:
+            for k, n in enumerate(expected):
+                out.setdefault(n, (k, "position"))
+    return out
+
+
+def attach_elements(rec: dict[str, Any], rows: list[dict[str, Any]], order: list[int], places: Places) -> None:
+    """Ajoute à chaque élément de l'API les faits de sa ligne wiki."""
+    texts = [(e.get("name") or e.get("text") or {}).get("en", "") for e in rec["elements"]]
+    for n, (k, proof) in match_rows(texts, rows, order).items():
+        row = {x: v for x, v in rows[k].items() if x not in ("label", "hint")}
+        for key, kind in (("waypoints", "waypoint"), ("points", "point")):
+            if key in row:
+                row[key] = [places.describe(kind, name) for name in row[key]]
+        rec["elements"][n]["wiki"] = {"match": proof, **({"label": rows[k]["label"]} if proof == "position" else {}), **row}
+
+
 def build(src: Sources) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     ach, wiki = Achievements(src), WikiAchievements(src)
     api = {l: ach.all(l) for l in LANGS}
@@ -69,7 +115,28 @@ def build(src: Sources) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         if extra := wiki_part(i, wiki, by_name, set(ach.ids)):
             rec["wiki"] = extra
         records.append(rec)
-    extras = {"names": {c["id"]: c["name"] for c in ach.categories.values()}, "unreadable": wiki.unreadable,
+    pages, places = WikiPages(src), Places(src)
+    articles = {r["id"]: r["wiki"]["article"] for r in records if r.get("wiki", {}).get("article")}
+    pages.load([a.split("#")[0] for a in articles.values()])
+    wanted: dict[str, set[int]] = {"Item": set(), "Skin": set(), "Minipet": set()}
+    for rec in records:
+        for e in rec.get("elements", []):
+            if e.get("type") in wanted:
+                wanted[e["type"]].add(e["id"])
+    names = Names(src, LANGS, wanted)
+    for rec in records:
+        for e in rec.get("elements", []):
+            if e.get("type") in wanted and (name := names.get(e["type"], e["id"])):
+                e["name"] = name
+        if article := articles.get(rec["id"]):
+            if card := pages.card(article):
+                rec["wiki"]["card"] = card
+            rows = wiki_tables.rows(pages.text(article))
+            if rows and "elements" in rec:
+                attach_elements(rec, rows, [int(x) for x in re.findall(r"\d+", wiki.rows[rec["id"]].get("custombits", ""))], places)
+            elif rows:
+                rec["wiki"]["rows"] = [{k: v for k, v in x.items() if k != "hint"} for x in rows]
+    extras = {"names": {c["id"]: c["name"] for c in ach.categories.values()}, "unreadable": wiki.unreadable, "missing": names.missing,
               "unknown": sorted(set(wiki.rows) - set(ach.ids))}
     return records, extras
 
@@ -105,6 +172,18 @@ def coverage(records: list[dict[str, Any]], extras: dict[str, Any]) -> str:
     section("Méta dont le palier dépasse la composition lue", short, lambda r: f"{r['tiers'][-1]['count']} > {len(r['wiki'].get('members', []))}")
     section("Méta à l'ID réparé par le nom", repaired, lambda r: ", ".join(f"{a} → {b}" for a, b in r["wiki"]["repaired"]))
     section("Méta mêlant sous-succès et autres liens", mixed, lambda r: ", ".join(r["wiki"]["steps"]))
+    elements = [(r, e) for r in shown for e in r.get("elements", [])]
+    located = [1 for _, e in elements if {"columns", "waypoints", "points"} & set(e.get("wiki", {}))]
+    detailed = [r for r in shown if "elements" in r]
+    lines[7:7] = [f"- Éléments : {len(elements)}, dont {sum('wiki' in e for _, e in elements)} rapprochés d'une ligne wiki (dont {sum(e.get('wiki', {}).get('match') == 'position' for _, e in elements)} par position) et {len(located)} localisés",
+                  f"- Succès visibles avec une fiche de lieu, d'événement ou d'objet : {sum('card' in r.get('wiki', {}) for r in shown)}, "
+                  f"dont {sum('coordinates' in r.get('wiki', {}).get('card', {}) for r in shown)} avec coordonnées"]
+    section("Éléments sans aucune ligne wiki rapprochée", [r for r in detailed if not any("wiki" in e for e in r["elements"])])
+    section("Éléments en partie rapprochés", [r for r in detailed if 0 < sum("wiki" in e for e in r["elements"]) < len(r["elements"])],
+            lambda r: f"{sum('wiki' in e for e in r['elements'])} / {len(r['elements'])}")
+    lost_points = sorted({w["name"] for _, e in elements for k in ("waypoints", "points") for w in e.get("wiki", {}).get(k, []) if "id" not in w})
+    lines += [f"### Lieux cités sans identifiant unique : {len(lost_points)}", "- " + ", ".join(lost_points), "",
+              f"### Objets absents de l'API : {sum(map(len, extras['missing'].values()))}", *(f"- {k} : {', '.join(map(str, v))}" for k, v in extras["missing"].items() if v), ""]
     lines += [f"### Lignes wiki illisibles : {sum(extras['unreadable'].values())}", *(f"- {t} : {n}" for t, n in sorted(extras["unreadable"].items())), "",
               f"### Lignes wiki d'ID absent de l'API : {len(extras['unknown'])}", "- " + ", ".join(map(str, extras["unknown"])), ""]
     return "\n".join(lines)
