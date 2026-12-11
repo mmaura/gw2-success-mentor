@@ -17,7 +17,7 @@ export const action = (objectives: string[], over: object = {}) => ({
 export const pack = (over: object = {}): Pack =>
   asPack({
     format: 1, validations: { counter: { absent: "NOT_STARTED" }, strict: {} },
-    unlocks: { door: { scope: "ACCOUNT" }, step: { scope: "CHARACTER" } }, events: {},
+    unlocks: { door: { scope: "ACCOUNT" }, step: { scope: "CHARACTER" } }, locations: {}, events: {},
     objectives: { goal: objective(1) }, actions: { act: action(["goal"]) }, ...over,
   });
 

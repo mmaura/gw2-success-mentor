@@ -43,8 +43,8 @@ Constat : toute action utile dépend d'au moins un fait que le joueur n'a pas en
 | Compte vierge | Actions dont les accès sont connus |
 |---|---|
 | 0 réponse | 0 sur 259 |
-| 3 réponses | 17 |
-| 10 réponses | 88 |
+| 3 réponses | 31 |
+| 10 réponses | 92 |
 
 Sur le compte d'essai, en partie avancé, la déduction seule en donne 73 sur 210 utiles, sans aucune question.
 

@@ -72,6 +72,7 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D64 | 2026-12-11 | Tranche Q38 et Q39. Une action dont la disponibilité est `UNKNOWN` (événement variable, limite non suivie) peut être proposée avec une réserve affichée. Un accès de portée compte se déduit de la progression d'un objectif qui l'exige ; le joueur peut corriger. Généralise D33. | `ENGINE.md` §3–4, R15 |
 | D65 | 2026-12-11 | Tranche Q04–Q07, Q09 : données du compte. Retire l'état d'exécution `FAILED`. | `ENGINE.md` §8 |
 | D66 | 2026-12-11 | Tranche Q15 et Q11 pour le moteur : TypeScript strict sans dépendance à l'exécution, module `engine/` indépendant ; recommandations non stockées ; OR-Tools écarté. | `ENGINE.md` §9 |
+| D67 | 2026-12-11 | Écartée : déduire d'une étape d'histoire accessible que les précédentes le sont. Plusieurs extensions permettent de commencer par une étape avancée. L'ordre des étapes ne prouve donc rien sur les précédentes. | `ENGINE.md` §4, D64 |
 
 ## Questions ouvertes
 

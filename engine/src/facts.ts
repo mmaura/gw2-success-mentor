@@ -35,4 +35,17 @@ export interface Context {
   /** Objectifs que le joueur a activés. */
   active: string[];
   character?: string;
+  /** Lieu courant (docs/ENGINE.md §5) : celui de la dernière action choisie. */
+  place?: string;
+  refusals?: Refusal[];
+  /** Questions remises à plus tard, par identifiant. */
+  postponed?: string[];
+  /** Avance avec laquelle un événement est proposé ; 10 minutes par défaut. */
+  leadMinutes?: number;
+}
+
+/** `until` : fin de l'occurrence refusée ; `null` : jusqu'à la fin de la session. */
+export interface Refusal {
+  action: string;
+  until: number | null;
 }

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { asPack, situation } from "../src/index.ts";
+import { asPack, recommend, situation } from "../src/index.ts";
 import { context, facts, NOW } from "./helpers.ts";
 
 const PATH = new URL("../../dist/packs/seasons-of-the-dragons.json", import.meta.url);
@@ -38,5 +38,30 @@ describe("Saisons des dragons", { skip: !existsSync(PATH) && "dist/ absent" }, (
   });
   test("tous les horaires se calculent à toute heure", () => {
     for (let h = 0; h < 24; h++) run(load(), NOW + h * 3_600_000);
+  });
+  test("exemple de ENGINE.md §7 : Drakkar d'abord, l'événement d'ailleurs en alternative", () => {
+    const pack = load();
+    const accesses = Object.keys(pack.unlocks).map((unlock) => ({ unlock, value: true, at: 0, character: "Alpha" }));
+    const r = recommend(pack, facts({ accesses }), context({ active: ["ach-5790"], place: "map:1343" }));
+    assert.deepEqual([r.next?.state.action, r.next?.because], ["sii-drakkar", "EVENT_SOON"]);
+    assert.ok(r.nearby.some((s) => s.action === "gen-5936"));
+    assert.deepEqual([r.alternatives[0]?.state.action, r.alternatives[0]?.because], ["gen-5966", "EVENT_SOON"]);
+    assert.equal(r.question, null);
+  });
+  test("répondre oui à chaque question finit par tout libérer", () => {
+    const pack = load();
+    const accesses: { unlock: string; value: boolean; at: number; character: string }[] = [];
+    const freed: number[] = [];
+    for (let n = 0; n <= Object.keys(pack.unlocks).length; n++) {
+      const r = recommend(pack, facts({ accesses }), context({ active: ["ach-5790"] }));
+      freed.push(r.situation.actions.filter((a) => !a.reasons.some((x) => x.code === "ACCESS_UNKNOWN")).length);
+      if (!r.question) break;
+      assert.equal(r.question.kind, "ACCESS");
+      if (r.question.kind === "ACCESS") accesses.push({ unlock: r.question.unlock, value: true, at: 0, character: "Alpha" });
+    }
+    assert.ok(freed.every((x, n) => n === 0 || x >= freed[n - 1]!));
+    // Reste : ce qu'un prérequis arrête de toute façon.
+    const left = situation(pack, facts({ accesses }), context({ active: ["ach-5790"] })).actions;
+    assert.ok(left.every((a) => a.class !== "TO_CONFIRM"));
   });
 });

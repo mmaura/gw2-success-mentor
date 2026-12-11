@@ -62,6 +62,7 @@ export interface Pack {
   format: number;
   validations: Record<string, Validation>;
   unlocks: Record<string, { scope: Scope }>;
+  locations: Record<string, { map: number }>;
   events: Record<string, GameEvent>;
   objectives: Record<string, Objective>;
   actions: Record<string, Action>;
