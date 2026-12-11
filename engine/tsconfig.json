@@ -1,0 +1,10 @@
+{
+ "compilerOptions": {
+  "target": "es2023", "lib": ["es2023"], "types": [],
+  "module": "nodenext", "noEmit": true, "strict": true,
+  "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true, "noFallthroughCasesInSwitch": true,
+  "noUnusedLocals": true, "noUnusedParameters": true, "noImplicitReturns": true,
+  "verbatimModuleSyntax": true, "erasableSyntaxOnly": true, "allowImportingTsExtensions": true
+ },
+ "include": ["src"]
+}

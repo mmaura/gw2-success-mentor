@@ -40,7 +40,8 @@ Dans un arbre de validation, une branche `ANY` exprime des méthodes alternative
 |---|---|
 | même valeur | cette valeur |
 | une valeur `UNKNOWN` par absence d'information, l'autre `TRUE` ou `FALSE` | l'autre valeur |
-| une `TRUE`, l'autre `FALSE`, ou l'une déjà `CONFLICTING` | `UNKNOWN`, état de connaissance `CONFLICTING` (R16) |
+| une `TRUE`, l'autre `FALSE` | `UNKNOWN`, état de connaissance `CONFLICTING` (R16) |
+| composition indéterminée par un enfant `CONFLICTING` | la validation directe si elle est connue (D65) ; sinon `UNKNOWN`, `CONFLICTING` |
 
 ## Dimensions de connaissance
 Ces quatre dimensions sont indépendantes. Elles qualifient chaque affirmation ou observation.

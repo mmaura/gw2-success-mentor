@@ -42,11 +42,11 @@ Constat : toute action utile dépend d'au moins un fait que le joueur n'a pas en
 
 | Compte vierge | Actions dont les accès sont connus |
 |---|---|
-| 0 réponse | 0 |
-| 3 réponses | 67 |
-| 10 réponses | 139 |
+| 0 réponse | 0 sur 259 |
+| 3 réponses | 17 |
+| 10 réponses | 88 |
 
-Sur le compte d'essai, en partie avancé, la déduction seule en donne 129 sur 260 utiles, sans aucune question.
+Sur le compte d'essai, en partie avancé, la déduction seule en donne 73 sur 210 utiles, sans aucune question.
 
 ## 5. Choix de la prochaine action
 **Sans durée ni distance sourcées, la fonction `C = αT + βD + γW + δR` n'est pas calculable** (I4). À la place, des critères appliqués dans l'ordre, chacun ne départageant que les ex æquo du précédent.
@@ -72,7 +72,7 @@ Codes de raison (D43), jamais de phrase dans le moteur. Chacun porte les donnée
 |---|---|
 | Pourquoi celle-ci | `SAME_PLACE`, `EVENT_SOON`, `EVENT_OPEN`, `COMPLETES_OBJECTIVES`, `UNLOCKS_ACTIONS`, `NEAREST_META` |
 | Réserves | `EVENT_VARIABLE`, `LIMIT_UNKNOWN`, `SCHEDULE_PROBABLE`, `ACCESS_DEDUCED`, `PLACE_UNKNOWN` |
-| Pourquoi pas celle-là | `ACCESS_UNKNOWN`, `ACCESS_MISSING`, `OBJECTIVE_REQUIRED`, `EVENT_CLOSED`, `LIMIT_REACHED`, `REFUSED`, `OTHER_PLACE` |
+| Pourquoi pas celle-là | `ACCESS_UNKNOWN`, `ACCESS_MISSING`, `OBJECTIVE_REQUIRED`, `OBJECTIVE_UNKNOWN`, `AWAITING_CONFIRMATION`, `EVENT_CLOSED`, `LIMIT_REACHED`, `REFUSED`, `OTHER_PLACE` |
 
 Aucune durée affichée, sauf les fenêtres d'événement.
 

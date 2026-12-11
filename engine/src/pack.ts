@@ -1,0 +1,99 @@
+/** Pack compilé (`dist/packs/<id>.json`, D41) : seulement ce que le moteur utilise. */
+export type Scope = "ACCOUNT" | "CHARACTER";
+
+/** Feuille : « unlock:<id> » ou « objective:<id> ». */
+export type Condition = string | { all: Condition[] } | { any: Condition[] };
+
+export interface Objective {
+  tiers: number[];
+  validation: string;
+  members?: string[];
+  completion?: "ALL" | "ANY" | "EQUIVALENT";
+}
+
+export interface Validation {
+  /** Sens d'un objectif absent d'une lecture réussie ; sinon il reste inconnu (R15). */
+  absent?: "NOT_STARTED";
+}
+
+export interface Contribution {
+  objective: string;
+  amount: number;
+  element?: { index: number };
+}
+
+export interface Repeat {
+  limit: "UNIQUE" | "UNLIMITED" | "LIMITED";
+  count?: number;
+  period?: string;
+  reset?: string;
+  scope?: Scope;
+}
+
+export interface Action {
+  type: string;
+  scope: Scope;
+  repeat: Repeat;
+  conditions: Condition;
+  contributes: Contribution[];
+  unlocks?: { unlock: string }[];
+  location?: string;
+  event?: string;
+}
+
+export interface Segment {
+  open: boolean;
+  minutes: number;
+}
+
+export interface Cycle {
+  lead: Segment[];
+  pattern: Segment[];
+}
+
+export interface GameEvent {
+  availability: "SCHEDULED" | "RECURRING" | "PLAYER_TRIGGERED" | "VARIABLE";
+  confidence?: string;
+  cycle?: Cycle;
+  location: string;
+}
+
+export interface Pack {
+  format: number;
+  validations: Record<string, Validation>;
+  unlocks: Record<string, { scope: Scope }>;
+  events: Record<string, GameEvent>;
+  objectives: Record<string, Objective>;
+  actions: Record<string, Action>;
+}
+
+export class PackError extends Error {}
+
+export const FORMAT = 1;
+
+/** Les références sont déjà contrôlées à la compilation ; seul le format est vérifié ici. */
+export function asPack(data: unknown): Pack {
+  const format = (data as { format?: unknown } | null)?.format;
+  if (format !== FORMAT) throw new PackError(`format de pack non pris en charge : ${String(format)}`);
+  return data as Pack;
+}
+
+/** Entrée d'une table du pack ; une référence inconnue est une erreur, jamais un silence. */
+export function get<T>(table: Record<string, T>, key: string, kind: string): T {
+  if (!Object.hasOwn(table, key)) throw new PackError(`${kind} inconnu : ${key}`);
+  return table[key] as T;
+}
+
+/** Feuilles d'une condition. */
+export function leaves(c: Condition): string[] {
+  if (typeof c === "string") return [c];
+  return ("all" in c ? c.all : c.any).flatMap(leaves);
+}
+
+/** Feuilles sans lesquelles la condition ne peut pas être vraie. */
+export function required(c: Condition): Set<string> {
+  if (typeof c === "string") return new Set([c]);
+  if ("all" in c) return new Set(c.all.flatMap((x) => [...required(x)]));
+  const [first, ...rest] = c.any.map(required);
+  return new Set([...(first ?? [])].filter((x) => rest.every((s) => s.has(x))));
+}

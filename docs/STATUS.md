@@ -13,7 +13,7 @@ Phase 4 — moteur de planification, conçu (D62), à coder. Les phases 2 et 3 r
 
 ## Prochaine étape
 Coder le moteur selon `ENGINE.md` (D62).
-Écrire `engine/` : état et classes d'action, puis choix, puis explications. Entrée : `dist/packs/<id>.json` (`python3 -m progression_builder.compile`).
+Moteur `engine/` (Node ≥ 22.18, `npm ci` puis `npm test`) : lot 1 fait (état, accès, classes d'action : `situation()`). Suivent le lot 2, choix (`ENGINE.md` §4–5), puis le lot 3, explications (§6). Entrée : `dist/packs/<id>.json` (`python3 -m progression_builder.compile`).
 
 À savoir :
 - **Aucune durée estimée** dans le pack ; une estimation non sourcée relève de I4.

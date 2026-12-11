@@ -1,0 +1,17 @@
+{
+ "name": "gw2-success-mentor-engine",
+ "private": true,
+ "type": "module",
+ "license": "MIT",
+ "engines": {
+  "node": ">=22.18"
+ },
+ "scripts": {
+  "check": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+  "test": "npm run check && node --test \"test/*.test.ts\""
+ },
+ "devDependencies": {
+  "@types/node": "22.20.8",
+  "typescript": "7.0.2"
+ }
+}
