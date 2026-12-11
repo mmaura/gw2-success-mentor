@@ -66,6 +66,7 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D58 | 2026-12-11 | Sobriété : les wrappers limitent au maximum la charge imposée aux services externes. Cache sans expiration par défaut, revérification avant retéléchargement, requêtes groupées, successives, espacées et plafonnées, arrêt au premier refus. | D57, `builder/` |
 | D59 | 2026-12-11 | Modèles des sources validés (D56) : succès ; fiches et tableaux d'éléments ; objets légendaires. | `exploration/sources.md` |
 | D60 | 2026-12-11 | Passage en phase 4 sans attendre la fin des phases 2 et 3 : d'abord la conception du moteur, soumise au propriétaire avant tout code. | ROADMAP, STATUS |
+| D61 | 2026-12-11 | Licence open source MIT pour le travail du projet ; contenus de tiers exclus (`NOTICE`). | `LICENSE`, `NOTICE` |
 
 ## Questions ouvertes
 
