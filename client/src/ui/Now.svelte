@@ -5,6 +5,7 @@
   import { cardOf, doubtTexts, eventOf, iconUrl, isMap, labelOf, lineagesOf, name, placeName, waypointsOf, whyTexts, type Waypoint } from "../app/view.ts";
   import { hour, t } from "../i18n/i18n.ts";
   import Choice from "./Choice.svelte";
+  import Gains from "./Gains.svelte";
   import Icon from "./Icon.svelte";
   import Worth from "./Worth.svelte";
   import Story from "./Story.svelte";
@@ -56,7 +57,7 @@
     {#each cards as c (c.id)}
       <div class="head">
         <Icon src={c.icon} size={cards.length > 2 ? 40 : 56} />
-        <div><h1 class:small={cards.length > 2}>{c.name}</h1><span class="quiet">{c.progress}{c.category ? ` · ${c.category}` : ""}</span></div>
+        <div><h1 class:small={cards.length > 2}>{c.name}</h1><span class="quiet">{c.progress}{c.category ? ` · ${c.category}` : ""}</span> <Gains {content} ids={[c.id]} /></div>
         <Story {content} id={c.id} />
         <Links {content} id={c.id} />
         <Star {app} id={c.id} name={c.name} />
@@ -68,7 +69,7 @@
       <p class="gold">★ {t("now.forFavorite", { objectives: next.state.favorites.map(title).join(", ") })}</p>
     {/if}
 
-    {#if result.goal && worth}<p class="gold"><Worth {content} goal={result.goal.value} {worth} /></p>{/if}
+    {#if result.goal && worth}<p class="gold"><Worth {content} goal={result.goal.value} {worth} action={next.state.action} /></p>{/if}
 
     {#if label.task}
       <div><h3>{t("now.task")}</h3><p class="task">{label.task}</p></div>
@@ -138,7 +139,7 @@
         <h3>{t("now.partOf")}</h3>
         <ul>
           {#each lineages.slice(0, LINEAGES) as path (path.join())}
-            <li>{#each path as id, i (id)}{#if i > 0}<span class="quiet"> › </span>{/if}<span class:gold={app.saved.favorites.includes(id)}>{app.saved.favorites.includes(id) ? "★ " : ""}{title(id)}</span>{/each}</li>
+            <li>{#each path as id, i (id)}{#if i > 0}<span class="quiet"> › </span>{/if}<span class:gold={app.saved.favorites.includes(id)}>{app.saved.favorites.includes(id) ? "★ " : ""}{title(id)}</span> <Gains {content} ids={[id]} />{/each}</li>
           {/each}
         </ul>
         {#if lineages.length > LINEAGES}<small>{t("now.more", { n: lineages.length - LINEAGES })}</small>{/if}

@@ -45,8 +45,10 @@ small.gold { color: var(--gold); }
 .links a { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1px solid #4a5568; border-radius: 8px; background: #2a313d; }
 .links a:hover { border-color: var(--gold); }
 .links svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linejoin: round; }
-.worth { display: inline-flex; align-items: center; }
-.worth img { margin: -.4rem -.1rem; }
+.gains { display: inline-flex; gap: .6rem; color: var(--gold); font-size: .9rem; white-space: nowrap; vertical-align: middle; }
+.worth { display: inline-flex; gap: .2rem; align-items: center; }
+.worth.points { gap: 0; }
+.worth.points img { margin: -.4rem -.1rem; }
 
 /* === entete === personnage, onglets, but, messages, pied de page, formulaire */
 .notice { background: #3a2f1c; border: 1px solid var(--gold); border-radius: 8px; padding: .6rem .8rem; }
@@ -78,6 +80,7 @@ button.icon { display: inline-flex; gap: .5rem; align-items: center; text-align:
 .choices, .stars { width: 100%; display: grid; gap: .5rem; }
 .choices li, .stars li { display: flex; align-items: center; gap: .7rem; justify-content: space-between; }
 .choices span, .stars li > span:first-of-type { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.choices .gains, .choices .worth, .stars .gains { flex: none; }
 .choices button { flex: none; }
 .choices li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .choices + details, details > .choices { width: 100%; }
@@ -114,6 +117,7 @@ body.locked { overflow: hidden; }
 .codex { display: grid; gap: 1rem; grid-template-columns: 19rem minmax(0, 1fr); align-items: start; }
 .codex nav { justify-items: stretch; gap: .4rem; position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
 .codex nav summary { padding: .3rem 0; color: var(--text); }
+.codex nav summary:hover, .codex nav summary[aria-current="true"] { color: var(--gold); }
 .leaf { display: flex; gap: .5rem; align-items: center; width: 100%; text-align: left; background: none; border-color: transparent; font-size: .95rem; }
 .leaf > span:first-of-type { flex: 1; min-width: 0; }
 .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; width: 100%; }
@@ -125,6 +129,9 @@ body.locked { overflow: hidden; }
 .entries > li.done .name, .element.done { color: var(--quiet); }
 button.name { background: none; border: 0; padding: 0; min-height: 0; font-weight: 600; text-align: left; }
 button.name:hover { color: var(--gold); }
+/* Festival d'un succès (D83) : désactivé, barré d'une bordure discrète. */
+.festival { display: inline-block; margin-inline: .3rem; padding: 0 .4rem; border: 1px solid var(--line); border-radius: .3rem; color: var(--gold); }
+.festival.closed { color: var(--quiet); border-style: dashed; }
 .rewards { display: flex; flex-wrap: wrap; gap: .2rem .9rem; font-size: .9rem; }
 .rewards span { display: inline-flex; gap: .3rem; align-items: center; }
 .more { padding: .5rem 0 .3rem 3.5rem; display: grid; gap: .5rem; }

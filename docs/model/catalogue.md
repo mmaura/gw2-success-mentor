@@ -15,11 +15,12 @@ Attributs :
 - composition `0..1` : arbre (`logic.md`) dont les feuilles désignent des objectifs enfants ;
 - validation directe `0..1` : arbre de `ValidationRule` ;
 - `ObjectiveTier` `0..*` ; s'il y en a, aucun des trois attributs d'achèvement (composition, validation directe, `CompletionRule`) n'est porté par l'objectif (R10) ;
-- `CompletionRule` (`ALL` | `ANY` | `EQUIVALENT`), présente uniquement si composition et validation directe coexistent (R10).
+- `CompletionRule` (`ALL` | `ANY` | `EQUIVALENT`), présente uniquement si composition et validation directe coexistent (R10) ;
+- période `0..1` (`DAILY` | `WEEKLY` | `MONTHLY` | `REPEATABLE`) et remise sourcée (R08) : l'état ne vaut que pour la période en cours ; programme de la période lu à part (D81).
 
 ## ObjectiveTier
 Seuil quantifié d'un objectif : quantité cible, unité ou fait compté, règle de progression.
-Expressions d'achèvement comme pour `Objective` (R10). Porte la quantité cible (R07). Gains éventuels, par nom : points, or (D78).
+Expressions d'achèvement comme pour `Objective` (R10). Porte la quantité cible (R07). Gains éventuels, par nom : points, or (D78) ; part estimée signalée (D82).
 
 ## Action
 Activité réalisable : participer à un événement, récolter, fabriquer, explorer, acheter, terminer une instance…

@@ -1,6 +1,6 @@
 # Code — données produites (`dist/`)
 
-Produites par le générateur, lues par le moteur et l'application. Ne jamais afficher ces fichiers en entier (jusqu'à 3,6 Mo) : interroger une clé.
+Produites par le générateur, lues par le moteur et l'application. Ne jamais afficher ces fichiers en entier (jusqu'à 5,3 Mo) : interroger une clé.
 
 | Fichier | Contenu |
 |---|---|
@@ -12,8 +12,8 @@ Produites par le générateur, lues par le moteur et l'application. Ne jamais af
 ## Structure (guide et catalogue)
 | Table | Champs | Seulement |
 |---|---|---|
-| `objectives` `ach-<id>` | `api`, `tiers`, `validation`, `members`, `completion` | |
-| | `category`, `rank`, `icon`, `values` (`points`, `coins` : une valeur par palier), `rewards`, `dormant`, `wiki` (titre de page par langue) | catalogue |
+| `objectives` `ach-<id>` | `api`, `tiers`, `validation`, `members`, `completion`, `reset` (`period` `DAY`/`WEEK`, `at`, D81), `festival` (D83) | |
+| | `category` (absente : hors catégorie), `rank`, `icon`, `values` (`points`, `coins` : une valeur par palier), `rewards`, `dormant`, `wiki` (titre de page par langue), `period` (D81), `source: "wiki"` (D80), `estimated` (`coins` estimé, `items` coffres, D82) | catalogue |
 | `actions` | `contributes` (`objective`, `amount`, `element.index`), `conditions`, `repeat`, `scope`, `location`, `event` | |
 | `actions` `gen-<id>`, `oots-…`, `sii-…` | `quest` (étape lue dans l'API), `unlocks` (accès ouverts) | guide |
 | `actions` `cat-<id>`, `cat-<id>-<carte>` | `guide: false`, sans texte | catalogue |
@@ -22,6 +22,7 @@ Produites par le générateur, lues par le moteur et l'application. Ne jamais af
 | `locations` | `kind` (`POINT` : lieu exact), `map`, `waypoints`, `coord` | |
 | `waypoints` | `code` (à coller dans le jeu), `coord`, `map` | |
 | `categories`, `groups`, `items`, `icons` | `order`, `icon`, `group` | catalogue |
+| `festivals` | `windows` : jours UTC [début, fin] de chaque édition (D83) | catalogue |
 
 - `conditions` : `unlock:<id>` ou `objective:<id>`, combinés par `all` ou `any`.
 - `icon` : partie variable de `https://render.guildwars2.com/file/<icon>.png`.
@@ -44,7 +45,7 @@ Produites par le générateur, lues par le moteur et l'application. Ne jamais af
 3. Recompiler, `tools/check.sh`, puis compléter cette fiche. Modèle de données : accord du propriétaire (`AGENTS.md`).
 
 ## Repères
-*Saisons des dragons* = `ach-5790` ; gobeurs = `ach-8780` ; Frontière de Bjora = `map:1343` ; catalogue : 7 243 succès.
+*Saisons des dragons* = `ach-5790` ; gobeurs = `ach-8780` ; Frontière de Bjora = `map:1343` ; catalogue : 8 675 succès ; Mineur quotidien de *End of Dragons* = `ach-6450`.
 
 ## Outils
 ### tools/code-index.py

@@ -15,7 +15,11 @@ export interface Reward {
 }
 
 interface Extra {
-  objectives: Record<string, { api: number; dormant?: boolean; category?: number; rank?: number; wiki?: Record<string, string>; values?: Record<string, number[]>; icon?: string; rewards?: Reward[] }>;
+  objectives: Record<string, {
+    api: number; dormant?: boolean; category?: number; rank?: number; wiki?: Record<string, string>; values?: Record<string, number[]>; icon?: string; rewards?: Reward[];
+    /** D81 : période, remise ; D83 : festival. */ period?: string; reset?: { period: string; at: string }; festival?: string;
+    /** D82 : or estimé d'après le contenu moyen des coffres `items`, compris dans `values.coins`. */ estimated?: { coins: number; items: number[] };
+  }>;
   actions: Record<string, { quest?: number }>;
   unlocks: Record<string, { mastery?: [number, number] }>;
   locations: Record<string, Place>;
@@ -37,6 +41,8 @@ export interface Content extends Extra {
   active: string[];
   /** Jour du relevé des prix, AAAA-MM-JJ. */
   pricedAt?: string;
+  /** Catégories dont lire le programme (D81) : celles des quotidiens et hebdomadaires. */
+  offered: number[];
 }
 
 /** Les guides l'emportent sur le catalogue. */
@@ -51,6 +57,7 @@ export function contentOf(guides: RawPack[], catalogue: RawCatalogue, catalogueT
     categories: pick("categories"), groups: pick("groups"), items: pick("items"), icons: pick("icons"),
     texts: Object.assign({}, catalogueTexts, ...guides.map((g) => g.texts[language])) as Texts,
     active: Object.keys(objectives).filter((id) => !objectives[id]!.dormant),
+    offered: [...new Set(Object.values(objectives).flatMap((o) => (o.reset && o.category !== undefined ? [o.category] : [])))].sort((a, b) => a - b),
     ...(catalogue.pricedAt === undefined ? {} : { pricedAt: catalogue.pricedAt }),
   };
 }

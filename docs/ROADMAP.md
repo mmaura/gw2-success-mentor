@@ -8,7 +8,7 @@
 | 4 — Moteur de planification | Algorithmes d'optimisation et d'explicabilité, tests. | Terminée |
 | 5 — Application web | Tableau de bord, connexion API, stockage local, recherche (D47), recommandations. | **En cours** : conception validée (D74), maquette en ligne (D77) |
 
-Après le premier pack : étendre le modèle aux objectifs périodiques (Q25–Q29) et aux objets légendaires (Q30–Q33).
+Après le premier pack : objets légendaires (Q30–Q33) ; compositions périodiques (Q26). Quotidiens et hebdomadaires : D81 ; festivals : D83.
 
 Règle : commencer par un modèle solide et un premier pack fonctionnel, sans complexité prématurée.
 Les outils d'exploration (1a) sont jetables ; le Data Builder est `builder/`.

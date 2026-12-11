@@ -25,7 +25,7 @@ Aucun style dans les composants : tout est dans `client/src/ui/style.css`.
 | Favoris, recherche, étoile | `Favorites`, `Star` | `favoris` | `favoris` |
 | Carte | `MapView` | `carte` | `carte` |
 | Codex, tout | `Codex` | `codex` | `codex` |
-| Codex : catégories ; filtres | `Codex` | `codex` | `categories` ; `filtres` |
+| Codex : catégories ; filtres ; festival | `Codex`, `Festival` | `codex` | `categories` ; `filtres` ; `festival` |
 | Journal | `Journal` | `journal`, `codex` | `journal` |
 
 ## Classes
@@ -34,7 +34,7 @@ Aucun style dans les composants : tout est dans `client/src/ui/style.css`.
 - **Maintenant** : `.now` · `.task` consigne · `.event` et `.chain` événement et suite · `.missing` éléments manquants · `.place` lieu · `.icon` bouton à icône · `.doubt` titre d'un doute.
 - **Propositions** : `.choices` · `.clamp` coupé à deux lignes.
 - **Favoris** : `.stars` liste · `.star` étoile.
-- **Codex** : `.codex` deux colonnes · `.leaf` catégorie · `.filters` · `.entries` liste, aussi au journal · `.name` titre cliquable · `.rewards` · `.more` fiche ouverte · `.element` · `.detail` condition · `.done` obtenu.
+- **Codex** : `.codex` deux colonnes · `.leaf` catégorie · `summary[aria-current]` groupe choisi · `.filters` · `.entries` liste, aussi au journal · `.name` titre cliquable · `.rewards` · `.more` fiche ouverte · `.element` · `.detail` condition · `.done` obtenu.
 - **Journal** : `.entry`.
 - **Carte** : `.map` (`.full` agrandie) · `.target` cercle (`.vague`, `.dot`) · `.pin` point de passage · `.tools` · `.legend`.
 - Boutons : `.main` doré, `.link` souligné, `.icon`. `[aria-pressed="true"]` : choix actif.

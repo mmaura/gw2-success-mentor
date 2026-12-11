@@ -1,8 +1,8 @@
-"""Catalogue de tous les succès visibles (D47, D73), au format des packs, sans guide.
+"""Catalogue de tous les succès (D47, D73, D80), au format des packs, sans guide.
 
 Une action par succès, ou par carte quand le wiki situe ses éléments. Rien n'y dit si l'action est accessible :
 chaque action porte `guide: false` et n'a pas de texte : celui du jeu est sous `objectives.<id>.requirement`. Un succès `dormant` (historique, festival, saison passée, premier Guild Wars) n'est pas proposé
-d'office ; un succès périodique n'a pas d'action (D36).
+d'office ; seuls les quotidiens et hebdomadaires ont une action (D81). Un festival porte ses dates, lues sur le wiki (D83).
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from .generate import fill_count
 from .sources import API, Sources
 from .wrappers.achievements import Achievements
 from .wrappers.maps import Maps
+from .wrappers.wiki_contents import WikiContents
 from .wrappers.wiki_pages import WikiPages
 
 LANGS = ("fr", "en")
@@ -63,7 +64,7 @@ def acyclic(members: dict[str, list[str]]) -> dict[str, list[str]]:
 def assemble(records: list[dict[str, Any]], config: dict[str, Any], places: dict[str, dict[int, tuple[int, dict]]],
              map_names: dict[str, dict[int, str]]) -> tuple[dict[str, Any], dict[str, dict[str, str]]]:
     """Pack et textes par langue. `places` et `map_names` : langue, puis identifiant."""
-    visible = {r["id"]: r for r in records if "category" in r}
+    visible = {r["id"]: r for r in records}  # D80 : tous, avec ou sans catégorie
     candidates = {}
     for i, r in visible.items():
         kids = [k for k in r.get("wiki", {}).get("members", []) if k in visible and k != i]
@@ -77,10 +78,16 @@ def assemble(records: list[dict[str, Any]], config: dict[str, Any], places: dict
     default = places[LANGS[0]]
     for i, r in visible.items():
         key, count = f"ach-{i}", r["tiers"][-1]["count"]
-        periodic = bool(set(r["flags"]) & set(config["periodicFlags"]))
-        dormant = periodic or str(r["category"]) in config["dormantCategories"] or r["group"] in config["dormantGroups"]
+        # D81 : un périodique n'est jamais proposé d'office ; le moteur le propose selon le programme et le but.
+        period = next((config["periods"][f] for f in r["flags"] if f in config["periods"]), None)
+        category = r.get("category")
+        festival = next((slug(page) for page, ids in config["festivals"].items() if category in ids), None)
+        dormant = period is not None or category is None or str(category) in config["dormantCategories"] or r.get("group") in config["dormantGroups"]
         pack["objectives"][key] = {
-            "api": i, "name": r["name"]["en"], "scope": "ACCOUNT", "tiers": [t["count"] for t in r["tiers"]], "validation": "api-counter", "category": r["category"],
+            "api": i, "name": r["name"]["en"], "scope": "ACCOUNT", "tiers": [t["count"] for t in r["tiers"]], "validation": "api-counter",
+            **({"category": category} if category is not None else {}),
+            **({"period": period["name"]} if period else {}), **({"reset": period["reset"]} if period and "reset" in period else {}),
+            **({"festival": festival} if festival else {}), **({"source": "wiki"} if r.get("source") == "wiki" else {}),
             **({"members": members[key], "completion": "EQUIVALENT"} if key in members else {}),
             **({"values": {"points": points}} if any(points := [t.get("points", 0) for t in r["tiers"]]) else {}),
             **({"rewards": r["rewards"]} if "rewards" in r else {}), **({"dormant": True} if dormant else {})}
@@ -95,7 +102,7 @@ def assemble(records: list[dict[str, Any]], config: dict[str, Any], places: dict
                     texts[l][f"elements.{key}.{e['index']}.title"] = label
                 if hint:
                     texts[l][f"elements.{key}.{e['index']}.hint"] = hint
-        if periodic or key in members:
+        if (period is not None and "reset" not in period) or key in members:
             continue
         spots = located(r, default)
         placed = {e for s in spots.values() for e in s["elements"]}
@@ -147,14 +154,54 @@ def rewards(src: Sources, pack: dict[str, Any], texts: dict[str, dict[str, str]]
     return items
 
 
-def coins(pack: dict[str, Any], prices: dict[int, int], fee: int) -> None:
-    """Valeur en cuivre du dernier palier (D78) : pièces données, et objets au prix d'achat immédiat, taxe de `fee` % déduite."""
+def slug(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+
+
+DATES = re.compile(r"(\d{4}-\d\d-\d\d)\s*[—–-]+\s*(\d{4}-\d\d-\d\d)")
+
+
+def festivals(src: Sources, config: dict[str, Any], texts: dict[str, dict[str, str]]) -> dict[str, dict[str, Any]]:
+    """Éditions de chaque festival (D83) : paires de dates « début — fin » de sa page du wiki, jours UTC, sans heure.
+    Nom français : lien interlangue de la page, sinon anglais."""
+    pages = src.wiki(sorted(config["festivals"]))
+    out: dict[str, dict[str, Any]] = {}
+    for title in sorted(config["festivals"]):
+        text = pages.get(title, "")
+        out[slug(title)] = {"windows": sorted({(a, b) for a, b in DATES.findall(text) if a <= b})}
+        french = re.search(r"\[\[fr:([^\]|]+)\]\]", text)
+        texts["fr"][f"festivals.{slug(title)}.title"] = french[1].strip() if french else title
+        texts["en"][f"festivals.{slug(title)}.title"] = title
+    return out
+
+
+def coins(pack: dict[str, Any], prices: dict[int, int], fee: int, guesses: dict[int, int]) -> None:
+    """Valeur en cuivre du dernier palier (D78) : pièces données, et objets au prix d'achat immédiat, taxe de `fee` % déduite.
+    Un coffre invendable compte pour son contenu estimé (`guesses`, D82) : `estimated` donne cette part et les coffres estimés."""
     for o in pack["objectives"].values():
         given = o.get("rewards", [])
         total = sum(x["count"] for x in given if x["type"] == "Coins")
         total += sum(prices.get(x["id"], 0) * x.get("count", 1) for x in given if x["type"] == "Item") * (100 - fee) // 100
-        if total:
-            o.setdefault("values", {})["coins"] = [0] * (len(o["tiers"]) - 1) + [total]
+        chests = [x for x in given if x["type"] == "Item" and x["id"] not in prices and x["id"] in guesses]
+        guessed = sum(guesses[x["id"]] * x.get("count", 1) for x in chests)
+        if total + guessed:
+            o.setdefault("values", {})["coins"] = [0] * (len(o["tiers"]) - 1) + [total + guessed]
+        if guessed:
+            o["estimated"] = {"coins": guessed, "items": [x["id"] for x in chests]}
+
+
+def estimates(src: Sources, prices: Sources, items: dict[int, dict], fee: int) -> dict[int, int]:
+    """Valeur en cuivre du contenu moyen des coffres liés au compte (D82), taxe déduite des objets.
+    Une page qui porte plusieurs objets prend le moins cher ; un objet sans offre d'achat ne compte pas."""
+    chests = sorted(i for i, x in items.items() if x["type"] == "Container" and {"AccountBound", "SoulbindOnAcquire"} & set(x["flags"]))
+    wiki = WikiContents(src)
+    contents = wiki.of(chests)
+    ids = wiki.ids(sorted({t for c in contents.values() for t in c.items}))
+    found = sorted({i for v in ids.values() for i in v} & set(prices.api("/v2/commerce/prices")))
+    price = {i: x["buys"]["unit_price"] for i, x in prices.api_ids("/v2/commerce/prices", found).items() if x["buys"]["unit_price"]}
+    unit = {t: min((price[i] for i in v if i in price), default=0) for t, v in ids.items()}
+    out = {i: round(c.coins + sum(q * unit.get(t, 0) for t, q in c.items.items()) * (100 - fee) / 100) for i, c in contents.items()}
+    return {i: v for i, v in out.items() if v}
 
 
 def market(src: Sources, items: dict[int, dict]) -> dict[int, int]:
@@ -184,26 +231,28 @@ def build(src: Sources, records: list[dict[str, Any]], config: dict[str, Any], m
     map_names = {l: {i: m["name"] for i, m in src.api_ids("/v2/maps", ids, l).items()} for l in LANGS}
     pack, texts = assemble(records, config, places, map_names)
     api = Achievements(src)
-    chosen = {o["category"] for o in pack["objectives"].values()}
+    chosen = {o["category"] for o in pack["objectives"].values() if "category" in o}
     group = {c: g for g in api.groups for c in g["categories"]}
     pack["categories"] = {str(c): {"group": group[c]["id"], "order": api.categories[c]["order"], "icon": icon(api.categories[c]["icon"])} for c in sorted(chosen)}
     pack["groups"] = {g["id"]: {"order": g["order"]} for g in api.groups if any(group[c]["id"] == g["id"] for c in chosen)}
     for c in chosen:
         for n, i in enumerate(api.listing(c)):
-            if (o := pack["objectives"].get(f"ach-{i}")) and o["category"] == c:
+            if (o := pack["objectives"].get(f"ach-{i}")) and o.get("category") == c:
                 o["rank"] = n
     for o in pack["objectives"].values():
-        if url := api.all()[o["api"]].get("icon"):
+        if url := api.all().get(o["api"], {}).get("icon"):
             o["icon"] = icon(url)
     files = {f["id"]: f["icon"] for f in src.api("/v2/files?ids=all")}
-    pack["icons"] = {k: icon(files[f"map_{k}"]) for k in ("waypoint", "special_event", "story")} | config["icons"]
-    coins(pack, market(prices, rewards(src, pack, texts)), config["saleFeePercent"])
+    pack["icons"] = {k: icon(files[f"map_{k}"]) for k in ("waypoint", "special_event", "story", "trading_post")} | {k: icon(files[f"ui_{k}"]) for k in ("coin_gold", "coin_silver")} | config["icons"]
+    pack["festivals"] = festivals(src, config, texts)
+    items = rewards(src, pack, texts)
+    coins(pack, market(prices, items), config["saleFeePercent"], estimates(src, prices, items, config["saleFeePercent"]))
     pack["pricedAt"] = prices.oldest(f"{API}/v2/commerce/")
     for key, titles in wiki_links(records, WikiPages(src)).items():
         if key in pack["objectives"]:
             pack["objectives"][key]["wiki"] = titles
     for l in LANGS:
-        names = {c["id"]: c["name"] for c in src.api("/v2/achievements/categories?ids=all", l)}
+        names = {c["id"]: c["name"] for c in src.api("/v2/achievements/categories?ids=all", l, daily=True)}
         texts[l] |= {f"categories.{c}.title": names[int(c)] for c in pack["categories"]}
-        texts[l] |= {f"groups.{g['id']}.title": g["name"] for g in src.api("/v2/achievements/groups?ids=all", l) if g["id"] in pack["groups"]}
+        texts[l] |= {f"groups.{g['id']}.title": g["name"] for g in src.api("/v2/achievements/groups?ids=all", l, daily=True) if g["id"] in pack["groups"]}
     return pack, texts

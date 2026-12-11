@@ -60,6 +60,8 @@ function say(x: Why | WhyNot | Reason | { code: "PLACE_UNKNOWN" }): string {
     case "UNLOCKS_ACTIONS": return `prépare ${x.count} autre(s) action(s)`;
     case "EVENT_VARIABLE": return "événement sans horaire connu : à vérifier sur place";
     case "LIMIT_UNKNOWN": return "peut-être déjà fait aujourd'hui";
+    case "OFFER_UNKNOWN": return "programme du jour inconnu";
+    case "FESTIVAL_UNKNOWN": return "festival peut-être fermé : dates du wiki sans heure";
     case "SCHEDULE_PROBABLE": return "horaire probable, non vérifié en jeu";
     case "ACCESS_DEDUCED": return `accès déduit de ta progression : ${title(`unlocks.${x.unlock}`)}`;
     case "PLACE_UNKNOWN": return "lieu précis inconnu";
@@ -69,6 +71,8 @@ function say(x: Why | WhyNot | Reason | { code: "PLACE_UNKNOWN" }): string {
     case "OBJECTIVE_UNKNOWN": return `progression inconnue : « ${title(`objectives.${x.objective}`)} »`;
     case "EVENT_CLOSED": return `événement fermé jusqu'à ${hour(x.until)}`;
     case "LIMIT_REACHED": return `déjà fait, de nouveau possible à ${hour(x.until)}`;
+    case "NOT_OFFERED": return `pas au programme, jusqu'à ${hour(x.until)}`;
+    case "FESTIVAL_CLOSED": return x.until === null ? "festival fermé" : `festival fermé, ouvre vers ${hour(x.until)}`;
     case "AWAITING_CONFIRMATION": return "en attente de confirmation par l'API";
     case "REFUSED": return "refusée";
     case "OTHER_PLACE": return `dans un autre lieu : ${where(x.place)}`;

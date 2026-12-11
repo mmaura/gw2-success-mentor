@@ -49,8 +49,14 @@ export function factsOf(content: Content, saved: Saved, reading: Reading | undef
     const r = rows.get(api);
     if (r) progress[id] = { current: r.current ?? 0, done: r.done ?? false, elements: r.bits ?? [] };
   }
+  const offers: Record<string, boolean> = {};
+  for (const [id, { api, category, reset }] of Object.entries(content.objectives)) {
+    const listed = reset && category !== undefined ? reading.offers?.[String(category)] : undefined;
+    if (listed) offers[id] = listed.includes(api);
+  }
   return {
     reading: { at, progress },
+    ...(reading.offers ? { offers: { at: reading.at, listed: offers } } : {}),
     accesses: [...saved.accesses, ...masteries(content, reading, at)],
     executions: [...saved.executions, ...steps(content, saved.character, reading, at)],
   };

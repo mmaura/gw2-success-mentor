@@ -1,6 +1,7 @@
 /** Ce que l'écran affiche, à partir de ce que le moteur a choisi. Aucune décision ici (I5). */
 import type { ActionState, ObjectiveStates, Proposal, Worth } from "../../../engine/src/index.ts";
-import { amount, t } from "../i18n/i18n.ts";
+import { festivalAt } from "../../../engine/src/index.ts";
+import { amount, day, t } from "../i18n/i18n.ts";
 import type { Content } from "./content.ts";
 import type { Change } from "./journal.ts";
 import type { Point } from "./map.ts";
@@ -184,13 +185,77 @@ export function whyTexts(content: Content, p: Proposal): string[] {
 export const money = (copper: number): string =>
   copper >= 10_000 ? t("money.gold", { amount: amount(copper / 10_000) }) : t("money.silver", { amount: amount(copper / 100) });
 
-/** Ce que l'action rapporte selon le but ; « à la clé » si elle ne suffit pas à l'obtenir. `short` se lit suivi de l'icône. */
-export function worthOf(goal: string, { now, next }: Worth): { text: string; short?: string } {
+/** Un gain : `short` se lit suivi de l'icône, `text` la remplace ou l'explique. */
+export interface Gain {
+  text: string;
+  short: string;
+  /** Nom dans `Content.icons`. */
+  icon: string;
+  /** Gagné en revendant des objets. */
+  sale: boolean;
+  /** Estimé d'après le contenu moyen de ce coffre (identifiant d'objet, D82). */
+  chest?: string;
+}
+
+function gainOf(goal: string, value: number, sale: boolean, chest?: { id: string; name: string } | undefined): Gain {
+  if (goal === "points") return { text: t("goal.gain.points", { n: value }), short: amount(value), icon: "achievement_points", sale };
+  const gold = value >= 10_000;
+  const text = chest ? t("goal.gain.chest", { amount: money(value), chest: chest.name }) : t(sale ? "goal.gain.sale" : "goal.gain.coins", { amount: money(value) });
+  return { text, short: amount(value / (gold ? 10_000 : 100)), icon: gold ? "coin_gold" : "coin_silver", sale, ...(chest ? { chest: chest.id } : {}) };
+}
+
+/** Ce que l'action rapporte selon le but ; « à la clé » si elle ne suffit pas à l'obtenir. */
+export function worthOf(
+  goal: string, { now, next }: Worth, resold: (value: number) => boolean = () => false, chested: (value: number) => { id: string; name: string } | undefined = () => undefined,
+): Gain {
   const sure = goal === "points" ? now > 0 : now >= next;
   const value = sure ? now : next;
-  const gain = goal === "points" ? t("goal.gain.points", { n: value }) : t("goal.gain.coins", { amount: money(value) });
-  const text = t(sure ? "goal.sure" : "goal.ahead", { gain });
-  return goal === "points" ? { text, short: sure ? String(value) : t("goal.ahead", { gain: value }) } : { text };
+  const chest = goal === "points" ? undefined : chested(value);
+  const { text, short, icon, sale } = gainOf(goal, value, resold(value), chest);
+  return { text: t(sure ? "goal.sure" : "goal.ahead", { gain: text }), short: sure ? short : t("goal.ahead", { gain: short }), icon, sale, ...(chest ? { chest: chest.id } : {}) };
+}
+
+/** Total d'une valeur sur tous les paliers d'un succès. */
+export const totalOf = (content: Content, id: string, value: string): number => (content.objectives[id]?.values?.[value] ?? []).reduce((a, b) => a + b, 0);
+
+/** Part en cuivre des objets à revendre : ce qui, dans l'or d'un succès, n'est pas donné en pièces. */
+function saleOf(content: Content, id: string): number {
+  const given = (content.objectives[id]?.rewards ?? []).reduce((sum, r) => sum + (r.type === "Coins" ? r.count ?? 0 : 0), 0);
+  return Math.max(0, totalOf(content, id, "coins") - given - guessOf(content, id));
+}
+
+const guessOf = (content: Content, id: string): number => content.objectives[id]?.estimated?.coins ?? 0;
+
+/** Premier coffre estimé d'un succès : identifiant et nom (D82). */
+function chestOf(content: Content, id: string): { id: string; name: string } | undefined {
+  const item = content.objectives[id]?.estimated?.items[0];
+  return item === undefined ? undefined : { id: String(item), name: name(content, `items.${item}`) };
+}
+
+/** L'or d'une action vient-il d'un coffre estimé ? Même rapprochement que `resoldBy()`. */
+export function chestBy(content: Content, action: string, value: number): { id: string; name: string } | undefined {
+  const near = (content.pack.actions[action]?.contributes ?? []).flatMap(({ objective }) => [objective, ...lineagesOf(content, objective).flat()]);
+  const exact = near.filter((id) => totalOf(content, id, "coins") === value);
+  return (exact.length > 0 ? exact : near).map((id) => (guessOf(content, id) > 0 ? chestOf(content, id) : undefined)).find((x) => x !== undefined);
+}
+
+/** Cet or, gagné par l'action, vient-il de la revente ? Le succès qui vaut ce montant le dit ; sinon, tous ceux que l'action rapproche. */
+export function resoldBy(content: Content, action: string, value: number): boolean {
+  const near = (content.pack.actions[action]?.contributes ?? []).flatMap(({ objective }) => [objective, ...lineagesOf(content, objective).flat()]);
+  const exact = near.filter((id) => totalOf(content, id, "coins") === value);
+  return (exact.length > 0 ? exact : near).some((id) => saleOf(content, id) > 0);
+}
+
+/** Points, pièces et revente que rapportent des succès en entier, qu'ils soient achevés ou non ; rien pour une valeur nulle. */
+export function gainsOf(content: Content, ids: readonly string[]): Gain[] {
+  const sum = (of: (id: string) => number): number => ids.reduce((total, id) => total + of(id), 0);
+  const sale = sum((id) => saleOf(content, id));
+  const guess = sum((id) => guessOf(content, id));
+  const chest = ids.map((id) => chestOf(content, id)).find((x) => x !== undefined);
+  const parts: [string, number, boolean, ({ id: string; name: string } | undefined)?][] = [
+    ["points", sum((id) => totalOf(content, id, "points")), false], ["coins", sum((id) => totalOf(content, id, "coins")) - sale - guess, false], ["coins", sale, true], ["coins", guess, false, chest],
+  ];
+  return parts.filter(([, value]) => value > 0).map((x) => gainOf(...x));
 }
 
 export const doubtTexts = (content: Content, p: Proposal): string[] =>
@@ -238,6 +303,8 @@ export function searchIn(content: Content, limit = 12): Search {
 }
 
 export interface ChangeLine {
+  /** Succès concerné, s'il est connu. */
+  id?: string;
   name: string;
   text: string;
   detail?: string;
@@ -271,8 +338,19 @@ export function changeLine(content: Content, change: Change): ChangeLine {
       return {
         name: id === undefined ? t("journal.unknown", { id: change.api }) : name(content, `objectives.${id}`),
         text: change.done ? (moved ? `${t("codex.done")} · ${step}` : t("codex.done")) : step, done: change.done,
-        ...(detail ? { detail } : {}), ...(icon === undefined ? {} : { icon }),
+        ...(id === undefined ? {} : { id }), ...(detail ? { detail } : {}), ...(icon === undefined ? {} : { icon }),
       };
     }
   }
+}
+
+/** Festival d'un succès (D83) : texte, et vrai s'il est désactivé. Rien pour un succès hors festival. */
+export function festivalOf(content: Content, id: string, now: number): { text: string; closed: boolean } | undefined {
+  const festival = content.objectives[id]?.festival;
+  if (festival === undefined) return undefined;
+  const state = festivalAt(content.pack, festival, now);
+  const name_ = name(content, `festivals.${festival}`);
+  if (state.truth === "TRUE") return { text: t("festival.open", { festival: name_, date: day(state.until!) }), closed: false };
+  if (state.truth === "UNKNOWN") return { text: t("festival.unknown", { festival: name_ }), closed: false };
+  return { text: state.from === undefined ? t("festival.closed", { festival: name_ }) : t("festival.closed.next", { festival: name_, date: day(state.from) }), closed: true };
 }

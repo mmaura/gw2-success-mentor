@@ -24,6 +24,7 @@ const ZONES = {
   codex: ["Codex des succès"],
   categories: ["Codex des succès", ".codex nav"],
   filtres: ["Codex des succès", ".filters"],
+  festival: ["Codex des succès", ".entries"],
   journal: ["Journal"],
   cle: [undefined, ".card:has(#key)"],
 };
@@ -62,6 +63,8 @@ try {
       await b.run(`document.querySelector(".map").scrollIntoView()`);
       await pause(2500);
     }
+    // Succès d'un festival désactivé (D83).
+    if (zone === "festival") await b.fill("#codex-search", "halloween");
     await pause(800);
   }
   if (selector && !(await b.run(`return Boolean(document.querySelector(${JSON.stringify(selector)}))`))) throw new Error(`zone « ${zone} » absente de l'écran avec le faux compte`);

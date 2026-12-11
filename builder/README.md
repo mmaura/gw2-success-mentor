@@ -20,7 +20,7 @@ Un pack en erreur n'est jamais écrit. Après un arrêt sur le plafond, relancer
 
 Sur un nouveau poste, le cache est vide : la première exécution interroge les services externes, et les tests de référence sont ignorés tant que `samples/builder/` n'existe pas.
 
-Le catalogue publie tous les succès visibles, sans guide. Ceux qui ne sont pas proposés d'office (`dormant`) : `config/catalogue.json`.
+Le catalogue publie tous les succès (D80), sans guide. Ceux qui ne sont pas proposés d'office (`dormant`), les périodes et les festivals (D81) : `config/catalogue.json`. Une compilation en ligne relit chaque jour la liste des succès et des catégories.
 
 Événements d'un pack : `config/events.json` donne leur page du wiki ; la compilation en tire le nom officiel (API) et la suite.
 

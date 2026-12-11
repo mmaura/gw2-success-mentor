@@ -17,8 +17,8 @@ Pas de planning complet de session : le moteur choisit la prochaine action et re
 
 ## 2. Étapes
 1. **Déduire** les accès que la progression prouve (§4).
-2. **Évaluer** les objectifs actifs (trois états, R10, R11).
-3. **Retenir les actions utiles** : celles qui font avancer un sous-succès non achevé d'un objectif actif. Un élément déjà obtenu (D50) ne compte plus. Un méta à N parmi M achevé n'apporte plus rien.
+2. **Évaluer** les objectifs actifs (trois états, R10, R11). Un objectif périodique lu avant sa remise compte zéro (D81).
+3. **Retenir les actions utiles** : celles qui font avancer un sous-succès non achevé d'un objectif actif, d'un favori, ou d'un périodique au programme qui rapporte selon le but (D81). Un élément déjà obtenu (D50) ne compte plus. Un méta à N parmi M achevé n'apporte plus rien.
 4. **Classer** chaque action utile (§3).
 5. **Choisir** (§5), puis **expliquer** (§6).
 
@@ -28,9 +28,9 @@ Un objectif « 30 récoltes » donne une seule proposition portant la quantité 
 | Classe | Situation | Traitement |
 |---|---|---|
 | `READY` | Tout est connu et favorable. | Proposée. |
-| `UNCERTAIN` | Accès connus, mais action sans guide, événement `VARIABLE`, ou limite périodique sans réalisation connue (`UNKNOWN`). | Proposée **avec réserve** (« à vérifier sur place »), après les `READY` du même lieu. |
+| `UNCERTAIN` | Accès connus, mais action sans guide, événement `VARIABLE`, limite périodique sans réalisation connue (`UNKNOWN`), programme du jour inconnu (D81), ou festival au jour d'ouverture ou de fermeture (D83). | Proposée **avec réserve** (« à vérifier sur place »), après les `READY` du même lieu. |
 | `TO_CONFIRM` | Un accès est `UNKNOWN`. | Jamais proposée ; alimente la question (§4). |
-| `BLOCKED` | Une condition est fausse, l'événement est fermé, ou la limite est atteinte. | Écartée, avec la raison et l'heure de retour si elle est connue. |
+| `BLOCKED` | Une condition est fausse, l'événement est fermé, la limite est atteinte, le périodique n'est pas au programme, ou son festival est désactivé (D83). | Écartée, avec la raison et l'heure de retour si elle est connue. |
 
 R15 est respectée : une réserve est affichée, jamais passée sous silence.
 

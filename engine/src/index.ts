@@ -6,6 +6,7 @@ import { choose, type Choice } from "./choice.ts";
 import { questionFor, type Question } from "./question.ts";
 import { objectiveStates, type ObjectiveStates } from "./objectives.ts";
 import type { Pack } from "./pack.ts";
+import { current as currentFacts } from "./periodic.ts";
 
 export interface Situation {
   objectives: ObjectiveStates;
@@ -14,7 +15,8 @@ export interface Situation {
   actions: ActionState[];
 }
 
-export function situation(pack: Pack, facts: Facts, context: Context): Situation {
+export function situation(pack: Pack, read: Facts, context: Context): Situation {
+  const facts = currentFacts(pack, read, context.now);
   const states = objectiveStates(pack, facts);
   const known = accesses(pack, facts, states, context.character);
   return { objectives: states, accesses: known, actions: actionStates({ pack, facts, context, states, accesses: known }) };
@@ -26,7 +28,8 @@ export interface Recommendation extends Choice {
   question: Question | null;
 }
 
-export function recommend(pack: Pack, facts: Facts, context: Context): Recommendation {
+export function recommend(pack: Pack, read: Facts, context: Context): Recommendation {
+  const facts = currentFacts(pack, read, context.now);
   const current = situation(pack, facts, context);
   return {
     situation: current,
@@ -64,3 +67,4 @@ export type { Goal, Worth } from "./goal.ts";
 export type { Question } from "./question.ts";
 export type { ObjectiveState, ObjectiveStates } from "./objectives.ts";
 export { asPack, merge, PackError, type Pack } from "./pack.ts";
+export { festivalAt, type FestivalState } from "./periodic.ts";

@@ -49,6 +49,8 @@ export interface Reading {
   characters: string[];
   /** Étapes d'histoire par personnage ; seul le personnage choisi est relu. */
   quests: Record<string, number[]>;
+  /** Succès au programme, par catégorie (D81) ; lu sans clé, absent si l'API n'a pas répondu. */
+  offers?: Record<string, number[]>;
 }
 
 export interface Account {
@@ -61,8 +63,9 @@ export const looksLikeKey = (text: string): boolean => /^[0-9A-F]{8}(-[0-9A-F]{4
 
 export const expiring = (token: Token | undefined, now: number): boolean => !token || token.expires - now < RENEW;
 
-async function call(fetch: Fetch, path: string, token: string, query: Record<string, string> = {}): Promise<unknown> {
-  const url = `${HOST}${path}?${new URLSearchParams({ v: "latest", ...query, access_token: token })}`;
+/** `token` absent : donnée publique, lue sans jeton. */
+async function call(fetch: Fetch, path: string, token: string | undefined, query: Record<string, string> = {}): Promise<unknown> {
+  const url = `${HOST}${path}?${new URLSearchParams({ v: "latest", ...query, ...(token === undefined ? {} : { access_token: token }) })}`;
   let response: Response;
   try {
     response = await fetch(url, { cache: "no-store", referrerPolicy: "no-referrer", credentials: "omit", signal: AbortSignal.timeout(30_000) });
@@ -97,17 +100,36 @@ export async function excess(fetch: Fetch, token: Token): Promise<string[]> {
   return granted.filter((p) => !PERMISSIONS.includes(p));
 }
 
-/** Lecture complète, ou erreur : jamais un mélange (docs/CLIENT.md §6). */
-export async function read(fetch: Fetch, key: string, known: Token | undefined, character: string | undefined, previous: Reading | undefined, now: number): Promise<Account> {
+/** Lecture complète, ou erreur : jamais un mélange (docs/CLIENT.md §6). `categories` : programme à lire (D81). */
+export async function read(
+  fetch: Fetch, key: string, known: Token | undefined, character: string | undefined, previous: Reading | undefined, now: number, categories: readonly number[] = [],
+): Promise<Account> {
   const fresh = expiring(known, now);
   let token = fresh ? await issue(fetch, key, now) : known!;
+  const offers = offersOf(fetch, categories);
+  const withOffers = async (reading: Reading): Promise<Reading> => {
+    const found = await offers;
+    return found === undefined ? reading : { ...reading, offers: found };
+  };
   try {
-    return { token, reading: await all(fetch, token, character, previous, now) };
+    return { token, reading: await withOffers(await all(fetch, token, character, previous, now)) };
   } catch (error) {
     // Un subtoken refusé avant l'heure : un seul nouvel essai.
     if (fresh || !(error instanceof ApiError) || error.failure !== "REFUSED") throw error;
     token = await issue(fetch, key, now);
-    return { token, reading: await all(fetch, token, character, previous, now) };
+    return { token, reading: await withOffers(await all(fetch, token, character, previous, now)) };
+  }
+}
+
+/** Programme du jour, donnée publique : sans jeton ; illisible, il reste inconnu (R15), sans faire échouer la lecture. */
+async function offersOf(fetch: Fetch, categories: readonly number[]): Promise<Record<string, number[]> | undefined> {
+  if (categories.length === 0) return undefined;
+  try {
+    const found = list(await call(fetch, "/v2/achievements/categories", undefined, { ids: [...categories].sort((a, b) => a - b).join() }));
+    return Object.fromEntries(found.map((c) => [String(number(field(c, "id"))), list(field(c, "achievements")).map((a) => number(field(a, "id")))]));
+  } catch (error) {
+    if (error instanceof ApiError) return undefined;
+    throw error;
   }
 }
 

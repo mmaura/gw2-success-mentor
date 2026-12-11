@@ -1,12 +1,10 @@
 <script lang="ts">
   import type { Worth } from "../../../engine/src/index.ts";
   import type { Content } from "../app/content.ts";
-  import { iconUrl, worthOf } from "../app/view.ts";
-  import Icon from "./Icon.svelte";
+  import { chestBy, resoldBy, worthOf } from "../app/view.ts";
+  import Gain from "./Gain.svelte";
 
-  let { content, goal, worth }: { content: Content; goal: string; worth: Worth } = $props();
-  const gain = $derived(worthOf(goal, worth));
-  const icon = $derived(content.icons.achievement_points);
+  let { content, goal, worth, action }: { content: Content; goal: string; worth: Worth; action: string } = $props();
 </script>
 
-{#if gain.short && icon}<span class="worth" role="img" aria-label={gain.text} title={gain.text}>{gain.short}<Icon src={iconUrl(icon)} size={32} /></span>{:else}{gain.text}{/if}
+<Gain {content} gain={worthOf(goal, worth, (value) => goal === "coins" && resoldBy(content, action, value), (value) => (goal === "coins" ? chestBy(content, action, value) : undefined))} />

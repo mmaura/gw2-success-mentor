@@ -4,6 +4,7 @@ import type { Context, Facts } from "./facts.ts";
 import { all, any, type Truth } from "./logic.ts";
 import { truthOf, type ObjectiveStates } from "./objectives.ts";
 import { get, leaves, PackError, type Action, type Condition, type Pack } from "./pack.ts";
+import { festivalAt, offered, periodicRoots, periodOf } from "./periodic.ts";
 import { periodAt, windowAt, type Window } from "./schedule.ts";
 
 export type Class = "READY" | "UNCERTAIN" | "TO_CONFIRM" | "BLOCKED";
@@ -11,9 +12,9 @@ export type Class = "READY" | "UNCERTAIN" | "TO_CONFIRM" | "BLOCKED";
 export type Reason =
   | { code: "ACCESS_UNKNOWN" | "ACCESS_MISSING" | "ACCESS_DEDUCED"; unlock: string }
   | { code: "OBJECTIVE_REQUIRED" | "OBJECTIVE_UNKNOWN"; objective: string }
-  | { code: "EVENT_CLOSED" | "LIMIT_REACHED"; until: number | null }
+  | { code: "EVENT_CLOSED" | "LIMIT_REACHED" | "NOT_OFFERED" | "FESTIVAL_CLOSED"; until: number | null }
   | { code: "EVENT_VARIABLE" | "SCHEDULE_PROBABLE"; event: string }
-  | { code: "NO_GUIDE" | "LIMIT_UNKNOWN" | "AWAITING_CONFIRMATION" };
+  | { code: "NO_GUIDE" | "LIMIT_UNKNOWN" | "AWAITING_CONFIRMATION" | "OFFER_UNKNOWN" | "FESTIVAL_UNKNOWN" };
 
 export interface Gain {
   objective: string;
@@ -51,7 +52,8 @@ export function actionStates(world: World): ActionState[] {
   const { pack, context } = world;
   const index = indexOf(pack);
   const favorites = [...new Set(context.favorites ?? [])].map((id) => ({ id, needs: needs(world, index, [id]) }));
-  const { objectives, unlocks } = needs(world, index, [...context.active, ...(context.favorites ?? [])]);
+  const roots = [...context.active, ...(context.favorites ?? []), ...periodicRoots(pack, world.facts, context, world.states)];
+  const { objectives, unlocks } = needs(world, index, roots);
   return Object.entries(pack.actions)
     .map(([id, action]) => ({ id, action, gains: gainsOf(world, action, objectives), opens: opened(action).filter((u) => unlocks.has(u)) }))
     .filter(({ gains, opens }) => gains.length > 0 || opens.length > 0)
@@ -145,6 +147,9 @@ function classify(world: World, id: string, action: Action): Pick<ActionState, "
   uncertain.push(...event.uncertain);
   reserves.push(...event.reserves);
 
+  const offer = offerOf(world, action);
+  if (offer) (offer.code === "NOT_OFFERED" || offer.code === "FESTIVAL_CLOSED" ? blocked : uncertain).push(offer);
+
   const limit = limitOf(world, id, action);
   if (limit) (limit.code === "LIMIT_REACHED" ? blocked : uncertain).push(limit);
   if (awaiting(world, id)) blocked.push({ code: "AWAITING_CONFIRMATION" });
@@ -198,6 +203,20 @@ function happening({ pack, context }: World, action: Action): { blocked: Reason[
   if (!window) return { ...none, blocked: [{ code: "EVENT_CLOSED", until: null }], reserves };
   const blocked: Reason[] = window.from > context.now ? [{ code: "EVENT_CLOSED", until: window.from }] : [];
   return { ...none, blocked, reserves, window };
+}
+
+/** Festival fermé ou d'ouverture inconnue (D83) ; objectif périodique hors du programme de la période (D81), ou programme inconnu. */
+function offerOf({ pack, facts, context }: World, action: Action): Reason | undefined {
+  for (const { objective } of action.contributes) {
+    const festival = get(pack.objectives, objective, "objectif").festival;
+    const open = festival === undefined ? undefined : festivalAt(pack, festival, context.now);
+    if (open?.truth === "FALSE") return { code: "FESTIVAL_CLOSED", until: open.from ?? null };
+    if (open?.truth === "UNKNOWN") return { code: "FESTIVAL_UNKNOWN" };
+    const truth = offered(pack, facts, objective, context.now);
+    if (truth === "FALSE") return { code: "NOT_OFFERED", until: periodOf(get(pack.objectives, objective, "objectif"), context.now)?.until ?? null };
+    if (truth === "UNKNOWN") return { code: "OFFER_UNKNOWN" };
+  }
+  return undefined;
 }
 
 /** Sans réalisation connue, une limite reste inconnue (R15) : le joueur a pu jouer sans le déclarer. */

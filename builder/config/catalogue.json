@@ -17,5 +17,59 @@
   "achievement_points": "6631174867B0D6BC62EE3B3BFF2669336DDAE4DA/866106"
  },
  "saleFeePercent": 15,
- "periodicFlags": ["Daily", "Weekly", "Monthly", "Repeatable"]
+ "periods": {
+  "Daily": {
+   "name": "DAILY",
+   "reset": {
+    "period": "DAY",
+    "at": "00:00"
+   }
+  },
+  "Weekly": {
+   "name": "WEEKLY",
+   "reset": {
+    "period": "WEEK",
+    "at": "MON 07:30"
+   }
+  },
+  "Monthly": {
+   "name": "MONTHLY"
+  },
+  "Repeatable": {
+   "name": "REPEATABLE"
+  }
+ },
+ "festivals": {
+  "Halloween": [
+   79,
+   191
+  ],
+  "Wintersday": [
+   98,
+   197
+  ],
+  "Lunar New Year": [
+   102,
+   200,
+   201
+  ],
+  "Super Adventure Festival": [
+   162,
+   205
+  ],
+  "Festival of the Four Winds": [
+   212,
+   213
+  ],
+  "Dragon Bash": [
+   232,
+   233
+  ],
+  "April Fools' Day": [
+   448
+  ],
+  "Gnashbash \"Birthday\" Celebration": [
+   473
+  ]
+ }
 }

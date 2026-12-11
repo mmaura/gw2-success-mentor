@@ -43,12 +43,17 @@ function openings({ lead, pattern }: Cycle): [number, number][] {
   return out;
 }
 
-/** Début et fin de la période en cours. */
+/** Jours comptés depuis le 1er janvier 1970, un jeudi. */
+const WEEKDAYS = ["THU", "FRI", "SAT", "SUN", "MON", "TUE", "WED"];
+
+/** Début et fin de la période en cours. `DAY` : remise « HH:MM » ; `WEEK` : « MON HH:MM ». Heures UTC. */
 export function periodAt(period: string | undefined, reset: string | undefined, now: number): Window {
-  const m = /^(\d\d):(\d\d)$/.exec(reset ?? "");
-  if (period !== "DAY" || !m) throw new PackError(`période non prise en charge : ${period} ${reset}`);
-  const offset = (Number(m[1]) * 60 + Number(m[2])) * MINUTE;
-  const length = DAY * MINUTE;
+  const m = /^(?:([A-Z]{3}) )?(\d\d):(\d\d)$/.exec(reset ?? "");
+  const weekday = m?.[1] === undefined ? -1 : WEEKDAYS.indexOf(m[1]);
+  const ok = m && (period === "DAY" ? m[1] === undefined : period === "WEEK" && weekday >= 0);
+  if (!m || !ok) throw new PackError(`période non prise en charge : ${period} ${reset}`);
+  const offset = (Math.max(0, weekday) * DAY + Number(m[2]) * 60 + Number(m[3])) * MINUTE;
+  const length = (period === "WEEK" ? 7 : 1) * DAY * MINUTE;
   const from = Math.floor((now - offset) / length) * length + offset;
   return { from, until: from + length };
 }

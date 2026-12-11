@@ -27,11 +27,14 @@ Vrai, faux, inconnu : `all()`, `any()`, `atLeast()`.
 
 ### engine/src/actions.ts
 `actionStates()` : actions utiles, classe, raisons, favoris servis. `needs()` : objectifs à atteindre depuis des racines, prérequis compris — c'est là que les favoris se transmettent (D74). `gainsOf()` : ce que l'action apporte encore. `classify()` : `READY`, `UNCERTAIN`, `TO_CONFIRM`, `BLOCKED`. `limitOf()`, `awaiting()` : déjà fait.
-- Racines = succès actifs et favoris. Un succès dormant n'est proposé que favori.
+- Racines = succès actifs, favoris et périodiques proposés (`periodic.ts`). Un succès dormant n'est proposé que favori. `offerOf()` : `NOT_OFFERED` bloque, `OFFER_UNKNOWN` réserve.
 - Nouveau code de raison : type `Reason` ici, texte dans `fr.json` du client, fonction `say` de `report.ts`.
 
 ### engine/src/schedule.ts
-`windowAt()` : fenêtre d'événement en cours ou prochaine. `periodAt()` : période d'une limite.
+`windowAt()` : fenêtre d'événement en cours ou prochaine. `periodAt()` : période d'une limite ou d'une remise, `DAY` ou `WEEK` (« MON 07:30 »).
+
+### engine/src/periodic.ts
+Objectifs périodiques (D81). `current()` : oublie la progression lue avant la remise (appelé par `index.ts`). `offered()` : au programme, d'après `Facts.offers`. `periodicRoots()` : périodiques proposés d'office selon le but. `festivalAt()` : festival ouvert, fermé, incertain (D83), aussi pour le client.
 
 ### engine/src/choice.ts
 `choose()` : action choisie par le joueur, sinon événement du lieu, action du lieu, meilleur autre lieu. Sous-fonctions internes `elsewhere`, `alternativesTo`, `whyNot`. `describe()` calcule ce qui sert aux critères ; `CRITERIA` et `byPlace` les ordonnent. `whyOf()` et `reservesOf()` : explications.

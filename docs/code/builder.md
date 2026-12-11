@@ -5,13 +5,13 @@ Emploi : `builder/README.md`. Sources : `docs/exploration/sources.md`. Python �
 **Trajet** : `sources.py` (cache) → `wrappers/` (une source chacun) → `base.py` (tous les succès) et `generate.py` (guide) → `compile.py` → `dist/`.
 
 ### builder/progression_builder/sources.py
-Seul accès à l'extérieur : cache `samples/builder/`, pauses, plafond (D58). `api()`, `api_ids()` (par 200), `wiki()` (pages). Un fichier de cache par adresse : changer une liste d'identifiants retélécharge.
+Seul accès à l'extérieur : cache `samples/builder/`, pauses, plafond (D58). `api()` (`daily` : relu chaque jour), `api_ids()` (par 200), `wiki()` (pages). Un fichier de cache par adresse : changer une liste d'identifiants retélécharge.
 
 ### builder/progression_builder/compile.py
 `main()` écrit packs, catalogue et manifeste ; une erreur = rien d'écrit. `compile_pack()` : un guide, avec noms d'événements. `assemble()` : cartes, points de passage, textes.
 
 ### builder/progression_builder/catalogue.py
-Tous les succès visibles, sans guide. `assemble()` : succès et actions, pur et testé. `build()` : ordre, icônes, catégories. `rewards()` : noms des récompenses. `market()`, `coins()` : or (D78). `wiki_links()` : page du wiki par succès. `config/catalogue.json` : écartés d'office, icônes absentes de l'API (référence : page `File:` du wiki officiel, ex. `File:AP.png`).
+Tous les succès (D80), sans guide. `assemble()` : succès, périodes (D81) et actions, pur et testé. `build()` : ordre, icônes, catégories. `rewards()` : noms des récompenses. `market()`, `coins()` : or (D78) ; `estimates()` : coffres liés (D82). `festivals()` : dates des éditions (D83). `wiki_links()` : page du wiki par succès. `config/catalogue.json` : écartés d'office, icônes absentes de l'API (référence : page `File:` du wiki officiel, ex. `File:AP.png`).
 
 ### builder/progression_builder/events.py
 `texts()` : nom officiel, événements précédents, méta, par langue. Page du wiki de chaque événement : `config/events.json` (obligatoire). Nom : API v1 par identifiant, sinon lien français du wiki, sinon anglais signalé.
@@ -27,7 +27,7 @@ Commande du guide ; `merge()` et `load_manual()` réunissent le manuel (`objecti
 `check()` : contrôles bloquants d'un pack, textes compris. Un texte non attendu est une erreur.
 
 ### builder/progression_builder/base.py
-`build()` : tous les succès, API et wiki ; écrit `build/base/`. `match_rows()` rapproche éléments et lignes du wiki.
+`build()` : tous les succès, API et wiki ; écrit `build/base/`. `wiki_record()`, `wiki_tiers()` : succès du seul wiki (D80) ; sans catégorie de l'API, celle qui porte le nom de sa page du wiki. `match_rows()` rapproche éléments et lignes du wiki.
 
 ### builder/progression_builder/objects.py
 Objets légendaires (Q30–Q33), pas encore employé par l'application.
@@ -52,6 +52,8 @@ API : histoires et étapes.
 Wiki : horaires d'événements.
 ### builder/progression_builder/wrappers/wiki_achievements.py
 Wiki : lignes de succès, composition des métas.
+### builder/progression_builder/wrappers/wiki_contents.py
+Wiki : contenu moyen des conteneurs (`parse()`, règles en tête du fichier), identifiants d'objet par page. Requêtes sémantiques par 15.
 ### builder/progression_builder/wrappers/wiki_pages.py
 Wiki : fiches d'événement, de lieu, d'objet (`box()`, `card()`).
 ### builder/progression_builder/wrappers/wiki_recipes.py

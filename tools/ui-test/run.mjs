@@ -46,12 +46,12 @@ try {
 
   await b.click("Points de succès");
   await pause(300);
-  expect("but : points, gain affiché", /(Rapporte|À la clé) ?:? \d+ points? de succès/.test(await b.run(`return document.querySelector(".now .worth")?.title ?? ""`)), await b.text(".now"));
-  expect("but : points, icône officielle", await b.run(`return Boolean(document.querySelector(".now .worth img")?.src.includes("/866106."))`));
+  expect("but : points, gain affiché", /(Rapporte|À la clé) ?:? \d+ points? de succès/.test(await b.run(`return document.querySelector(".now .gold .worth")?.title ?? ""`)), await b.text(".now"));
+  expect("but : points, icône officielle", await b.run(`return Boolean(document.querySelector(".now .gold .worth img")?.src.includes("/866106."))`));
   await shot("but");
   await b.click("Or");
   await pause(300);
-  expect("but : or, gain et date des prix", (await b.text(".now")).includes("environ") && (await b.text(".goal")).includes("Prix de l'hôtel des ventes relevés le"), await b.text("main"));
+  expect("but : or, gain et date des prix", (await b.run(`return [...document.querySelectorAll(".now .gold .worth")].some((x) => x.title.includes("environ") && x.querySelector("img"))`)) && (await b.text(".goal")).includes("Prix de l'hôtel des ventes relevés le"), await b.text("main"));
   await b.load();
   await b.until(`document.querySelector(".now")`);
   expect("but gardé après rechargement", (await b.run(`return document.querySelector('.goal [aria-pressed="true"]').textContent`)) === "Or");
@@ -140,6 +140,15 @@ try {
   const broken = await b.run(`return [...document.images].filter((x) => x.complete && !x.naturalWidth).length`);
   expect("icônes toutes lisibles", broken === 0, broken);
   await shot("codex");
+
+  await b.fill("#codex-search", "");
+  await b.run(`document.querySelector(".codex summary").click()`);
+  await b.fill(".filters label:nth-of-type(5) select", "coins");
+  await pause(800);
+  expect("codex : groupe entier, trié par or", await b.run(`const d=document.querySelector(".codex details");const n=d.querySelector("summary .quiet").textContent.split("/")[1];return d.open && document.querySelector(".codex [role=status]").textContent.replace(/\\D/g,"").startsWith(n)`), await b.text(".codex [role=status]"));
+  await shot("codex-groupe");
+  await b.click("Toutes les catégories");
+  await b.fill(".filters label:nth-of-type(5) select", "game");
 
   await b.fill("#codex-search", "Pourparlers difficiles");
   await pause(1500);

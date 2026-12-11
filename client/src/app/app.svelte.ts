@@ -159,7 +159,7 @@ export class App {
     const { forgotten } = this;
     this.tried = Date.now();
     const character = this.saved.character;
-    const { token: used, reading } = await read(this.fetch, key, token, character, this.reading, this.tried);
+    const { token: used, reading } = await read(this.fetch, key, token, character, this.reading, this.tried, this.content?.offered ?? []);
     this.unless(forgotten);
     const before = this.reading;
     this.unplan();

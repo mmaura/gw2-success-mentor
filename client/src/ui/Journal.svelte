@@ -3,6 +3,7 @@
   import type { Content } from "../app/content.ts";
   import { changeLine } from "../app/view.ts";
   import { day, hour, t } from "../i18n/i18n.ts";
+  import Gains from "./Gains.svelte";
   import Icon from "./Icon.svelte";
 
   let { app, content }: { app: App; content: Content } = $props();
@@ -23,7 +24,7 @@
         {#each lines.slice(0, LINES) as line, i (i)}
           <li class="head">
             <Icon src={line.icon} size={32} />
-            <div><b class:gold={line.done}>{line.name}</b><small>{line.text}</small>{#if line.detail}<small>{line.detail}</small>{/if}</div>
+            <div><b class:gold={line.done}>{line.name}</b>{#if line.id}&nbsp;<Gains {content} ids={[line.id]} />{/if}<small>{line.text}</small>{#if line.detail}<small>{line.detail}</small>{/if}</div>
           </li>
         {/each}
       </ul>

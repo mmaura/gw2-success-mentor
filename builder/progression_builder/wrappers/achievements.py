@@ -7,9 +7,10 @@ from ..sources import Sources
 class Achievements:
     def __init__(self, src: Sources) -> None:
         self.src = src
-        self.categories = {c["id"]: c for c in src.api("/v2/achievements/categories?ids=all")}
-        self.groups = src.api("/v2/achievements/groups?ids=all")
-        self.ids: list[int] = sorted(src.api("/v2/achievements"))
+        # Listes relues chaque jour (D80) : nouveaux succès, programme des quotidiens.
+        self.categories = {c["id"]: c for c in src.api("/v2/achievements/categories?ids=all", daily=True)}
+        self.groups = src.api("/v2/achievements/groups?ids=all", daily=True)
+        self.ids: list[int] = sorted(src.api("/v2/achievements", daily=True))
         self._texts: dict[str, dict[int, dict]] = {}
 
     def all(self, lang: str = "en") -> dict[int, dict]:

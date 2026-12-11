@@ -10,36 +10,29 @@ Sert et copie `dist/` (données) sous `data/` ; écrit la CSP, seulement à la c
 ### client/src/main.ts
 Monte `Root.svelte`.
 ### client/src/api/gw2.ts
-`issue()` : seul appel avec la clé principale (D71). `read()` : lecture complète ou erreur. `excess()` : droits en trop. `call()` : tous les appels ; erreurs sans clé ni jeton.
+`issue()` : seul appel avec la clé principale (D71). `read()` : lecture complète ou erreur ; `offersOf()` y ajoute le programme du jour, sans jeton, ou rien (D81). `excess()` : droits en trop. `call()` : tous les appels ; erreurs sans clé ni jeton.
 - L'API répond 400 « invalid key » à une clé inexistante, 401 à un jeton refusé, et n'accepte que `?access_token=` (pas d'en-tête).
-
 ### client/src/store/store.ts
 `openStore()` : IndexedDB, sinon mémoire. Clés : `key`, `token`, `reading`, `saved`, `journal`.
-
 ### client/src/app/content.ts
-`loadContent()` télécharge et vérifie les empreintes ; `contentOf()` fusionne guides et catalogue. Type `Content`. Champ nouveau : voir `data.md`.
-
+`loadContent()` télécharge et vérifie les empreintes ; `contentOf()` fusionne guides et catalogue ; `offered` : catégories dont lire le programme. Type `Content`. Champ nouveau : voir `data.md`.
 ### client/src/app/state.ts
 Gestes purs (`complete()`, `refuse()`, `choose()`, `answer()`, `toggleFavorite()`…), `factsOf()` et `contextOf()` pour le moteur. `reconcile()` : changement de compte. `readingDue()` : relecture après « C'est fait ».
 - `API_DELAY` : une lecture ne dément que ce qui a plus de 10 min.
-
 ### client/src/app/app.svelte.ts
 Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `gesture()` applique un geste et prépare « Annuler » ; `load()` lit le compte ; `run()` gère erreurs et attente ; `plan()` retente après une panne.
 - Piège : ne pas attendre `navigator.storage.persist()`, Firefox interroge le joueur.
 - Gros objets en `$state.raw`.
-
 ### client/src/app/view.ts
-`labelOf()` : succès, tâche, éléments manquants. `eventOf()` : événement et suite. `lineagesOf()` : métas parents. `cardOf()` : progression. `whyTexts()`, `doubtTexts()` : raisons en français ; `worthOf()` : gain (D78). `inStory()` : à faire dans un épisode ; `iconOf()`, `waypointsOf()`, `searchIn()`, `plain()` (sans accents).
-`wikiOf()`, `busOf()` : guides. `waypointsOf()` : `sorted` faux = position inconnue, aucun point mis en avant. `changeLine()` : ligne du journal.
-
+`labelOf()` : succès, tâche, éléments manquants. `eventOf()` : événement et suite. `lineagesOf()` : métas parents. `cardOf()` : progression. `whyTexts()`, `doubtTexts()` : raisons en français ; `worthOf()` : gain selon le but (D78) ; `gainsOf()` : points, pièces et revente d'un succès entier ; `resoldBy()`, `chestBy()` : l'or d'une action vient-il de la revente, d'un coffre estimé (D82). `inStory()` : à faire dans un épisode ; `iconOf()`, `waypointsOf()`, `searchIn()`, `plain()` (sans accents).
+`wikiOf()`, `busOf()` : guides. `waypointsOf()` : `sorted` faux = position inconnue, aucun point mis en avant. `changeLine()` : ligne du journal. `festivalOf()` : festival d'un succès (D83).
 ### client/src/app/journal.ts
 `changesOf()` compare deux lectures ; `record()` ajoute une entrée (200 au plus), oublie tout si le compte change.
-
 ### client/src/app/map.ts
 `frame()` : cadrage d'office ; `tilesOf()` : tuiles visibles ; `zoom()`, `pan()`.
 
 ### client/src/app/codex.ts
-`entriesOf()` prépare les succès et leurs textes de recherche ; `search()` filtre et trie ; `treeOf()` : groupes et catégories ; `elementsOf()` : éléments obtenus.
+`entriesOf()` prépare les succès et leurs textes de recherche, ceux sans catégorie en dernier (`NONE`) ; `search()` filtre (groupe ou catégorie, état…) et trie ; `treeOf()` : groupes et catégories ; `elementsOf()` : éléments obtenus.
 ### client/src/i18n/i18n.ts
 `t()` : texte, avec accord par `.one` et `.other` si `n` est donné ; clé ou valeur absente = erreur. `hour()`, `day()`.
 ### client/src/ui/Root.svelte
@@ -71,10 +64,16 @@ Image officielle ; disparaît si elle ne charge pas.
 ### client/src/ui/Story.svelte
 Icône de chronique d'un succès à faire dans un épisode.
 ### client/src/ui/Worth.svelte
-Gain selon le but : chiffre et icône pour les points, texte pour l'or.
+Gain de l'action selon le but.
+### client/src/ui/Gains.svelte
+Points et or d'un ou plusieurs succès, sur toutes les vues.
+### client/src/ui/Gain.svelte
+Un chiffre et son icône officielle, plus celle du comptoir ou du coffre estimé ; le texte en bulle.
+### client/src/ui/Festival.svelte
+Festival d'un succès : ouvert, désactivé ou incertain.
 ### client/src/ui/Star.svelte
 Étoile d'un succès.
 
 ## Tests
-`client/test/state.test.ts` (contenu, gestes, affichage, codex), `journal.test.ts` et `gw2.test.ts` (API). Essai réel : `tools/check.sh ui`.
+`client/test/state.test.ts` (contenu, gestes, affichage, codex), `journal.test.ts`, `gw2.test.ts` (API), `periodic.test.ts` (programme, coffres). Essai réel : `tools/check.sh ui`.
 - Le propriétaire peut avoir `npm run preview` ouvert (port 4173) : ne pas l'arrêter. Une construction met à jour ce qu'il voit.

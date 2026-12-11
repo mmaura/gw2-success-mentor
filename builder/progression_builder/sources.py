@@ -51,15 +51,16 @@ class Sources:
             return True
         return (datetime.date.today() - datetime.date.fromisoformat(day)).days <= self.max_age
 
-    def get(self, url: str) -> Any:
-        """Renvoie le JSON de l'URL. Les 404 sont aussi mis en cache."""
+    def get(self, url: str, daily: bool = False) -> Any:
+        """Renvoie le JSON de l'URL. Les 404 sont aussi mis en cache. `daily` : relu chaque jour, sauf hors ligne."""
         path = self._path("", url)
         entry = json.loads(path.read_text()) if path.exists() else None
-        if entry is None or not self._fresh(entry["fetched"]):
+        today = datetime.date.today().isoformat()
+        if entry is None or not self._fresh(entry["fetched"]) or (daily and not self.offline and entry["fetched"] != today):
             data = self._download(url)
             if data is None and entry is not None and entry["data"] is not None:
                 raise self._vanished(url, path)
-            entry = {"url": url, "fetched": datetime.date.today().isoformat(), "data": data}
+            entry = {"url": url, "fetched": today, "data": data}
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(entry, ensure_ascii=False))
         self.url_dates[url] = entry["fetched"]
@@ -127,9 +128,9 @@ class Sources:
             raise SourceError(f"le serveur demande {asked} s d'attente ; relancer plus tard")
         return max(int(asked), default)
 
-    def api(self, path: str, lang: str = "en") -> Any:
+    def api(self, path: str, lang: str = "en", daily: bool = False) -> Any:
         sep = "&" if "?" in path else "?"
-        return self.get(f"{API}{path}{sep}v=latest&lang={lang}")
+        return self.get(f"{API}{path}{sep}v=latest&lang={lang}", daily)
 
     def api_ids(self, path: str, ids: list[int], lang: str = "en") -> dict[int, dict]:
         out: dict[int, dict] = {}

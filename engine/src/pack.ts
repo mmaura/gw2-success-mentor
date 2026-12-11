@@ -11,6 +11,10 @@ export interface Objective {
   completion?: "ALL" | "ANY" | "EQUIVALENT";
   /** Ce que rapporte chaque palier, par nom de valeur (D78). */
   values?: Record<string, number[]>;
+  /** Remise d'un objectif périodique (D81) : « fait » ne vaut que jusqu'à la suivante. Format de `periodAt()`. */
+  reset?: { period: "DAY" | "WEEK"; at: string };
+  /** Festival dont dépend l'objectif (D83) : clé de `Pack.festivals`. */
+  festival?: string;
 }
 
 export interface Validation {
@@ -71,6 +75,8 @@ export interface Pack {
   events: Record<string, GameEvent>;
   objectives: Record<string, Objective>;
   actions: Record<string, Action>;
+  /** Éditions de chaque festival : jours UTC « AAAA-MM-JJ » de début et de fin, sans heure (D83). */
+  festivals?: Record<string, { windows: [string, string][] }>;
 }
 
 export class PackError extends Error {}
@@ -100,6 +106,7 @@ export function merge(packs: readonly Pack[]): Pack {
     out.unlocks = { ...pack.unlocks, ...out.unlocks };
     out.locations = { ...pack.locations, ...out.locations };
     out.events = { ...pack.events, ...out.events };
+    if (pack.festivals) out.festivals = { ...pack.festivals, ...out.festivals };
     const objectives = { ...pack.objectives, ...out.objectives };
     for (const id of known) {
       const values = pack.objectives[id]?.values;

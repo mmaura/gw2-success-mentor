@@ -49,6 +49,33 @@ def record(i: int, api: dict[str, dict[int, dict]], category: dict | None, group
     return out
 
 
+def wiki_tiers(text: str) -> list[dict[str, int]]:
+    """Paliers d'une ligne du wiki, « libellé;points » par ligne : quantité = premier nombre du libellé, 1 sans nombre."""
+    tiers = []
+    for line in text.splitlines():
+        label, _, points = line.rpartition(";")
+        if not label.strip() or not points.strip().isdigit():
+            return []
+        number = re.search(r"\d[\d,]*", label)
+        tiers.append({"count": int(number.group().replace(",", "")) if number else 1, "points": int(points)})
+    return tiers
+
+
+def wiki_record(i: int, row: dict[str, str], category: dict | None, group: dict | None) -> dict[str, Any] | None:
+    """Succès que seul le wiki décrit (D80) : nom anglais, paliers et points de sa ligne ; sans paliers lisibles, rien."""
+    tiers = wiki_tiers(row.get("tiers", ""))
+    if not tiers or not row.get("name"):
+        return None
+    out: dict[str, Any] = {"id": i, "source": "wiki", "name": {"fr": "", "en": wikitext.plain_text(row["name"])}, "flags": [], "tiers": tiers}
+    if row.get("description"):
+        out["requirement"] = {"fr": "", "en": wikitext.plain_text(row["description"])}
+    if category:
+        out["category"] = category["id"]
+    if group:
+        out["group"] = group["id"]
+    return out
+
+
 def wiki_part(i: int, wiki: WikiAchievements, by_name: dict[str, list[int]], known: set[int]) -> dict[str, Any] | None:
     """Ce que le wiki ajoute à un succès."""
     row = wiki.rows.get(i)
@@ -108,13 +135,20 @@ def build(src: Sources) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     by_name: dict[str, list[int]] = {}
     for a in api["en"].values():
         by_name.setdefault(a["name"], []).append(a["id"])
+    # Hors liste de l'API (quotidiens d'un autre jour) : catégorie dont le nom est une page du wiki où figure le succès (D80).
+    named = {c["name"]: c for c in ach.categories.values()}
     records = []
     for i in ach.ids:
-        c = category.get(i)
+        c = category.get(i) or next((named[p] for p in wiki.pages.get(i, []) if p in named), None)
         rec = record(i, api, c, group.get(c["id"]) if c else None)
         if extra := wiki_part(i, wiki, by_name, set(ach.ids)):
             rec["wiki"] = extra
         records.append(rec)
+    for i in sorted(set(wiki.rows) - set(ach.ids)):
+        c = next((named[p] for p in wiki.pages[i] if p in named), None)
+        if rec := wiki_record(i, wiki.rows[i], c, group.get(c["id"]) if c else None):
+            rec["wiki"] = wiki_part(i, wiki, by_name, set(ach.ids))
+            records.append(rec)
     pages, places = WikiPages(src), Places(src)
     articles = {r["id"]: r["wiki"]["article"] for r in records if r.get("wiki", {}).get("article")}
     pages.load([a.split("#")[0] for a in articles.values()])
@@ -137,7 +171,7 @@ def build(src: Sources) -> tuple[list[dict[str, Any]], dict[str, Any]]:
             elif rows:
                 rec["wiki"]["rows"] = [{k: v for k, v in x.items() if k != "hint"} for x in rows]
     extras = {"names": {c["id"]: c["name"] for c in ach.categories.values()}, "unreadable": wiki.unreadable, "missing": names.missing,
-              "unknown": sorted(set(wiki.rows) - set(ach.ids))}
+              "unknown": sorted(set(wiki.rows) - {r["id"] for r in records})}
     return records, extras
 
 
@@ -153,7 +187,7 @@ def coverage(records: list[dict[str, Any]], extras: dict[str, Any]) -> str:
     short = [r for r in metas if r["tiers"][-1]["count"] > len(r["wiki"].get("members", []))]
     flagged = [r for r in shown if "CategoryDisplay" in r["flags"] and r not in metas]
     lines = ["# Couverture de la base (généré)", "",
-             f"- Succès dans l'API : {len(records)}, dont {len(shown)} visibles dans une catégorie du jeu",
+             f"- Succès : {len(records)}, dont {sum(r.get('source') == 'wiki' for r in records)} décrits par le seul wiki et {len(shown)} rangés dans une catégorie",
              f"- Visibles avec une ligne wiki : {len(shown) - len(bare)}",
              f"- Visibles avec un article wiki dédié : {sum('article' in r.get('wiki', {}) for r in shown)}",
              f"- Visibles aux éléments détaillés (collections, listes) : {sum('elements' in r for r in shown)}",
@@ -185,7 +219,7 @@ def coverage(records: list[dict[str, Any]], extras: dict[str, Any]) -> str:
     lines += [f"### Lieux cités sans identifiant unique : {len(lost_points)}", "- " + ", ".join(lost_points), "",
               f"### Objets absents de l'API : {sum(map(len, extras['missing'].values()))}", *(f"- {k} : {', '.join(map(str, v))}" for k, v in extras["missing"].items() if v), ""]
     lines += [f"### Lignes wiki illisibles : {sum(extras['unreadable'].values())}", *(f"- {t} : {n}" for t, n in sorted(extras["unreadable"].items())), "",
-              f"### Lignes wiki d'ID absent de l'API : {len(extras['unknown'])}", "- " + ", ".join(map(str, extras["unknown"])), ""]
+              f"### Lignes wiki d'ID absent de l'API, sans paliers lisibles : {len(extras['unknown'])}", "- " + ", ".join(map(str, extras["unknown"])), ""]
     return "\n".join(lines)
 
 

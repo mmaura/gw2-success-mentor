@@ -32,6 +32,8 @@ export interface Facts {
   reading?: { at: number; progress: Record<string, Progress> };
   accesses: AccessFact[];
   executions: Execution[];
+  /** Programme des objectifs périodiques lu dans l'API (D81) : au programme ou non ; objectif absent = inconnu. */
+  offers?: { at: number; listed: Record<string, boolean> };
 }
 
 export interface Context {

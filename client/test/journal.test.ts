@@ -17,7 +17,7 @@ describe("journal", () => {
     const [entry] = record([], reading(1, { achievements: [{ id: 1, current: 1, bits: [0] }] }), reading(2, { achievements: [{ id: 1, current: 2, bits: [0, 2], done: true }] }));
     assert.deepEqual([entry?.since, entry?.at], [1, 2]);
     assert.deepEqual(entry?.changes, [{ kind: "PROGRESS", api: 1, from: 1, to: 2, done: true, elements: [2] }]);
-    assert.deepEqual(changeLine(content, entry!.changes[0]!), { name: "Un", text: "Terminé · 1 → 2", detail: "Gobeur", done: true });
+    assert.deepEqual(changeLine(content, entry!.changes[0]!), { id: "ach-1", name: "Un", text: "Terminé · 1 → 2", detail: "Gobeur", done: true });
   });
   test("succès absent du contenu : son identifiant, jamais un nom inventé", () => {
     assert.equal(changeLine(content, { kind: "PROGRESS", api: 9, from: null, to: 3, done: false, elements: [] }).name, "Succès n° 9");

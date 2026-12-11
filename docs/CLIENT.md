@@ -17,14 +17,14 @@ Tous les succès du jeu, sur deux niveaux (D47) :
 | Action proposée | Précise : lieu, horaire, accès | Le texte du jeu et les éléments manquants ; lieu si le wiki le donne. Signalée « pas encore de guide » |
 
 Français et anglais ; un compte par navigateur ; utilisable hors ligne après une première visite.
-Les succès quotidiens, hebdomadaires et répétables sont consultables, mais pas proposés (D36).
+Quotidiens et hebdomadaires : proposés selon le programme du jour et le but (D81) ; mensuels et répétables : consultables seulement. Succès d'un festival : marqués ouvert ou désactivé (D83). Or des coffres liés : estimé, avec l'icône du coffre (D82).
 
 Plus tard : historique au-delà du journal (§5), sauvegarde, notifications d'événement.
 
 ## 3. Écran Maintenant
 Mise en avant, dans l'ordre : nom exact du succès et son icône ; favori servi ; ce qu'il faut faire ; événement du jeu (nom exact, horaire, suite) ; éléments manquants  ; carte (D76) ; point de passage. Puis : métas dont il fait partie, pourquoi cette proposition, ce qui reste à vérifier.
 
-« Je joue pour » (D78), en haut : *Tout*, *Points de succès*, *Or* ; gain affiché sur chaque proposition, date des prix pour l'or. Le choix est conservé.
+« Je joue pour » (D78), en haut : *Tout*, *Points de succès*, *Or* ; gain affiché sur chaque proposition, date des prix pour l'or. Le choix est conservé. Points et or d'un succès entier, en icônes (celle du comptoir en plus pour la revente), sur toutes les vues où il figure.
 
 Sections : « À faire maintenant », « À faire ici » (une ligne par succès), « À faire ailleurs », question, favoris. À droite de chaque succès, deux icônes : sa page du wiki (en français si elle existe) et la recherche du Bus Magique (D75). Aucun autre symbole sans texte, hormis l'étoile des favoris et les boutons de la carte.
 
@@ -58,7 +58,7 @@ Le moteur propose toujours parmi **tous** les succès, les favoris d'abord. Un c
 - Les favoris sont à égalité entre eux.
 
 ## 5. Autres écrans
-**Codex des succès** : groupes et catégories du jeu, dans son ordre. Recherche dans les noms, textes, éléments, événements et récompenses ; filtres par état et type de récompense ; tris par ordre du jeu, nom, points, presque finis. Les listes ci-dessous s'obtiennent par ces filtres.
+**Codex des succès** : groupes et catégories du jeu, dans son ordre. Recherche dans les noms, textes, éléments, événements et récompenses ; filtres par état et type de récompense ; tris par ordre du jeu, nom, points, or rapporté, presque finis. Un groupe se choisit comme une catégorie et montre tous ses succès. Les listes ci-dessous s'obtiennent par ces filtres.
 
 | Liste | Contenu |
 |---|---|

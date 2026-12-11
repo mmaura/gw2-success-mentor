@@ -312,6 +312,6 @@ function whyOf(c: Candidate, because: Proposal["because"], { place: here, goal }
 }
 
 function reservesOf(c: Candidate): Proposal["reserves"] {
-  const doubts = c.state.reasons.filter((r) => r.code === "EVENT_VARIABLE" || r.code === "LIMIT_UNKNOWN" || r.code === "NO_GUIDE");
+  const doubts = c.state.reasons.filter((r) => r.code === "EVENT_VARIABLE" || r.code === "LIMIT_UNKNOWN" || r.code === "NO_GUIDE" || r.code === "OFFER_UNKNOWN" || r.code === "FESTIVAL_UNKNOWN");
   return [...doubts, ...c.state.reserves, ...(c.located ? [] : [{ code: "PLACE_UNKNOWN" as const }])];
 }

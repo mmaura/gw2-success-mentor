@@ -10,8 +10,8 @@ from unittest import mock
 from progression_builder import __main__ as cli
 from progression_builder import catalogue, events, wikitext
 from progression_builder import compile as packer
-from progression_builder.base import match_rows
-from progression_builder.wrappers import wiki_tables
+from progression_builder.base import match_rows, wiki_record, wiki_tiers
+from progression_builder.wrappers import wiki_contents, wiki_tables
 from progression_builder.check import KINDS, check, cycles
 from progression_builder.generate import Generator, Output, classify, by_distance, fill_count
 from progression_builder.wrappers.wiki_achievements import WikiAchievements
@@ -310,7 +310,8 @@ class Check(unittest.TestCase):
 
 
 class Catalogue(unittest.TestCase):
-    CONFIG = {"dormantGroups": {"old": "x"}, "dormantCategories": {"9": "x"}, "periodicFlags": ["Daily"]}
+    CONFIG = {"dormantGroups": {"old": "x"}, "dormantCategories": {"9": "x"}, "festivals": {"Big Fest": [8]},
+              "periods": {"Daily": {"name": "DAILY", "reset": {"period": "DAY", "at": "00:00"}}, "Monthly": {"name": "MONTHLY"}}}
 
     @staticmethod
     def record(i, **over):
@@ -327,15 +328,22 @@ class Catalogue(unittest.TestCase):
         self.assertEqual(texts["fr"]["objectives.ach-1.requirement"], "Tuer 3 ours")
         self.assertNotIn("objectives.ach-2.requirement", texts["fr"])
 
-    def test_hidden_is_left_out(self):
+    def test_without_category_is_kept_dormant(self):  # D80
         hidden = self.record(1)
         del hidden["category"]
-        self.assertEqual(self.make(hidden)[0]["objectives"], {})
+        o = self.make(hidden)[0]["objectives"]["ach-1"]
+        self.assertTrue(o["dormant"])
+        self.assertNotIn("category", o)
 
-    def test_dormant_and_periodic(self):
-        pack, _ = self.make(self.record(1, group="old"), self.record(2, category=9), self.record(3, flags=["Daily"]), self.record(4))
-        self.assertEqual([i for i, o in pack["objectives"].items() if o.get("dormant")], ["ach-1", "ach-2", "ach-3"])
-        self.assertEqual(set(pack["actions"]), {"cat-1", "cat-2", "cat-4"})
+    def test_dormant_and_periodic(self):  # D81
+        pack, _ = self.make(self.record(1, group="old"), self.record(2, category=9), self.record(3, flags=["Daily"]), self.record(4),
+                            self.record(5, flags=["Monthly"]), self.record(6, flags=["Daily"], category=8))
+        self.assertEqual([i for i, o in pack["objectives"].items() if o.get("dormant")], ["ach-1", "ach-2", "ach-3", "ach-5", "ach-6"])
+        self.assertEqual(set(pack["actions"]), {"cat-1", "cat-2", "cat-3", "cat-4", "cat-6"})
+        o = pack["objectives"]
+        self.assertEqual((o["ach-3"]["period"], o["ach-3"]["reset"]), ("DAILY", {"period": "DAY", "at": "00:00"}))
+        self.assertEqual((o["ach-5"]["period"], "reset" in o["ach-5"]), ("MONTHLY", False))
+        self.assertEqual(o["ach-6"]["festival"], "big-fest")
 
     def test_located_elements(self):
         def element(n, match):
@@ -363,8 +371,9 @@ class Catalogue(unittest.TestCase):
         pack, _ = self.make(self.record(1, tiers=[{"count": 1, "points": 2}, {"count": 5, "points": 3}],
                                         rewards=[{"type": "Coins", "count": 100}, {"type": "Item", "id": 7, "count": 3}, {"type": "Item", "id": 8, "count": 1}, {"type": "Mastery", "id": 7}]),
                             self.record(2))
-        catalogue.coins(pack, {7: 101}, 15)
-        self.assertEqual(pack["objectives"]["ach-1"]["values"], {"points": [2, 3], "coins": [0, 357]})
+        catalogue.coins(pack, {7: 101}, 15, {8: 40, 7: 999})
+        self.assertEqual(pack["objectives"]["ach-1"]["values"], {"points": [2, 3], "coins": [0, 397]})
+        self.assertEqual(pack["objectives"]["ach-1"]["estimated"], {"coins": 40, "items": [8]})  # D82 : le coffre 8 est estimé, l'objet 7 a un prix
         self.assertNotIn("values", pack["objectives"]["ach-2"])
 
     def test_market(self):
@@ -373,6 +382,57 @@ class Catalogue(unittest.TestCase):
             def api_ids(self, path, ids): return {i: {"buys": {"unit_price": 10 * (i - 1)}} for i in ids}
         flags = {1: [], 2: [], 3: ["AccountBound"], 4: []}  # 1 : sans offre ; 4 : hors hôtel des ventes
         self.assertEqual(catalogue.market(Fake(), {i: {"flags": f} for i, f in flags.items()}), {2: 10})
+
+
+class WikiOnly(unittest.TestCase):  # D80
+    def test_tiers(self):
+        self.assertEqual(wiki_tiers("10;5\n1,000;5"), [{"count": 10, "points": 5}, {"count": 1000, "points": 5}])
+        self.assertEqual(wiki_tiers("Boss Defeated; 0"), [{"count": 1, "points": 0}])
+        self.assertEqual(wiki_tiers("; 0"), [])
+
+    def test_record(self):
+        r = wiki_record(9044, {"name": "A Hunt", "description": "Defeat [[Beast|beasts]].<br>Now.", "tiers": "Defeated 3 Giant Beasts; 4"}, {"id": 5}, None)
+        self.assertEqual(r, {"id": 9044, "source": "wiki", "name": {"fr": "", "en": "A Hunt"}, "flags": [], "tiers": [{"count": 3, "points": 4}],
+                             "requirement": {"fr": "", "en": "Defeat beasts. Now."}, "category": 5})
+        self.assertIsNone(wiki_record(1, {"name": "Coming Soon", "tiers": "; 0"}, None, None))
+
+
+class Festivals(unittest.TestCase):  # D83
+    def test_windows_and_names(self):
+        class Fake:
+            def wiki(self, titles):
+                return {"Big Fest": "== Releases ==\n* [[Big Fest 2026]] <small>(2026-12-08 — 2027-01-05)</small>\n* <small>(2025-12-09 — 2026-01-06)</small>\n[[fr:Grande fête]]"}
+        texts = {"fr": {}, "en": {}}
+        out = catalogue.festivals(Fake(), {"festivals": {"Big Fest": [8], "Other": [9]}}, texts)
+        self.assertEqual(out, {"big-fest": {"windows": [("2025-12-09", "2026-01-06"), ("2026-12-08", "2027-01-05")]}, "other": {"windows": []}})
+        self.assertEqual((texts["fr"]["festivals.big-fest.title"], texts["fr"]["festivals.other.title"]), ("Grande fête", "Other"))
+
+
+class ChestContents(unittest.TestCase):  # D82
+    PAGE = """== Contents ==
+* {{contains|Scrap|chance=Guaranteed}}
+* {{contains|Cape|chance=guaranteed}} <small>(if bought)</small>
+* {{coin|148}} - {{coin|224}}
+* 3 random drops:
+** {{contains|Ore A|qty=2-3}}
+** {{contains|Ore B|qty=3}}
+* Chance additionally for the following:
+** {{contains|Jade}}
+* Two random items:
+** {{contains|X}}
+** {{contains|Y|chance=rare}}
+
+== Acquisition ==
+* {{contains|Elsewhere|chance=guaranteed}}
+"""
+
+    def test_parse(self):
+        c = wiki_contents.parse(self.PAGE)
+        self.assertEqual(c.coins, 186)
+        self.assertEqual(c.items, {"Scrap": 1, "Ore A": 3.75, "Ore B": 4.5})
+
+    def test_quantities(self):
+        self.assertEqual([wiki_contents.mean_qty(x) for x in ("3", "2-3", "1, 50", "1,000", "beaucoup")], [3, 2.5, 25.5, 1000, None])
 
 
 class EventNames(unittest.TestCase):

@@ -2,7 +2,7 @@
 import type { ObjectiveStates } from "../../../engine/src/index.ts";
 import { t } from "../i18n/i18n.ts";
 import type { Content, Reward } from "./content.ts";
-import { eventOf, iconOf, iconUrl, name, plain, requirementOf } from "./view.ts";
+import { eventOf, iconOf, iconUrl, name, plain, requirementOf, totalOf } from "./view.ts";
 
 export interface RewardView {
   type: string;
@@ -17,6 +17,8 @@ export interface Entry {
   category: string;
   group: string;
   points: number;
+  /** Pièces et revente, en cuivre. */
+  coins: number;
   rewards: RewardView[];
   /** Textes où chercher, sans accents. */
   find: Record<Scope, string>;
@@ -25,7 +27,7 @@ export interface Entry {
 export const SCOPES = ["all", "name", "reward"] as const;
 export const STATUSES = ["all", "todo", "started", "done", "favorites"] as const;
 export const REWARDS = ["any", "Item", "Title", "Mastery", "Coins"] as const;
-export const SORTS = ["game", "nearest", "name", "points"] as const;
+export const SORTS = ["game", "nearest", "name", "points", "coins"] as const;
 export type Scope = (typeof SCOPES)[number];
 
 export interface Filter {
@@ -34,6 +36,8 @@ export interface Filter {
   status: (typeof STATUSES)[number];
   reward: (typeof REWARDS)[number];
   sort: (typeof SORTS)[number];
+  /** Un groupe entier ou une catégorie, jamais les deux. */
+  group?: string;
   category?: string;
 }
 
@@ -64,23 +68,27 @@ export function entriesOf(content: Content): Entry[] {
     if (id !== undefined) elements.set(id, [...(elements.get(id) ?? []), text]);
   }
   const order = ({ id, category, group }: Entry): [number, number, number] =>
-    [content.groups[group]?.order ?? 0, content.categories[category]?.order ?? 0, content.objectives[id]?.rank ?? 0];
+    [group === NONE ? Infinity : content.groups[group]?.order ?? 0, content.categories[category]?.order ?? 0, content.objectives[id]?.rank ?? 0];
   return Object.entries(content.objectives)
     .flatMap(([id, o]): Entry[] => {
-      const category = String(o.category);
-      const group = content.categories[category]?.group;
+      const category = o.category === undefined ? NONE : String(o.category);
+      const group = category === NONE ? NONE : content.categories[category]?.group;
       if (group === undefined) return [];
       const title = name(content, `objectives.${id}`);
       const icon = iconOf(content, id);
       const rewards = (o.rewards ?? []).flatMap((r) => rewardView(content, r));
       const reward = plain(rewards.map((r) => r.name).join(" "));
-      const all = plain(`${title} ${requirementOf(content, id) ?? ""} ${name(content, `categories.${category}`)} ${events.get(id) ?? ""} ${(elements.get(id) ?? []).join(" ")}`);
-      return [{ id, name: title, ...(icon ? { icon } : {}), category, group, points: (o.values?.points ?? []).reduce((a, b) => a + b, 0), rewards, find: { name: plain(title), reward, all: `${all} ${reward}` } }];
+      const all = plain(`${title} ${requirementOf(content, id) ?? ""} ${categoryName(content, category)} ${events.get(id) ?? ""} ${(elements.get(id) ?? []).join(" ")}`);
+      return [{ id, name: title, ...(icon ? { icon } : {}), category, group, points: totalOf(content, id, "points"), coins: totalOf(content, id, "coins"), rewards, find: { name: plain(title), reward, all: `${all} ${reward}` } }];
     })
     .map((e) => ({ e, o: order(e) }))
-    .sort((a, b) => a.o[0] - b.o[0] || a.o[1] - b.o[1] || Number(a.e.category) - Number(b.e.category) || a.o[2] - b.o[2])
+    .sort((a, b) => a.o[0] - b.o[0] || a.o[1] - b.o[1] || Number(a.e.category) - Number(b.e.category) || a.o[2] - b.o[2] || (a.e.id < b.e.id ? -1 : 1))
     .map(({ e }) => e);
 }
+
+/** Groupe et catégorie des succès que le jeu ne range nulle part (D80) : en dernier. */
+export const NONE = "none";
+const categoryName = (content: Content, id: string): string => (id === NONE ? t("codex.uncategorized") : name(content, `categories.${id}`));
 
 const ROUND: Record<string, number> = { started: 0, single: 1, other: 2 };
 
@@ -94,6 +102,7 @@ export function search(entries: Entry[], objectives: ObjectiveStates, favorites:
     return !o || o.current === null ? Infinity : o.target - o.current;
   };
   const found = entries.filter((e) =>
+    (f.group === undefined || e.group === f.group) &&
     (f.category === undefined || e.category === f.category) &&
     (f.reward === "any" || e.rewards.some((r) => r.type === f.reward)) &&
     (f.status === "all" || (f.status === "done" ? done(e) : f.status === "started" ? started(e) : f.status === "todo" ? !done(e) : starred.has(e.id))) &&
@@ -105,6 +114,7 @@ export function search(entries: Entry[], objectives: ObjectiveStates, favorites:
     case "game": return found;
     case "name": return found.sort((a, b) => a.name.localeCompare(b.name));
     case "points": return found.sort((a, b) => b.points - a.points);
+    case "coins": return found.sort((a, b) => b.coins - a.coins);
     case "nearest": {
       const rank = (e: Entry): number => ROUND[started(e) ? "started" : left(e) === 1 ? "single" : "other"]!;
       return found.sort((a, b) => rank(a) - rank(b) || (left(a) === left(b) ? 0 : left(a) - left(b)));
@@ -124,12 +134,12 @@ export interface Branch {
 export function treeOf(content: Content, entries: Entry[], objectives: ObjectiveStates): Branch[] {
   const out = new Map<string, Branch>();
   for (const e of entries) {
-    const branch = out.get(e.group) ?? { id: e.group, name: name(content, `groups.${e.group}`), done: 0, total: 0, categories: [] };
+    const branch = out.get(e.group) ?? { id: e.group, name: e.group === NONE ? t("codex.uncategorized") : name(content, `groups.${e.group}`), done: 0, total: 0, categories: [] };
     out.set(e.group, branch);
     let leaf = branch.categories.at(-1);
     if (leaf?.id !== e.category) {
       const icon = content.categories[e.category]?.icon;
-      leaf = { id: e.category, name: name(content, `categories.${e.category}`), done: 0, total: 0, ...(icon ? { icon: iconUrl(icon) } : {}) };
+      leaf = { id: e.category, name: categoryName(content, e.category), done: 0, total: 0, ...(icon ? { icon: iconUrl(icon) } : {}) };
       branch.categories.push(leaf);
     }
     const n = objectives.get(e.id)?.status === "ACHIEVED" ? 1 : 0;
