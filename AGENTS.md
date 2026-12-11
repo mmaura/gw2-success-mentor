@@ -30,6 +30,13 @@ Une amélioration annexe se propose séparément.
 Types stricts · fonctions déterministes · erreurs explicites · tests automatisés.
 Aucune valeur GW2 codée en dur hors des référentiels.
 
+## Travailler sur le code
+1. Lire `docs/code/INDEX.md`, puis **une seule** fiche de `docs/code/`.
+2. Lire le passage, pas le fichier : `tools/code-index.py show FICHIER NOM` (`list` pour les noms). Fichier entier : seulement s'il fait moins de 80 lignes.
+3. Afficher peu : extraits, totaux, erreurs. Jamais un fichier de `dist/`, `build/` ou `samples/` en entier ; une capture d'écran seulement pour juger le rendu.
+4. Contrôler par `tools/check.sh` (`ui` en plus si l'écran change), pas par des scripts jetables.
+5. Mettre la fiche à jour dans la même modification ; `tools/check.sh index` échoue si elle ne suit pas.
+
 ## Sécurité
 Moindre privilège · aucun secret dans Git · aucune donnée personnelle vers un service externe sans autorisation ·
 ne jamais désactiver une protection · examiner le risque de toute nouvelle dépendance · suppression locale des données possible.
@@ -46,6 +53,7 @@ ne jamais désactiver une protection · examiner le risque de toute nouvelle dé
 | Modèle de données (point d'entrée) | `docs/model/INDEX.md` |
 | Constats d'exploration (D19), outils | `docs/exploration/`, `tools/explore/` |
 | Modèle des sources (API, wiki) | `docs/exploration/sources.md` |
+| **Modifier le code** | `docs/code/INDEX.md` |
 | Construire packs et bases | `builder/README.md` |
 
 ## Écriture de la documentation
@@ -54,5 +62,5 @@ ne jamais désactiver une protection · examiner le risque de toute nouvelle dé
 - Statut par tag : `[V]` validé, `[P]` proposé, `[O]` ouvert. Pas de phrase sur le document lui-même.
 - Ne pas consigner l'état Git (commité ou non) dans la documentation : Git le donne directement.
 - Toute question ouverte va dans `docs/DECISIONS.md`, nulle part ailleurs.
-- Budgets : AGENTS ≤ 80 lignes, STATUS ≤ 30, chaque fichier de `docs/model/` ≤ 150.
+- Budgets : AGENTS ≤ 80 lignes, STATUS ≤ 30, `docs/code/INDEX.md` ≤ 40, autres fiches de code ≤ 80, chaque fichier de `docs/model/` ≤ 150.
 - Dans les réponses, distinguer : fait vérifié, proposition, hypothèse, décision en attente.

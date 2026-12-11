@@ -1,0 +1,66 @@
+# Code — générateur de données (`builder/`)
+
+Emploi : `builder/README.md`. Sources : `docs/exploration/sources.md`. Python ≥ 3.11, bibliothèque standard.
+
+**Trajet** : `sources.py` (cache) → `wrappers/` (une source chacun) → `base.py` (tous les succès) et `generate.py` (guide) → `compile.py` → `dist/`.
+
+### builder/progression_builder/sources.py
+Seul accès à l'extérieur : cache `samples/builder/`, pauses, plafond (D58). `api()`, `api_ids()` (par 200), `wiki()` (pages). Un fichier de cache par adresse : changer une liste d'identifiants retélécharge.
+
+### builder/progression_builder/compile.py
+`main()` écrit packs, catalogue et manifeste ; une erreur = rien d'écrit. `compile_pack()` : un guide, avec noms d'événements. `assemble()` : cartes, points de passage, textes.
+
+### builder/progression_builder/catalogue.py
+Tous les succès visibles, sans guide. `assemble()` : succès et actions, pur et testé. `build()` : ordre, icônes, catégories. `rewards()` : noms des récompenses. Écartés d'office : `config/catalogue.json`.
+
+### builder/progression_builder/events.py
+`texts()` : nom officiel, événements précédents, méta, par langue. Page du wiki de chaque événement : `config/events.json` (obligatoire). Nom : API v1 par identifiant, sinon lien français du wiki, sinon anglais signalé.
+
+### builder/progression_builder/generate.py
+Guide « Return » depuis l'API et le wiki. Le plus gros fichier : ne lire que la méthode utile. `run()` : déroulé ; `_action()` : une action ; `_event()` : événement et horaire ; `_access()`, `_unlocks()` : accès ; `_place()` : lieu ; `classify()` : modèle d'action d'après le texte.
+- Le titre d'événement qu'il écrit est remplacé à la compilation par `events.py`.
+
+### builder/progression_builder/__main__.py
+Commande du guide ; `merge()` et `load_manual()` réunissent le manuel (`objectives/`) et le généré (`generated/`).
+
+### builder/progression_builder/check.py
+`check()` : contrôles bloquants d'un pack, textes compris. Un texte non attendu est une erreur.
+
+### builder/progression_builder/base.py
+`build()` : tous les succès, API et wiki ; écrit `build/base/`. `match_rows()` rapproche éléments et lignes du wiki.
+
+### builder/progression_builder/objects.py
+Objets légendaires (Q30–Q33), pas encore employé par l'application.
+
+### builder/progression_builder/wikitext.py
+Lecture du wikitexte : `infobox()`, `plain_link()`, `templates()`, `section()`.
+
+## Wrappers
+### builder/progression_builder/wrappers/achievements.py
+API : succès, catégories, groupes. `listing()` : ordre du jeu.
+### builder/progression_builder/wrappers/maps.py
+API : cartes et points de passage.
+### builder/progression_builder/wrappers/names.py
+API : noms d'objets, apparences, miniatures.
+### builder/progression_builder/wrappers/places.py
+API : lieux retrouvés par leur nom anglais.
+### builder/progression_builder/wrappers/recipes.py
+API : recettes.
+### builder/progression_builder/wrappers/stories.py
+API : histoires et étapes.
+### builder/progression_builder/wrappers/timers.py
+Wiki : horaires d'événements.
+### builder/progression_builder/wrappers/wiki_achievements.py
+Wiki : lignes de succès, composition des métas.
+### builder/progression_builder/wrappers/wiki_pages.py
+Wiki : fiches d'événement, de lieu, d'objet (`box()`, `card()`).
+### builder/progression_builder/wrappers/wiki_recipes.py
+Wiki : forge mystique.
+### builder/progression_builder/wrappers/wiki_rewards.py
+Wiki : ce qui donne un objet.
+### builder/progression_builder/wrappers/wiki_stories.py
+Wiki : enchaînement des étapes d'histoire.
+### builder/progression_builder/wrappers/wiki_tables.py
+Wiki : tableaux d'éléments.
+### builder/progression_builder/wrappers/wiki_vendors.py
+Wiki : vendeurs.

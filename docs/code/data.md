@@ -1,0 +1,57 @@
+# Code — données produites (`dist/`)
+
+Produites par le générateur, lues par le moteur et l'application. Ne jamais afficher ces fichiers en entier (jusqu'à 3,6 Mo) : interroger une clé.
+
+| Fichier | Contenu |
+|---|---|
+| `manifest.json` | Liste des fichiers, avec taille et empreinte SHA-256 |
+| `packs/<id>.json` | Un guide, textes compris (`texts.fr`, `texts.en`) |
+| `catalogue/data.json` | Tous les succès, sans textes |
+| `catalogue/fr.json`, `en.json` | Textes du catalogue, à plat |
+
+## Structure (guide et catalogue)
+| Table | Champs | Seulement |
+|---|---|---|
+| `objectives` `ach-<id>` | `api`, `tiers`, `validation`, `members`, `completion` | |
+| | `category`, `rank`, `icon`, `points`, `rewards`, `dormant` | catalogue |
+| `actions` | `contributes` (`objective`, `amount`, `element.index`), `conditions`, `repeat`, `scope`, `location`, `event` | |
+| `actions` `gen-<id>`, `oots-…`, `sii-…` | `quest` (étape lue dans l'API), `unlocks` (accès ouverts) | guide |
+| `actions` `cat-<id>`, `cat-<id>-<carte>` | `guide: false`, sans texte | catalogue |
+| `unlocks` | `scope`, `group`, `verify`, `mastery` [id, niveau] | guide |
+| `events` | `availability`, `cycle`, `location` | guide |
+| `locations` | `map`, `waypoints`, `coord` | |
+| `waypoints` | `code` (à coller dans le jeu), `coord`, `map` | |
+| `categories`, `groups`, `items`, `icons` | `order`, `icon`, `group` | catalogue |
+
+- `conditions` : `unlock:<id>` ou `objective:<id>`, combinés par `all` ou `any`.
+- `icon` : partie variable de `https://render.guildwars2.com/file/<icon>.png`.
+- `rewards` : `Item` (id, count), `Title` (id), `Mastery` (region), `Coins` (count, en cuivre).
+- Lieu dans le moteur : `map:<id>`, ou `objective:<id>` quand l'action n'a pas de carte.
+
+## Textes
+| Clé | Contenu |
+|---|---|
+| `objectives.<id>.title`, `.requirement` | Nom du succès ; ce que le jeu demande (catalogue) |
+| `elements.<id>.<n>.title`, `.hint` | Élément et indice ; numérotation à trous possible |
+| `actions.<id>.title` | Ce qu'il faut faire (guide) |
+| `events.<id>.title`, `.before.<n>`, `.meta`, `.trigger` | Nom officiel, suite, méta-événement, déclencheur |
+| `unlocks.<id ou groupe>.title` | Accès |
+| `items`, `titles`, `maps`, `waypoints`, `categories`, `groups` + `.<id>.title` | Noms du jeu |
+
+## Ajouter un champ
+1. Le produire : `catalogue.py`, ou `compile.py` pour un guide.
+2. Le lire : type `Extra` et `contentOf` de `content.ts` (client), types de `pack.ts` (moteur) seulement si le moteur s'en sert.
+3. Recompiler, `tools/check.sh`, puis compléter cette fiche. Modèle de données : accord du propriétaire (`AGENTS.md`).
+
+## Repères
+*Saisons des dragons* = `ach-5790` ; gobeurs = `ach-8780` ; Frontière de Bjora = `map:1343` ; catalogue : 7 243 succès.
+
+## Outils
+### tools/code-index.py
+`symbols()` relève les fonctions ; `check()` compare les fiches au code.
+### tools/check.sh
+Tous les contrôles. Un nouveau contrôle = une ligne `step`.
+### tools/ui-test/browser.mjs
+`open()` : pilote Firefox et sert `client/dist/`.
+### tools/ui-test/run.mjs
+Les essais, sur un faux compte. Un essai = une ligne `expect`.

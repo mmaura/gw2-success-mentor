@@ -13,7 +13,7 @@ Phase 5 — application web (`CLIENT.md`). Moteur écrit (D62). Les phases 2 et 
 
 ## Prochaine étape
 Phase 5 : coder l'application selon `CLIENT.md` §10. Lots 1 et 2 faits, codex du lot 3 compris ; suite : essai en jeu par le propriétaire, puis reste du lot 3 (Réglages, anglais).
-Lancer : `dist/` compilé, puis dans `client/` `npm ci`, `npm run build`, `npm run preview` (`http://localhost:4173`). Contrôle : `npm test`.
+Lancer : `dist/` compilé, puis dans `client/` `npm ci`, `npm run build`, `npm run preview` (`http://localhost:4173`). Contrôle : `tools/check.sh`.
 Moteur `engine/` (Node ≥ 22.18, `npm ci` puis `npm test`) : les trois lots sont faits (`recommend()` : état, choix, question, explications). Essai : `node tools/report.ts ach-5790,ach-8780` (favoris). Entrée : `dist/` (`python3 -m progression_builder.compile`).
 
 À savoir :

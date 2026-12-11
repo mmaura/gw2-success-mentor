@@ -1,0 +1,49 @@
+# Code — moteur (`engine/`)
+
+Règles : `docs/ENGINE.md`. TypeScript 7 strict, sans dépendance ; fonctions pures, l'heure est un argument (I5).
+
+**Trajet** : `index.ts` → objectifs → accès → actions utiles et leur classe → choix → question.
+
+### engine/src/index.ts
+`situation()` enchaîne les étapes, `recommend()` ajoute le choix et la question. `outlook()` : par objectif, ce qui l'avance ou le bloque. Seule porte d'entrée : le client n'importe que ce fichier.
+
+### engine/src/pack.ts
+Types du contenu. `merge()` réunit guides puis catalogue : le premier l'emporte, et une action du catalogue ne sert plus un objectif déjà guidé. `get()` lève une erreur sur une référence inconnue. `required()` : conditions indispensables, `leaves()` : toutes.
+
+### engine/src/facts.ts
+Types seulement : `Facts` (lecture, accès déclarés, réalisations) et `Context` (heure, favoris, lieu, refus, action choisie).
+
+### engine/src/logic.ts
+Vrai, faux, inconnu : `all()`, `any()`, `atLeast()`.
+
+### engine/src/objectives.ts
+`objectiveStates()` : état de chaque succès. `evaluate()` traite les métas.
+- Piège : méta `EQUIVALENT` dont la lecture contredit les membres → `CONFLICTING`, donc inconnu.
+- Piège : absent de l'API = zéro seulement si la règle dit `absent: NOT_STARTED`.
+
+### engine/src/accesses.ts
+`accesses()` : déclarations du joueur (`declared()`), sinon déductions (`fromProgress()`, `fromExecutions()`).
+- Piège : un accès de portée personnage reste inconnu sans personnage choisi.
+
+### engine/src/actions.ts
+`actionStates()` : actions utiles, classe, raisons, favoris servis. `needs()` : objectifs à atteindre depuis des racines, prérequis compris — c'est là que les favoris se transmettent (D74). `gainsOf()` : ce que l'action apporte encore. `classify()` : `READY`, `UNCERTAIN`, `TO_CONFIRM`, `BLOCKED`. `limitOf()`, `awaiting()` : déjà fait.
+- Racines = succès actifs et favoris. Un succès dormant n'est proposé que favori.
+- Nouveau code de raison : type `Reason` ici, texte dans `fr.json` du client, fonction `say` de `report.ts`.
+
+### engine/src/schedule.ts
+`windowAt()` : fenêtre d'événement en cours ou prochaine. `periodAt()` : période d'une limite.
+
+### engine/src/choice.ts
+`choose()` : action choisie par le joueur, sinon événement du lieu, action du lieu, meilleur autre lieu. Sous-fonctions internes `elsewhere`, `alternativesTo`, `whyNot`. `describe()` calcule ce qui sert aux critères ; `CRITERIA` et `byPlace` les ordonnent. `whyOf()` et `reservesOf()` : explications.
+- Les critères s'ajoutent dans `CRITERIA` ; leur ordre est la règle.
+- Performance : 5 000 actions en 90 ms ; pas de recherche linéaire par action (utiliser des `Map`).
+- Nouveau code `Why` : mêmes suites que `Reason`.
+
+### engine/src/question.ts
+`questionFor()` : une question au plus. `access()` cherche celle qui libère le plus d'actions.
+
+### engine/tools/report.ts
+Bilan en ligne de commande, lit `samples/account/` (accord du propriétaire requis pour relire le compte). Heure au format `2026-12-11T20:00`.
+
+## Tests
+`engine/test/helpers.ts` fabrique pack, faits et contexte. Dans `choice.test.ts`, `world` donne deux métas A et B (actions a1–a4, b1–b2) et `choice` résume un résultat. `real-pack.test.ts` exige `dist/`.
