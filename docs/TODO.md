@@ -12,6 +12,3 @@
 - [ ] Collections dont le wiki remplit le tableau depuis les pages d'objets, environ 445 (`exploration/sources.md`).
 - [ ] Horaires « probables » (D32) : à constater en jeu.
 - [ ] Liste complète des événements de carte (Q35).
-
-## Outils
-- [ ] Vérifier si l'API du compte permet de confirmer les étapes d'histoire aujourd'hui `MANUAL`.

@@ -73,6 +73,8 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D65 | 2026-12-11 | Tranche Q04–Q07, Q09 : données du compte. Retire l'état d'exécution `FAILED`. | `ENGINE.md` §8 |
 | D66 | 2026-12-11 | Tranche Q15 et Q11 pour le moteur : TypeScript strict sans dépendance à l'exécution, module `engine/` indépendant ; recommandations non stockées ; OR-Tools écarté. | `ENGINE.md` §9 |
 | D67 | 2026-12-11 | Écartée : déduire d'une étape d'histoire accessible que les précédentes le sont. Plusieurs extensions permettent de commencer par une étape avancée. L'ordre des étapes ne prouve donc rien sur les précédentes. | `ENGINE.md` §4, D64 |
+| D68 | 2026-12-11 | Étapes d'histoire : lues dans l'API du personnage quand elle les liste ; sinon une seule question par épisode (toutes, certaines, aucune, plus tard). Une étape non listée reste `UNKNOWN`. | `ENGINE.md` §4, R15, `exploration/seasons-of-the-dragons.md` §1 |
+| D69 | 2026-12-11 | Précise D63 : un événement n'est prioritaire que s'il fait avancer un objectif, ou un élément d'objectif, qu'aucune action faisable sans horaire ne fait avancer. | `ENGINE.md` §5 |
 
 ## Questions ouvertes
 

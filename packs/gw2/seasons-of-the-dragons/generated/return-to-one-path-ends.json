@@ -28,15 +28,18 @@
   },
   "quest-469": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-66"
   },
   "quest-473": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-66"
   },
   "quest-468": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-66"
   }
  },
  "locations": {
@@ -166,6 +169,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 469,
    "conditions": {
     "all": [
      "unlock:hot",
@@ -200,6 +204,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 473,
    "conditions": {
     "all": [
      "unlock:hot",
@@ -225,6 +230,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 468,
    "conditions": {
     "all": [
      "unlock:hot",

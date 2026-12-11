@@ -1,6 +1,6 @@
 /** Moteur de planification (docs/ENGINE.md). Fonction pure : mêmes entrées, même résultat (I5). */
 import { accesses, type Accesses } from "./accesses.ts";
-import { actionStates, type ActionState } from "./actions.ts";
+import { actionStates, type ActionState, type Reason } from "./actions.ts";
 import type { Context, Facts } from "./facts.ts";
 import { choose, type Choice } from "./choice.ts";
 import { questionFor, type Question } from "./question.ts";
@@ -35,10 +35,31 @@ export function recommend(pack: Pack, facts: Facts, context: Context): Recommend
   };
 }
 
+export interface Outlook {
+  /** Actions réalisables maintenant. */
+  doable: string[];
+  /** Actions arrêtées, et par quoi. */
+  stopped: { action: string; reasons: Reason[] }[];
+}
+
+/** Pour chaque objectif à atteindre : ce qui le fait avancer, ou ce qui l'en empêche. */
+export function outlook({ actions }: Situation): Map<string, Outlook> {
+  const out = new Map<string, Outlook>();
+  for (const { action, class: kind, reasons, gains } of actions) {
+    for (const { objective } of gains) {
+      const entry = out.get(objective) ?? { doable: [], stopped: [] };
+      if (kind === "READY" || kind === "UNCERTAIN") entry.doable.push(action);
+      else entry.stopped.push({ action, reasons });
+      out.set(objective, entry);
+    }
+  }
+  return out;
+}
+
 export type * from "./facts.ts";
 export type { Access, Accesses } from "./accesses.ts";
 export type { ActionState, Class, Gain, Reason } from "./actions.ts";
-export type { Choice, Proposal, Upcoming } from "./choice.ts";
+export type { Choice, Proposal, Upcoming, Why, WhyNot } from "./choice.ts";
 export type { Question } from "./question.ts";
 export type { ObjectiveState, ObjectiveStates } from "./objectives.ts";
 export { asPack, PackError, type Pack } from "./pack.ts";

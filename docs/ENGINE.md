@@ -38,7 +38,8 @@ R15 est respectée : une réserve est affichée, jamais passée sous silence.
 Constat : toute action utile dépend d'au moins un fait que le joueur n'a pas encore donné. Sans mécanisme, un compte vierge ne reçoit **aucune** proposition.
 
 - **Déduction.** Si un objectif a progressé et que *toutes* les actions qui y contribuent exigent un même accès, cet accès est acquis (`DEDUCTION`, `PROBABLE`, corrigeable). Généralise D33. Réservée aux accès de portée compte : la progression ne dit pas quel personnage l'a faite.
-- **Question.** Le moteur pose celle qui libère le plus d'actions. Réponses : oui, non, plus tard.
+- **Réalisation.** Une action terminée par un personnage prouve les accès qu'elle exigeait et ouvre ceux qu'elle déclare. Une étape d'histoire listée par l'API compte comme telle (D68).
+- **Question.** Le moteur pose celle qui libère le plus d'actions. Réponses : oui, non, plus tard. Les étapes d'un même épisode font une seule question (D68).
 
 | Compte vierge | Actions dont les accès sont connus |
 |---|---|
@@ -55,9 +56,9 @@ Sur le compte d'essai, en partie avancé, la déduction seule en donne 73 sur 21
 
 | Ordre | Critère |
 |---|---|
-| 1 | Événement du lieu courant, ouvert ou ouvrant dans les 10 min (réglable) |
+| 1 | Événement irremplaçable (D69) du lieu courant, ouvert ou ouvrant dans les 10 min (réglable) |
 | 2 | Autre action du lieu courant |
-| 3 | Sinon, changer de lieu : celui d'un événement ouvrant bientôt, puis celui du méta le plus proche de son achèvement |
+| 3 | Sinon, changer de lieu : celui d'un événement irremplaçable ouvrant bientôt, puis celui du méta le plus proche de son achèvement |
 | 4 | Dans le lieu : `READY` avant `UNCERTAIN` ; puis le plus de sous-succès achevés ; puis le plus d'actions débloquées ; puis action complète avant action sans lieu précis |
 | 5 | Identifiant (pour que le résultat soit toujours le même) |
 
@@ -70,9 +71,9 @@ Codes de raison (D43), jamais de phrase dans le moteur. Chacun porte les donnée
 
 | Famille | Codes |
 |---|---|
-| Pourquoi celle-ci | `SAME_PLACE`, `EVENT_SOON`, `EVENT_OPEN`, `COMPLETES_OBJECTIVES`, `UNLOCKS_ACTIONS`, `NEAREST_META` |
+| Pourquoi celle-ci | `SAME_PLACE`, `EVENT_SOON`, `EVENT_OPEN`, `COMPLETES_OBJECTIVES`, `ADVANCES_OBJECTIVES`, `UNLOCKS_ACTIONS`, `NEAREST_META` |
 | Réserves | `EVENT_VARIABLE`, `LIMIT_UNKNOWN`, `SCHEDULE_PROBABLE`, `ACCESS_DEDUCED`, `PLACE_UNKNOWN` |
-| Pourquoi pas celle-là | `ACCESS_UNKNOWN`, `ACCESS_MISSING`, `OBJECTIVE_REQUIRED`, `OBJECTIVE_UNKNOWN`, `AWAITING_CONFIRMATION`, `EVENT_CLOSED`, `LIMIT_REACHED`, `REFUSED`, `OTHER_PLACE` |
+| Pourquoi pas celle-là | `ACCESS_UNKNOWN`, `ACCESS_MISSING`, `OBJECTIVE_REQUIRED`, `OBJECTIVE_UNKNOWN`, `AWAITING_CONFIRMATION`, `EVENT_CLOSED`, `LIMIT_REACHED`, `REFUSED`, `OTHER_PLACE`, `RANKED_AFTER` (avec le critère qui départage) |
 
 Aucune durée affichée, sauf les fenêtres d'événement.
 

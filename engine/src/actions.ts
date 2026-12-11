@@ -19,6 +19,8 @@ export interface Gain {
   objective: string;
   /** Quantité restante ; `null` si la progression est inconnue. */
   remaining: number | null;
+  /** Éléments précis encore à obtenir par cette action (D50). */
+  elements?: number[];
 }
 
 export interface ActionState {
@@ -95,8 +97,8 @@ function gainsOf({ facts, states }: World, action: Action, needed: ReadonlySet<s
     if (!state || !needed.has(objective)) continue;
     if (element && facts.reading?.progress[objective]?.elements?.includes(element.index)) continue; // D50
     if (element) {
-      const before = out.get(objective)?.remaining ?? 0;
-      out.set(objective, { objective, remaining: before + 1 });
+      const elements = [...(out.get(objective)?.elements ?? []), element.index];
+      out.set(objective, { objective, remaining: elements.length, elements });
     } else {
       out.set(objective, { objective, remaining: state.current === null ? null : Math.max(0, state.target - state.current) });
     }
@@ -176,7 +178,7 @@ function limitOf({ facts, context }: World, id: string, { repeat }: Action): Rea
   if (repeat.limit === "UNLIMITED") return undefined;
   const period = repeat.limit === "LIMITED" ? periodAt(repeat.period, repeat.reset, context.now) : { from: -Infinity, until: null };
   const done = facts.executions.filter(
-    (x) => x.action === id && x.state === "COMPLETED" && x.at >= period.from && x.at <= context.now && (repeat.scope !== "CHARACTER" || x.character === context.character),
+    (x) => x.action === id && x.state === "COMPLETED" && !x.observed && x.at >= period.from && x.at <= context.now && (repeat.scope !== "CHARACTER" || x.character === context.character),
   ).length;
   return done >= (repeat.count ?? 1) ? { code: "LIMIT_REACHED", until: period.until } : { code: "LIMIT_UNKNOWN" };
 }
@@ -184,5 +186,5 @@ function limitOf({ facts, context }: World, id: string, { repeat }: Action): Rea
 /** Déclarée terminée depuis la dernière lecture : attendre que l'API confirme (docs/ENGINE.md §8). */
 function awaiting({ facts }: World, id: string): boolean {
   const read = facts.reading?.at ?? -Infinity;
-  return facts.executions.some((x) => x.action === id && x.state === "COMPLETED" && x.at > read);
+  return facts.executions.some((x) => x.action === id && x.state === "COMPLETED" && !x.observed && x.at > read);
 }

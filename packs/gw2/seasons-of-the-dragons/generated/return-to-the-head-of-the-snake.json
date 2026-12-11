@@ -33,11 +33,13 @@
   },
   "quest-456": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-64"
   },
   "quest-454": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-64"
   },
   "access-ach-5718": {
    "scope": "ACCOUNT",
@@ -192,6 +194,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 456,
    "conditions": {
     "all": [
      "unlock:hot",
@@ -217,6 +220,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 454,
    "conditions": {
     "all": [
      "unlock:hot",

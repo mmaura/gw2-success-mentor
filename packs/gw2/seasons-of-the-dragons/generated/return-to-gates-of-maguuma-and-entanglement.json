@@ -38,15 +38,18 @@
   },
   "quest-363": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-11"
   },
   "quest-362": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-11"
   },
   "quest-359": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-11"
   },
   "story-12": {
    "scope": "ACCOUNT",
@@ -54,15 +57,18 @@
   },
   "quest-365": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-12"
   },
   "quest-366": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-12"
   },
   "quest-368": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-12"
   },
   "access-988": {
    "scope": "CHARACTER",
@@ -230,6 +236,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 363,
    "conditions": {
     "all": [
      "unlock:story-11",
@@ -263,6 +270,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 362,
    "conditions": {
     "all": [
      "unlock:story-11",
@@ -287,6 +295,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 359,
    "conditions": {
     "all": [
      "unlock:story-11",
@@ -311,6 +320,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 365,
    "conditions": {
     "all": [
      "unlock:story-12",
@@ -344,6 +354,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 366,
    "conditions": {
     "all": [
      "unlock:story-12",
@@ -377,6 +388,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 368,
    "conditions": {
     "all": [
      "unlock:story-12",

@@ -33,15 +33,18 @@
   },
   "quest-453": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-63"
   },
   "quest-451": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-63"
   },
   "quest-446": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-63"
   },
   "access-ach-5738": {
    "scope": "ACCOUNT",
@@ -166,6 +169,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 453,
    "conditions": {
     "all": [
      "unlock:hot",
@@ -191,6 +195,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 451,
    "conditions": {
     "all": [
      "unlock:hot",
@@ -225,6 +230,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 446,
    "conditions": {
     "all": [
      "unlock:hot",

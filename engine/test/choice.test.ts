@@ -79,6 +79,35 @@ describe("événements", () => {
     assert.equal(choice(world({ a4: LATER }), A).next?.[0], "a1");
     assert.deepEqual(choice(world({ a4: LATER }), { ...A, leadMinutes: 40 }).next, ["a4", "EVENT_SOON"]);
   });
+  describe("ne presse que s'il est irremplaçable (D69)", () => {
+    const also = (o: string) => ({ contributes: ["a1", o].map((x) => ({ objective: x, amount: 1 })) });
+    const same = { contributes: [{ objective: "a1", amount: 1 }] };
+    test("un équivalent sans horaire suffit", () => {
+      const p = world({ a4: SOON }, { a4: same });
+      assert.deepEqual(choice(p, A).next, ["a1", "SAME_PLACE"]);
+      assert.ok(choice(p, B).others.every(([, why]) => why !== "EVENT_SOON"));
+      const ignored = recommend(p, facts(), context(A)).discarded.find((d) => d.action === "a4");
+      assert.equal(ignored?.reasons[0]?.code, "EVENT_CLOSED");
+    });
+    test("en cours, il reste une action comme les autres", () => {
+      assert.deepEqual(choice(world({ a4: OPEN }, { a4: same }), A).next, ["a1", "SAME_PLACE"]);
+    });
+    test("un seul objectif irremplaçable suffit à presser", () => {
+      assert.deepEqual(choice(world({ a4: SOON }, { a4: also("a4") }), A).next, ["a4", "EVENT_SOON"]);
+    });
+    test("un équivalent refusé, bloqué ou lui aussi à horaire ne compte pas", () => {
+      const only = (events: Record<string, typeof SOON>, over = {}, refusals: string[] = []) =>
+        choice(world({ a4: SOON, ...events }, { a4: same, ...over }), { ...A, refusals: refusals.map((x) => ({ action: x, until: null })) }).next;
+      assert.deepEqual(only({}, {}, ["a1"]), ["a4", "EVENT_SOON"]);
+      assert.deepEqual(only({}, { a1: { conditions: "unlock:door" } }), ["a4", "EVENT_SOON"]);
+      assert.equal(only({ a1: LATER })?.[0], "a4");
+    });
+    test("chaque élément compte séparément", () => {
+      const part = (index: number) => ({ contributes: [{ objective: "a4", amount: 1, element: { index } }] });
+      assert.deepEqual(choice(world({ a4: SOON }, { a4: part(0), a3: part(1) }), A).next, ["a4", "EVENT_SOON"]);
+      assert.equal(choice(world({ a4: SOON }, { a4: part(0), a3: part(0) }), A).next?.[0] === "a4", false);
+    });
+  });
   test("jamais proposé si un accès est inconnu", () => {
     const p = world({ a4: SOON }, { a4: { conditions: "unlock:door" } });
     assert.equal(choice(p, A).next?.[0], "a1");
@@ -116,11 +145,61 @@ describe("refus", () => {
   });
 });
 
+describe("explications", () => {
+  const full = (p = world(), c: Partial<Context> = {}, f: Facts = facts()) => recommend(p, f, context(c));
+  const not = (id: string, r: ReturnType<typeof full>) => r.discarded.find((d) => d.action === id)?.reasons;
+  test("pourquoi celle-ci", () => {
+    assert.deepEqual(full(world(), A).next?.why, [{ code: "SAME_PLACE", place: "map:1" }, { code: "COMPLETES_OBJECTIVES", objectives: ["a1"] }]);
+    assert.deepEqual(full().next?.why[0], { code: "NEAREST_META", objective: "B", left: 1 });
+    assert.deepEqual(full(world({ a4: SOON }), A).next?.why[0], { code: "EVENT_SOON", from: at("2026-12-11T19:05"), until: at("2026-12-11T19:40") });
+    const p = world({}, { a4: { unlocks: [{ unlock: "door" }] }, b1: { conditions: "unlock:door" } });
+    assert.deepEqual(full(p, A).next?.why.at(-1), { code: "UNLOCKS_ACTIONS", count: 1 });
+  });
+  test("une occurrence d'événement n'achève pas un objectif qui en demande plusieurs", () => {
+    const why = (target: number) => {
+      const p = world({ a1: OPEN });
+      return full({ ...p, objectives: { ...p.objectives, a1: objective(target) } as never }, A).next?.why.at(-1);
+    };
+    assert.deepEqual(why(20), { code: "ADVANCES_OBJECTIVES", gains: [{ objective: "a1", remaining: 20 }] });
+    assert.deepEqual(why(1), { code: "COMPLETES_OBJECTIVES", objectives: ["a1"] });
+  });
+  test("réserves", () => {
+    const codes = (p: ReturnType<typeof world>, f = facts()) => full(p, { ...A, refusals: ["a2", "a3", "a4"].map((x) => ({ action: x, until: null })) }, f).next?.reserves.map((x) => x.code);
+    assert.deepEqual(codes(world({ a1: SOON })), ["SCHEDULE_PROBABLE"]);
+    assert.deepEqual(codes(world({ a1: VARIABLE })), ["EVENT_VARIABLE"]);
+    const p = world({}, { a1: { location: undefined } });
+    assert.deepEqual(full(p, { place: "objective:A" }).next?.reserves, [{ code: "PLACE_UNKNOWN" }]);
+  });
+  test("pourquoi pas les autres", () => {
+    const r = full(world({ a4: VARIABLE }, { b2: { conditions: "unlock:door" } }), { ...A, refusals: [{ action: "a3", until: null }] });
+    assert.equal(r.next?.state.action, "a1");
+    assert.deepEqual(not("a2", r), [{ code: "RANKED_AFTER", criterion: "ORDER" }]);
+    assert.deepEqual(not("a3", r), [{ code: "REFUSED", until: null }]);
+    assert.deepEqual(not("a4", r), [{ code: "RANKED_AFTER", criterion: "CERTAINTY" }]);
+    assert.deepEqual(not("b1", r), [{ code: "OTHER_PLACE", place: "map:2" }]);
+    assert.deepEqual(not("b2", r), [{ code: "ACCESS_UNKNOWN", unlock: "door" }]);
+  });
+  test("derrière un événement", () => {
+    const r = full(world({ a3: SOON, a4: OPEN }), A);
+    assert.deepEqual([not("a1", r), not("a3", r)], [[{ code: "RANKED_AFTER", criterion: "EVENT_FIRST" }], [{ code: "RANKED_AFTER", criterion: "EVENT_ORDER" }]]);
+  });
+});
+
 describe("question", () => {
   const locked = (conditions: Record<string, object | string>) => world({}, Object.fromEntries(Object.entries(conditions).map(([k, c]) => [k, { conditions: c }])));
   test("l'accès qui libère le plus", () => {
     const p = locked({ a1: "unlock:step", a2: "unlock:door", a3: "unlock:door" });
     assert.deepEqual(choice(p).question, { id: "unlock:door", kind: "ACCESS", unlock: "door", frees: 2 });
+  });
+  test("les accès d'un même groupe : une seule question", () => {
+    const grouped = (conditions: Record<string, string>) => {
+      const p = locked(conditions);
+      return { ...p, unlocks: { ...p.unlocks, door: { scope: "ACCOUNT" as const, group: "season" }, step: { scope: "CHARACTER" as const, group: "season" } } };
+    };
+    const p = grouped({ a1: "unlock:step", a2: "unlock:door", a3: "unlock:door" });
+    assert.deepEqual(choice(p).question, { id: "group:season", kind: "ACCESS_GROUP", group: "season", unlocks: ["door", "step"], frees: 3 });
+    assert.equal(choice(p, { postponed: ["group:season"] }).question, null);
+    assert.equal(choice(grouped({ a1: "unlock:step" })).question?.kind, "ACCESS");
   });
   test("remise à plus tard : la suivante", () => {
     const p = locked({ a1: "unlock:step", a2: "unlock:door" });

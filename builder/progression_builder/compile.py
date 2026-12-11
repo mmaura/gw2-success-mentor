@@ -85,7 +85,7 @@ def compile_pack(root: Path, src: Sources, maps: Maps) -> dict[str, Any]:
     if unknown := [m for m in used if details[about["defaultLanguage"]][m] is None]:
         raise CompileError(f"cartes sans détail dans l'API : {unknown}")
     waypoints = {w["id"] for d in details[about["defaultLanguage"]].values() for w in waypoints_of(d)}
-    if errors := check(pack, texts, achievements["en"], waypoints):
+    if errors := check(pack, texts, achievements["en"], waypoints, {q["id"] for q in src.api("/v2/quests?ids=all")}):
         raise CompileError(*errors)
     return assemble(pack, texts, achievements, details)
 

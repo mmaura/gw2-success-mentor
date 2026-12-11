@@ -54,13 +54,19 @@ function fromProgress(pack: Pack, facts: Facts, states: ObjectiveStates): string
   });
 }
 
-/** Une action terminée ouvre ce qu'elle déclare : déduction, car une exécution ne prouve pas ses effets (R05). */
+/** Une action terminée remplissait ses conditions et ouvre ce qu'elle déclare : déduction (R05). */
 function fromExecutions(pack: Pack, facts: Facts, character: string | undefined): string[] {
   return facts.executions
     .filter((x) => x.state === "COMPLETED")
     .flatMap((x) =>
-      (pack.actions[x.action]?.unlocks ?? [])
-        .map((u) => u.unlock)
+      shown(pack, x.action)
         .filter((id) => pack.unlocks[id]?.scope === "ACCOUNT" || (x.character !== undefined && x.character === character)),
     );
+}
+
+function shown(pack: Pack, action: string): string[] {
+  const done = pack.actions[action];
+  if (!done) return [];
+  const needed = [...required(done.conditions)].flatMap((c) => (c.startsWith("unlock:") ? [c.slice("unlock:".length)] : []));
+  return [...needed, ...(done.unlocks ?? []).map((u) => u.unlock)];
 }

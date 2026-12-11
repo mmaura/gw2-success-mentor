@@ -53,19 +53,23 @@
   },
   "quest-553": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-91"
   },
   "quest-557": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-91"
   },
   "quest-556": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-91"
   },
   "quest-555": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-91"
   }
  },
  "locations": {
@@ -415,6 +419,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 553,
    "conditions": {
     "all": [
      "unlock:pof",
@@ -440,6 +445,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 557,
    "conditions": {
     "all": [
      "unlock:pof",
@@ -474,6 +480,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 556,
    "conditions": {
     "all": [
      "unlock:pof",
@@ -508,6 +515,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 555,
    "conditions": {
     "all": [
      "unlock:pof",

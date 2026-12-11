@@ -29,7 +29,8 @@ def cycles(links: dict[str, list[str]]) -> list[list[str]]:
     return out
 
 
-def check(pack: dict[str, Any], texts: dict[str, dict[str, str]], api: dict[int, dict], waypoints: set[int]) -> list[str]:
+def check(pack: dict[str, Any], texts: dict[str, dict[str, str]], api: dict[int, dict], waypoints: set[int],
+          quests: set[int] = frozenset()) -> list[str]:
     e: list[str] = []
 
     def ref(kind: str, key: str, where: str) -> None:
@@ -86,6 +87,8 @@ def check(pack: dict[str, Any], texts: dict[str, dict[str, str]], api: dict[int,
         for kind in ("location", "event"):
             if kind in a:
                 ref(kind + "s", a[kind], aid)
+        if "quest" in a and a["quest"] not in quests:
+            e.append(f"{aid} : étape d'histoire {a['quest']} absente de l'API")
         for u in a.get("unlocks", []):
             ref("unlocks", u["unlock"], aid)
             if not u.get("sources"):  # R17
@@ -98,6 +101,9 @@ def check(pack: dict[str, Any], texts: dict[str, dict[str, str]], api: dict[int,
         for key, v in pack[kind].items():
             for s in v.get("sources", []):
                 ref("sources", s, f"{kind}/{key}")
+    for key, v in pack["unlocks"].items():
+        if "group" in v:
+            ref("unlocks", v["group"], f"unlocks/{key}")
     for key, v in pack["events"].items():
         ref("locations", v["location"], f"events/{key}")
         if (v["availability"] == "RECURRING") != ("cycle" in v):  # D32

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { asPack, recommend, situation } from "../src/index.ts";
+import { asPack, outlook, recommend, situation } from "../src/index.ts";
 import { context, facts, NOW } from "./helpers.ts";
 
 const PATH = new URL("../../dist/packs/seasons-of-the-dragons.json", import.meta.url);
@@ -36,6 +36,27 @@ describe("Saisons des dragons", { skip: !existsSync(PATH) && "dist/ absent" }, (
   test("compte vierge : rien n'est proposable sans réponse du joueur", () => {
     assert.equal(run().actions.filter((a) => a.class === "READY" || a.class === "UNCERTAIN").length, 0);
   });
+  test("tout objectif à atteindre a une action réalisable, ou une raison de blocage", () => {
+    const accesses = Object.keys(load().unlocks).map((unlock) => ({ unlock, value: true, at: 0, character: "Alpha" }));
+    for (const f of [facts(), facts({ accesses }), facts({ accesses: accesses.map((a) => ({ ...a, value: false })) })]) {
+      const all = outlook(situation(load(), f, context({ active: ["ach-5790"] })));
+      assert.ok(all.size > 200);
+      for (const [id, o] of all) {
+        assert.ok(o.doable.length > 0 || (o.stopped.length > 0 && o.stopped.every((s) => s.reasons.length > 0)), id);
+      }
+    }
+  });
+  test("toute action utile est proposée, ou écartée avec une raison", () => {
+    const accesses = Object.keys(load().unlocks).map((unlock) => ({ unlock, value: true, at: 0, character: "Alpha" }));
+    for (let h = 0; h < 48; h++) {
+      for (const place of [undefined, "map:1343", "map:1330"]) {
+        const r = recommend(load(), facts({ accesses }), context({ active: ["ach-5790"], now: NOW + h * 1_800_000, ...(place ? { place } : {}) }));
+        assert.ok(r.next && r.next.why.length > 0);
+        assert.equal(r.discarded.length, r.situation.actions.length - 1);
+        assert.ok(r.discarded.every((d) => d.reasons.length > 0));
+      }
+    }
+  });
   test("tous les horaires se calculent à toute heure", () => {
     for (let h = 0; h < 24; h++) run(load(), NOW + h * 3_600_000);
   });
@@ -56,8 +77,9 @@ describe("Saisons des dragons", { skip: !existsSync(PATH) && "dist/ absent" }, (
       const r = recommend(pack, facts({ accesses }), context({ active: ["ach-5790"] }));
       freed.push(r.situation.actions.filter((a) => !a.reasons.some((x) => x.code === "ACCESS_UNKNOWN")).length);
       if (!r.question) break;
-      assert.equal(r.question.kind, "ACCESS");
-      if (r.question.kind === "ACCESS") accesses.push({ unlock: r.question.unlock, value: true, at: 0, character: "Alpha" });
+      const asked = r.question.kind === "ACCESS" ? [r.question.unlock] : r.question.kind === "ACCESS_GROUP" ? r.question.unlocks : [];
+      assert.ok(asked.length > 0);
+      accesses.push(...asked.map((unlock) => ({ unlock, value: true, at: 0, character: "Alpha" })));
     }
     assert.ok(freed.every((x, n) => n === 0 || x >= freed[n - 1]!));
     // Reste : ce qu'un prérequis arrête de toute façon.

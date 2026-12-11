@@ -288,6 +288,8 @@ class Check(unittest.TestCase):
             "sans source": lambda p: p["actions"]["a"].update(sources=[]),
             "limite périodique": lambda p: p["actions"]["a"].update(repeat={"limit": "LIMITED"}),
             "validations/x inconnu": lambda p: p["objectives"]["ach-1"].update(validation="x"),
+            "étape d'histoire 7": lambda p: p["actions"]["a"].update(quest=7),
+            "unlocks/g inconnu": lambda p: p["unlocks"].update(x={"group": "g"}),
             "unlocks/u inconnu": lambda p: p["actions"]["a"].update(unlocks=[{"unlock": "u", "sources": ["s"]}]),
             "déblocage sans source": lambda p: p["actions"]["a"].update(unlocks=[{"unlock": "u"}]),
             "cycle de prérequis": lambda p: p["actions"]["a"].update(conditions={"all": ["objective:ach-1"]}),

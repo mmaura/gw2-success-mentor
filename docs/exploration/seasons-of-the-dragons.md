@@ -12,7 +12,7 @@ Sources : **API**, **CPT** (API du compte), **WIKI** (pages), **WIKI-DATA** (`Wi
 | API : l'ID 9991 cité par WIKI (5790) n'existe pas ; requête directe : `no such id`. | Recoupement API ↔ WIKI nécessaire (R17). |
 | WIKI : balise de ligne de tableau en casse variable. | Extraction tolérante ; contrôle du compte de lignes. |
 | Après correction : les 265 lignes WIKI (23 métas, 242 sous-succès) existent dans l'API, avec le même nom. | Composition WIKI exploitable une fois recoupée. |
-| WIKI : `/v2/characters/:id/quests` renvoie les étapes « *selected* » au fil de l'histoire. CPT : listes partielles par épisode, cohérentes avec la progression des succès « Return ». | Sens exact (accomplie ou choisie) : à vérifier sur un personnage dont la progression est connue. |
+| WIKI : `/v2/characters/:id/quests` renvoie les étapes « *selected* » au fil de l'histoire. CPT : listes partielles par épisode, cohérentes avec la progression des succès « Return ». | Comparaison du 2026-12-11 : sur 77 étapes, listée si et seulement si le succès « Return » est fait ; l'étape en cours n'est pas listée. Sens très probable : accomplie. |
 
 ## 2. Structure des 23 métas
 

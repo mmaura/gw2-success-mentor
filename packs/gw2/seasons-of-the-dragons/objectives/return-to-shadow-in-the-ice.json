@@ -20,8 +20,8 @@
   "sii-api-map": {"type": "API", "url": "https://api.guildwars2.com/v2/continents/1/floors/0/regions/1/maps/1343", "checked": "2026-12-10"}
  },
  "unlocks": {
-  "sii-step-5": {"scope": "CHARACTER", "verify": "MANUAL", "sources": ["sii-wiki-voice"]},
-  "sii-step-1": {"scope": "CHARACTER", "verify": "MANUAL", "sources": ["sii-wiki-chasing-ghosts"]},
+  "sii-step-5": {"scope": "CHARACTER", "group": "lws5-2", "verify": "MANUAL", "sources": ["sii-wiki-voice"]},
+  "sii-step-1": {"scope": "CHARACTER", "group": "lws5-2", "verify": "MANUAL", "sources": ["sii-wiki-chasing-ghosts"]},
   "sii-raven-bond": {"scope": "ACCOUNT", "verify": "API", "mastery": [23, 1], "sources": ["sii-wiki-labyrinth"]},
   "sii-raven-light": {"scope": "ACCOUNT", "verify": "API", "mastery": [23, 2], "sources": ["sii-wiki-shrine"]},
   "sii-raven-flight": {"scope": "ACCOUNT", "verify": "API", "mastery": [23, 3], "sources": ["sii-wiki-tower"]},
@@ -48,8 +48,8 @@
   "ach-5956": {"api": 5956, "name": "Local Response: Bjora Marches 1", "scope": "ACCOUNT", "tiers": [20], "validation": "api-counter"}
  },
  "actions": {
-  "sii-story-chasing-ghosts": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-step-1"]}, "contributes": [{"objective": "ach-6014", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-chasing-ghosts"], "location": "sii-jora"},
-  "sii-story-voice": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-step-5"]}, "unlocks": [{"unlock": "quest-570", "confidence": "PROBABLE", "sources": ["sii-wiki-voice"]}], "contributes": [{"objective": "ach-5882", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-voice"], "location": "sii-west"},
+  "sii-story-chasing-ghosts": {"type": "STORY", "quest": 564, "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-step-1"]}, "contributes": [{"objective": "ach-6014", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-chasing-ghosts"], "location": "sii-jora"},
+  "sii-story-voice": {"type": "STORY", "quest": 565, "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "unlock:sii-step-5"]}, "unlocks": [{"unlock": "quest-570", "confidence": "PROBABLE", "sources": ["sii-wiki-voice"]}], "contributes": [{"objective": "ach-5882", "amount": 1}], "sources": ["sii-wiki-return", "sii-wiki-voice"], "location": "sii-west"},
   "sii-any-event-1": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2"]}, "contributes": [{"objective": "ach-5956", "amount": 1}], "sources": ["sii-wiki-return"], "location": "sii-bjora"},
   "sii-any-event-2": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2", "objective:ach-5956"]}, "contributes": [{"objective": "ach-5929", "amount": 1}], "sources": ["sii-wiki-return"], "location": "sii-bjora"},
   "sii-drakkar": {"type": "EVENT", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:pof", "unlock:lws5-2"]}, "contributes": [{"objective": "ach-5908", "amount": 1}, {"objective": "ach-5956", "amount": 1, "confidence": "PROBABLE"}], "sources": ["sii-wiki-return", "sii-wiki-drakkar"], "location": "sii-drakkar", "event": "sii-drakkar"},

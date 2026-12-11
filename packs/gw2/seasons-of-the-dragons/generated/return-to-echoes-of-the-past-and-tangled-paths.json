@@ -33,11 +33,13 @@
   },
   "quest-387": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-16"
   },
   "quest-385": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-16"
   },
   "story-15": {
    "scope": "ACCOUNT",
@@ -45,11 +47,13 @@
   },
   "quest-383": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-15"
   },
   "quest-380": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-15"
   },
   "access-1015": {
    "scope": "CHARACTER",
@@ -195,6 +199,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 387,
    "conditions": {
     "all": [
      "unlock:story-16",
@@ -228,6 +233,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 385,
    "conditions": {
     "all": [
      "unlock:story-16",
@@ -252,6 +258,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 383,
    "conditions": {
     "all": [
      "unlock:story-15",
@@ -285,6 +292,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 380,
    "conditions": {
     "all": [
      "unlock:story-15",

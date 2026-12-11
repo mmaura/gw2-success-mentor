@@ -33,11 +33,13 @@
   },
   "quest-441": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-56"
   },
   "quest-444": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-56"
   }
  },
  "locations": {
@@ -184,6 +186,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 441,
    "conditions": {
     "all": [
      "unlock:hot",
@@ -209,6 +212,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 444,
    "conditions": {
     "all": [
      "unlock:hot",

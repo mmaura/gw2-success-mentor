@@ -3,7 +3,7 @@
 **Mise à jour :** 2026-12-11
 
 ## Phase
-Phase 4 — moteur de planification, conçu (D62), à coder. Les phases 2 et 3 restent ouvertes (`TODO.md`).
+Phase 4 — moteur de planification, écrit (D62). Les phases 2 et 3 restent ouvertes (`TODO.md`).
 
 ## Acquis
 - Modèle conceptuel validé : `model/` (D40). Format des packs : D41, D43.
@@ -12,11 +12,11 @@ Phase 4 — moteur de planification, conçu (D62), à coder. Les phases 2 et 3 r
 - Modèle des sources : `exploration/sources.md` (D59).
 
 ## Prochaine étape
-Coder le moteur selon `ENGINE.md` (D62).
-Moteur `engine/` (Node ≥ 22.18, `npm ci` puis `npm test`) : lots 1 et 2 faits (`recommend()` : état, choix, question). Suit le lot 3, explications (`ENGINE.md` §6). Entrée : `dist/packs/<id>.json` (`python3 -m progression_builder.compile`).
+Phase 5 : trancher Q11 (technologies de l'application web), puis la concevoir.
+Moteur `engine/` (Node ≥ 22.18, `npm ci` puis `npm test`) : les trois lots sont faits (`recommend()` : état, choix, question, explications). Essai : `node tools/report.ts ach-5790`. Entrée : `dist/packs/<id>.json` (`python3 -m progression_builder.compile`).
 
 À savoir :
 - **Aucune durée estimée** dans le pack ; une estimation non sourcée relève de I4.
-- **Nombreux accès `MANUAL`** : 77 étapes d'histoire, dont 44 ouvertes par une autre action du pack (`unlocks`) ; les autres à confirmer par le joueur ; vérification par l'API non étudiée.
+- **Nombreux accès `MANUAL`** : 77 étapes d'histoire, dont 44 ouvertes par une autre action du pack (`unlocks`) ; les autres à confirmer par le joueur  ou lues dans l'API (D68).
 - **54 actions incomplètes** (`generated/REVIEW.md`) ; certaines n'ont pas de lieu.
 - Objets légendaires : bases prêtes, mais modèle non étendu (Q30–Q33).

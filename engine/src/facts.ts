@@ -21,6 +21,8 @@ export interface Execution {
   state: "STARTED" | "COMPLETED" | "ABANDONED";
   at: number;
   character?: string;
+  /** Constatée par une source (étape listée par l'API), sans date de réalisation : elle prouve seulement des accès. */
+  observed?: boolean;
 }
 
 export interface Facts {

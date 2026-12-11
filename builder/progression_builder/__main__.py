@@ -100,7 +100,7 @@ def main(argv: list[str]) -> int:
         print(f"attention : le jeu est en version {build}, le pack est vérifié pour {pack['pack']['gameBuild']} (D45) ; "
               "changer gameBuild dans pack.json après relecture du contenu manuel")
     texts = {l: {**out.texts.get(l, {}), **load(root / f"texts/{l}.json")} for l in pack["pack"]["languages"]}
-    errors = out.errors + check(pack, texts, api, waypoints)
+    errors = out.errors + check(pack, texts, api, waypoints, set(gen.stories.quests["en"]))
     rep = report(out, {i: a["name"] for i, a in gen.ach["en"].items()})
     made = sum(len(d.get("actions", {})) for d in out.files.values())
     print(f"{len(pack['objectives'])} objectifs, {len(pack['actions'])} actions dont {made} générées, "

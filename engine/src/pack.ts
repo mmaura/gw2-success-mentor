@@ -61,7 +61,8 @@ export interface GameEvent {
 export interface Pack {
   format: number;
   validations: Record<string, Validation>;
-  unlocks: Record<string, { scope: Scope }>;
+  /** `group` : accès demandés en une seule question, par exemple les étapes d'un épisode. */
+  unlocks: Record<string, { scope: Scope; group?: string }>;
   locations: Record<string, { map: number }>;
   events: Record<string, GameEvent>;
   objectives: Record<string, Objective>;

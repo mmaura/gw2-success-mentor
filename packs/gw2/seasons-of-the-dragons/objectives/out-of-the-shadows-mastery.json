@@ -8,8 +8,8 @@
   "wiki-haunted-canyons": {"type": "DOCUMENTATION", "url": "https://wiki.guildwars2.com/wiki/Haunted_Canyons", "checked": "2026-12-10"}
  },
  "unlocks": {
-  "oots-step-3": {"scope": "CHARACTER", "verify": "MANUAL", "sources": ["wiki-blood-and-stone"]},
-  "oots-step-4": {"scope": "CHARACTER", "verify": "MANUAL", "sources": ["wiki-reaper-of-magic"]}
+  "oots-step-3": {"scope": "CHARACTER", "group": "lws3-1", "verify": "MANUAL", "sources": ["wiki-blood-and-stone"]},
+  "oots-step-4": {"scope": "CHARACTER", "group": "lws3-1", "verify": "MANUAL", "sources": ["wiki-reaper-of-magic"]}
  },
  "locations": {
   "oots-haunted-canyons": {"kind": "ZONE", "map": 1165, "waypoints": [], "sources": ["wiki-haunted-canyons"]}
@@ -40,8 +40,8 @@
   "ach-3088": {"api": 3088, "name": "Available Guardian", "scope": "ACCOUNT", "tiers": [1], "validation": "api-counter"}
  },
  "actions": {
-  "oots-story-blood-and-stone": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1", "unlock:oots-step-3"]}, "unlocks": [{"unlock": "oots-step-4", "confidence": "PROBABLE", "sources": ["wiki-blood-and-stone"]}], "contributes": [{"objective": "ach-3056", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-blood-and-stone"]},
-  "oots-story-reaper-of-magic": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1", "unlock:oots-step-4"]}, "unlocks": [{"unlock": "oots-step-5", "confidence": "PROBABLE", "sources": ["wiki-reaper-of-magic"]}], "contributes": [{"objective": "ach-3059", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-reaper-of-magic"]},
+  "oots-story-blood-and-stone": {"type": "STORY", "quest": 432, "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1", "unlock:oots-step-3"]}, "unlocks": [{"unlock": "oots-step-4", "confidence": "PROBABLE", "sources": ["wiki-blood-and-stone"]}], "contributes": [{"objective": "ach-3056", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-blood-and-stone"]},
+  "oots-story-reaper-of-magic": {"type": "STORY", "quest": 426, "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1", "unlock:oots-step-4"]}, "unlocks": [{"unlock": "oots-step-5", "confidence": "PROBABLE", "sources": ["wiki-reaper-of-magic"]}], "contributes": [{"objective": "ach-3059", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-reaper-of-magic"]},
   "oots-sky-is-falling": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1", "unlock:oots-step-5", "unlock:counter-magic"]}, "unlocks": [{"unlock": "oots-step-6", "confidence": "PROBABLE", "sources": ["wiki-shadows-deeds"]}], "contributes": [{"objective": "ach-3082", "amount": 1}, {"objective": "ach-3074", "amount": 1}, {"objective": "ach-5732", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-shadows-deeds"], "location": "oots-tomb-of-the-confessors"},
   "oots-sentry-golems": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "unlocks": [{"unlock": "oots-step-3", "confidence": "PROBABLE", "sources": ["wiki-rata-novus"]}], "contributes": [{"objective": "ach-3064", "amount": 1}, {"objective": "ach-3054", "amount": 1}, {"objective": "ach-5834", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-rata-novus"]},
   "oots-entry-puzzle": {"type": "STORY", "scope": "CHARACTER", "repeat": {"limit": "UNLIMITED", "confidence": "PROBABLE"}, "conditions": {"all": ["unlock:hot", "unlock:lws3-1"]}, "unlocks": [{"unlock": "oots-step-3", "confidence": "PROBABLE", "sources": ["wiki-rata-novus"]}], "contributes": [{"objective": "ach-3077", "amount": 1}, {"objective": "ach-3054", "amount": 1}, {"objective": "ach-5834", "amount": 1}], "sources": ["wiki-oots-achievements", "wiki-rata-novus"]},

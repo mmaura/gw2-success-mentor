@@ -344,6 +344,9 @@ class Generator:
             conditions.append(self._unlock(self._step_key(quest), "CHARACTER", "MANUAL", {
                 "fr": f"Étape « {self.stories.quests['fr'][quest]['name']} » accessible",
                 "en": f"“{self.stories.quests['en'][quest]['name']}” step available"}))
+            if (step := self.doc["unlocks"].get(self._step_key(quest))) is not None:
+                step["group"] = self._episode(self.stories.quests["en"][quest]["story"]).removeprefix("unlock:")
+            action["quest"] = quest
         else:
             if quest == 0:
                 gaps += ("étape d'histoire non identifiée",)

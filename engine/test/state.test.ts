@@ -102,6 +102,25 @@ describe("accès", () => {
   });
 });
 
+describe("étape constatée par l'API", () => {
+  const p = pack({
+    objectives: { goal: objective(1) },
+    actions: { act: action(["goal"], { conditions: { all: ["unlock:door", "unlock:step"] }, repeat: { limit: "UNIQUE" } }) },
+  });
+  const seen = (character: string) => facts({ executions: [{ action: "act", state: "COMPLETED", at: NOW, observed: true, character }] });
+  test("prouve ses accès, pour son personnage", () => {
+    const known = (c: string) => [...situation(p, seen(c), context()).accesses.values()].map((a) => a.truth);
+    assert.deepEqual([known("Alpha"), known("Beta")], [[T, T], [T, U]]);
+  });
+  test("ne compte ni comme limite atteinte, ni comme attente de confirmation", () => {
+    assert.deepEqual(one(p, seen("Alpha")).reasons, [{ code: "LIMIT_UNKNOWN" }]);
+  });
+  test("le joueur peut la démentir", () => {
+    const f = { ...seen("Alpha"), accesses: [{ unlock: "step", value: false, at: 0, character: "Alpha" }] };
+    assert.equal(one(p, f).class, "BLOCKED");
+  });
+});
+
 describe("classes d'action", () => {
   test("READY", () => {
     const a = one(pack());

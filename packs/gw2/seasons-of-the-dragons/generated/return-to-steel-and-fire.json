@@ -33,11 +33,13 @@
   },
   "quest-570": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-95"
   },
   "quest-569": {
    "scope": "CHARACTER",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "group": "story-95"
   },
   "access-ach-5883": {
    "scope": "ACCOUNT",
@@ -179,6 +181,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 570,
    "conditions": {
     "all": [
      "unlock:pof",
@@ -213,6 +216,7 @@
     "limit": "UNLIMITED",
     "confidence": "PROBABLE"
    },
+   "quest": 569,
    "conditions": {
     "all": [
      "unlock:pof",
