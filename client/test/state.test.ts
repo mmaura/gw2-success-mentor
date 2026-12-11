@@ -5,7 +5,7 @@ import type { Reading } from "../src/api/gw2.ts";
 import { contentOf, type RawCatalogue, type RawPack } from "../src/app/content.ts";
 import * as S from "../src/app/state.ts";
 import { elementsOf, entriesOf, search, treeOf, type Filter } from "../src/app/codex.ts";
-import { cardOf, doubtTexts, eventOf, iconOf, lineagesOf, labelOf, maps, searchIn, waypointsOf, whyTexts } from "../src/app/view.ts";
+import { cardOf, doubtTexts, eventOf, iconOf, lineagesOf, labelOf, maps, searchIn, waypointsOf, whyTexts, wikiOf, busOf } from "../src/app/view.ts";
 import fr from "../src/i18n/fr.json" with { type: "json" };
 import { t } from "../src/i18n/i18n.ts";
 
@@ -21,7 +21,7 @@ const guide = {
   actions: { near: action("ach-1", { location: "here", event: "boss" }), tale: action("ach-2", { quest: 363, conditions: "unlock:step", unlocks: [] }) },
   events: { boss: { availability: "SCHEDULED", confidence: "VERIFIED", cycle: { lead: [], pattern: [{ open: true, minutes: 60 }] }, location: "here" } },
   unlocks: { step: { scope: "CHARACTER" }, magic: { scope: "ACCOUNT", mastery: [13, 1] } },
-  locations: { here: { map: 5, waypoints: [1, 2], coord: [0, 0] } },
+  locations: { here: { kind: "POINT", map: 5, waypoints: [1, 2], coord: [0, 0] } },
   waypoints: { 1: { code: "[&1]", coord: [9, 9] }, 2: { code: "[&2]", coord: [1, 1] } },
   texts: { fr: { "actions.near.title": "Aller là", "maps.5.title": "Carte", "waypoints.1.title": "Loin", "waypoints.2.title": "Près", "objectives.ach-1.title": "Un", "events.boss.title": "Boss.", "events.boss.before.0": "Avant", "events.boss.meta": "Grand" } },
 } as unknown as RawPack;
@@ -65,6 +65,7 @@ describe("faits", () => {
     assert.deepEqual([5, 11].map((m) => S.readingDue(saved, reading(), NOW + m * MIN)), [false, true]);
     assert.equal(S.readingDue(saved, reading({ at: NOW + 11 * MIN }), NOW + 12 * MIN), false);
   });
+  test("panne : essais rapprochés, puis espacés", () => assert.deepEqual([0, 1, 2, 5, 99].map((n) => S.retryDelay(n) / 1000), [15, 15, 30, 300, 300]));
   test("maîtrise : reconnue seulement sans ambiguïté", () => {
     const magic = (level?: number) => S.factsOf(content, start.saved, reading({ masteries: level === undefined ? [] : [{ id: 13, level }] })).accesses.length;
     assert.deepEqual([magic(), magic(0), magic(1), magic(2)], [0, 0, 1, 1]);
@@ -128,7 +129,25 @@ describe("affichage", () => {
   test("sans guide : le succès, ce qui manque, le texte du jeu", () => {
     assert.deepEqual(labelOf(content, state("cat-3")), { achievements: ["ach-3"], title: "Œil d'été vif", task: "Long texte", missing: [{ name: "E0" }, { name: "E1", hint: "Indice" }] });
   });
-  test("point de passage le plus proche d'abord", () => assert.deepEqual(waypointsOf(content, "near").map((w) => w.name), ["Près", "Loin"]));
+  test("point de passage le plus proche d'abord", () => {
+    const { list, sorted } = waypointsOf(content, "near");
+    assert.deepEqual([list.map((w) => w.name), sorted], [["Près", "Loin"], true]);
+  });
+  test("position inconnue : aucun point de passage mis en avant", () => {
+    const vague = { ...content, locations: { here: { kind: "ZONE", map: 5, waypoints: [1, 2] } } };
+    assert.equal(waypointsOf(vague, "near").sorted, false);
+  });
+  test("Bus Magique : recherche par le nom, en français seulement", () => {
+    const vague = { ...content, texts: { "objectives.ach-1.title": "L'été & co" } };
+    assert.equal(busOf(vague, "ach-1", "fr"), "https://www.lebusmagique.fr/search/site/?q=L'%C3%A9t%C3%A9%20%26%20co");
+    assert.equal(busOf(vague, "ach-1", "en"), undefined);
+  });
+  test("page du wiki : dans la langue voulue, sinon en anglais", () => {
+    const link = (wiki?: Record<string, string>) => wikiOf({ ...content, objectives: { "ach-1": { api: 1, ...(wiki ? { wiki } : {}) } } }, "ach-1", "fr");
+    assert.deepEqual(link({ en: "A?", fr: "Été b" }), { url: "https://wiki-fr.guildwars2.com/wiki/%C3%89t%C3%A9_b", language: "fr" });
+    assert.deepEqual(link({ en: "A? b#C d" }), { url: "https://wiki.guildwars2.com/wiki/A%3F_b#C_d", language: "en" });
+    assert.equal(link(), undefined);
+  });
   test("cartes", () => assert.deepEqual(maps(content), [{ place: "map:5", name: "Carte" }]));
   test("recherche sans accents ni casse", () => {
     const search = searchIn(content);

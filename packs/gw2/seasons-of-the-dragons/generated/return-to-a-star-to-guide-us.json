@@ -44,6 +44,11 @@
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Widget:Event_timer/data.json",
    "checked": "2026-12-10"
+  },
+  "wiki-page-5898": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Prepare_to_run_into_the_labyrinth_of_the_Inner_Keep",
+   "checked": "2026-12-10"
   }
  },
  "unlocks": {
@@ -94,7 +99,10 @@
     58493.0
    ],
    "waypoints": [
-    2942
+    2942,
+    2969,
+    2947,
+    2963
    ],
    "confidence": "PROBABLE",
    "sources": [
@@ -109,11 +117,33 @@
     56894.0
    ],
    "waypoints": [
-    2963
+    2963,
+    2969,
+    2947,
+    2942
    ],
    "confidence": "PROBABLE",
    "sources": [
     "wiki-page-5927"
+   ]
+  },
+  "point-5898": {
+   "kind": "ZONE",
+   "map": 1301,
+   "coord": [
+    66634.6,
+    57809.7
+   ],
+   "waypoints": [
+    2942,
+    2969,
+    2947,
+    2963
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5898",
+    "api-maps"
    ]
   }
  },
@@ -685,7 +715,7 @@
     "api-achievements",
     "wiki-return-306"
    ],
-   "location": "map-1301"
+   "location": "point-5898"
   }
  }
 }

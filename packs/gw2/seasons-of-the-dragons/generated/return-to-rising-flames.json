@@ -64,7 +64,10 @@
     45421.0
    ],
    "waypoints": [
-    2400
+    2400,
+    2389,
+    2399,
+    2424
    ],
    "confidence": "PROBABLE",
    "sources": [

@@ -93,7 +93,9 @@
     19456.0
    ],
    "waypoints": [
-    3064
+    3064,
+    3086,
+    3099
    ],
    "confidence": "PROBABLE",
    "sources": [
@@ -108,7 +110,9 @@
     19773.0
    ],
    "waypoints": [
-    3064
+    3064,
+    3099,
+    3086
    ],
    "confidence": "PROBABLE",
    "sources": [

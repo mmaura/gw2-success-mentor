@@ -7,6 +7,7 @@
   import { t } from "../i18n/i18n.ts";
   import Icon from "./Icon.svelte";
   import Star from "./Star.svelte";
+  import Links from "./Links.svelte";
 
   let { app, content, objectives }: { app: App; content: Content; objectives: ObjectiveStates } = $props();
   const PAGE = 50;
@@ -70,6 +71,7 @@
               {/if}
             </div>
             <span class="quiet">{c.done ? t("codex.done") : c.progress}</span>
+            <Links {content} id={e.id} />
             <Star {app} id={e.id} name={e.name} />
           </div>
           {#if open === e.id}

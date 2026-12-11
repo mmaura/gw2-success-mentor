@@ -22,16 +22,16 @@ Les succès quotidiens, hebdomadaires et répétables sont consultables, mais pa
 Plus tard : historique, sauvegarde, notifications d'événement.
 
 ## 3. Écran Maintenant
-Mise en avant, dans l'ordre : nom exact du succès et son icône ; favori servi ; ce qu'il faut faire ; événement du jeu (nom exact, horaire, suite) ; éléments manquants ; point de passage. Puis : métas dont il fait partie, pourquoi cette proposition, ce qui reste à vérifier.
+Mise en avant, dans l'ordre : nom exact du succès et son icône ; favori servi ; ce qu'il faut faire ; événement du jeu (nom exact, horaire, suite) ; éléments manquants  ; carte (D76) ; point de passage. Puis : métas dont il fait partie, pourquoi cette proposition, ce qui reste à vérifier.
 
-Sections : « À faire maintenant », « À faire ici » (une ligne par succès), « À faire ailleurs », question, favoris. Aucun symbole sans texte, hormis l'étoile des favoris.
+Sections : « À faire maintenant », « À faire ici » (une ligne par succès), « À faire ailleurs », question, favoris. À droite de chaque succès, deux icônes : sa page du wiki (en français si elle existe) et la recherche du Bus Magique (D75). Aucun autre symbole sans texte, hormis l'étoile des favoris et les boutons de la carte.
 
 | Geste | Effet |
 |---|---|
 | **C'est fait** | Enregistre la réalisation. L'action disparaît jusqu'à la prochaine lecture (`ENGINE.md` §8). Annulable. |
 | **Pas maintenant** | Refus jusqu'à la fin de la session, ou de l'occurrence d'un événement. Annulable. |
 | **Choisir une alternative** ou une action d'« Ici aussi » | Devient l'action en cours ; son lieu devient le lieu courant. |
-| **Copier** | Code du point de passage, à coller dans le chat du jeu. Le plus proche de la cible, à vol d'oiseau, si ses coordonnées sont connues. |
+| **Copier** | Code du point de passage, à coller dans le chat du jeu. Le plus proche de la cible, à vol d'oiseau, si sa position est connue ; sinon, tous ceux de la carte, sans préférence. |
 
 Heures affichées dans le fuseau du joueur (D44).
 
@@ -68,6 +68,8 @@ Le moteur propose toujours parmi **tous** les succès, les favoris d'abord. Un c
 
 « Presque fini » compte les étapes, pas la difficulté : une seule étape peut être un raid. La liste le dit, et un succès peut y être masqué.
 
+**Journal** : ce qui a changé sur le compte entre deux lectures (progression, éléments, maîtrises, étapes d'histoire) ; 200 lectures au plus, effaçable.
+
 **Réglages** : clé, personnage, langue, avance des événements, accès confirmés ou déduits (corrigeables), **tout effacer**.
 
 **Accueil**, sans clé : ce que fait l'application et quelle clé créer. Sans clé, on peut parcourir les succès.
@@ -82,6 +84,7 @@ Le moteur propose toujours parmi **tous** les succès, les favoris d'abord. Un c
 
 - Une extension ou une étape absente de l'API reste inconnue (R15, D68).
 - Lecture à l'ouverture, sur demande, et quelques minutes après « C'est fait ». L'API servant des données différées, une lecture trop proche serait prise pour un démenti. Une lecture ne dément donc que ce qui a plus de 10 min : valeur prudente, **à mesurer**.
+- Une lecture en panne est retentée d'elle-même après 15 s, 30 s, 1 min, 2 min, puis toutes les 5 min.
 - Une lecture incomplète (panne, 429) est rejetée en bloc : l'ancienne reste, avec sa date. `[À vérifier]` permissions exactes (Q12) et sens du niveau des maîtrises ; d'ici là, une maîtrise n'est reconnue que si elle est acquise dans les deux sens possibles (compté depuis 0 ou 1).
 - Extensions : non lues, car le pack ne dit pas à quel nom de l'API correspond un accès ; elles passent par une question.
 
@@ -97,7 +100,7 @@ L'application demande au navigateur un stockage **persistant**. Il peut néanmoi
 
 | Protection | Mesure |
 |---|---|
-| Scripts | Aucun tiers. CSP : tout interdit, sauf l'application elle-même, `api.guildwars2.com` et les images de `render.guildwars2.com` (icônes officielles, sans référent) |
+| Scripts | Aucun tiers. CSP : tout interdit, sauf l'application elle-même, `api.guildwars2.com` et les images de `render.guildwars2.com` (icônes) et `tiles.guildwars2.com` (carte), officielles et sans référent |
 | Clé et subtoken | `no-referrer`, `no-store`, jamais journalisés ni affichés ; URL exclues du cache hors ligne |
 | Clé trop large | Signalée à la saisie, avec les droits en trop |
 | Affichage | Échappement par Svelte ; HTML brut (`{@html}`) interdit |
@@ -105,7 +108,7 @@ L'application demande au navigateur un stockage **persistant**. Il peut néanmoi
 | Pack | Empreinte du manifeste vérifiée avant usage |
 
 ## 8. Stockage local
-IndexedDB, effaçable d'un geste : clé, subtoken et son expiration, favoris, dernière lecture, accès déclarés, réalisations, préférences. Les refus ne durent que la session. Si le navigateur refuse le stockage, l'application le dit et fonctionne le temps de la visite.
+IndexedDB, effaçable d'un geste : clé, subtoken et son expiration, favoris, dernière lecture, journal, accès déclarés, réalisations, préférences. Les refus ne durent que la session. Si le navigateur refuse le stockage, l'application le dit et fonctionne le temps de la visite.
 
 ## 9. Technique
 ```text
@@ -126,6 +129,6 @@ client/src/
 | 1 | Catalogue : publication de tous les succès par le Data Builder ; favoris et succès sans guide dans le moteur | Le bilan en ligne de commande propose aussi les gobeurs |
 | 2 | Page, clé, lecture du compte, écran Maintenant, favoris | Jouer en suivant les propositions |
 | 3 | Écran Succès, Réglages, anglais | Chercher, trouver un succès presque fini, tout effacer |
-| 4 | Hors ligne, mise en ligne | Adresse publique ; hébergeur (Q11) et accord du wiki (D57) requis |
+| 4 | Hors ligne, mise en ligne | Adresse publique : GitHub Pages (D77), par `tools/publish.sh` |
 
 Catalogue : environ 0,9 Mo compressé dans une langue, chargé une fois.

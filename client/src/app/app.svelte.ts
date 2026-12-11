@@ -3,12 +3,13 @@ import { recommend, type ActionState, type Proposal, type Question, type Recomme
 import { ApiError, excess, issue, looksLikeKey, read, type Fetch, type Reading, type Token } from "../api/gw2.ts";
 import { LANGUAGE, t } from "../i18n/i18n.ts";
 import { openStore, type Store } from "../store/store.ts";
+import { record, type Entry } from "./journal.ts";
 import { loadContent, type Content } from "./content.ts";
 import * as S from "./state.ts";
 import { searchIn, type Search } from "./view.ts";
 
 const MINUTE = 60_000;
-/** Délai entre deux lectures automatiques, si la première échoue. */
+/** Délai entre deux lectures de confirmation, quand l'API refuse la clé. Une panne est retentée plus tôt : `plan()`. */
 const RETRY = 5 * MINUTE;
 
 class Forgotten extends Error {}
@@ -17,6 +18,8 @@ export class App {
   status = $state<"loading" | "ready" | "broken">("loading");
   content = $state.raw<Content>();
   reading = $state.raw<Reading>();
+  /** Changements constatés, les plus récents d'abord. */
+  journal = $state.raw<Entry[]>([]);
   private state = $state.raw(S.initial());
   now = $state(Date.now());
   hasKey = $state(false);
@@ -42,20 +45,25 @@ export class App {
   private token: Token | undefined;
   private tried = 0;
   private forgotten = 0;
+  /** Échecs de lecture de suite, et nouvel essai prévu. */
+  private failures = 0;
+  private retry: ReturnType<typeof setTimeout> | undefined;
   private readonly fetch: Fetch = (url, init) => window.fetch(url, init);
 
   async start(): Promise<void> {
     try {
       this.store = await openStore();
       this.volatile = !this.store.durable;
-      const [content, key, token, reading, saved] = await Promise.all([
+      const [content, key, token, reading, saved, journal] = await Promise.all([
         loadContent(new URL("data/", document.baseURI), LANGUAGE),
         this.store.get<string>("key"), this.store.get<Token>("token"), this.store.get<Reading>("reading"), this.store.get<S.Saved>("saved"),
+        this.store.get<Entry[]>("journal"),
       ]);
       this.key = key ?? "";
       this.hasKey = this.key !== "";
       this.token = token;
       this.reading = reading;
+      this.journal = journal ?? [];
       if (saved) this.state = S.initial(saved);
       this.content = content;
       this.status = "ready";
@@ -70,7 +78,7 @@ export class App {
 
   private tick(): void {
     this.now = Date.now();
-    if (this.hasKey && this.now - this.tried > RETRY && S.readingDue(this.saved, this.reading, this.now)) void this.refresh();
+    if (this.hasKey && this.retry === undefined && this.now - this.tried > RETRY && S.readingDue(this.saved, this.reading, this.now)) void this.refresh();
   }
 
   /** Enregistre la clé seulement si elle permet une lecture complète. */
@@ -98,6 +106,7 @@ export class App {
 
   async forgetKey(): Promise<void> {
     this.forgotten++;
+    this.unplan();
     this.key = "";
     this.token = undefined;
     this.hasKey = false;
@@ -111,9 +120,39 @@ export class App {
     }
   }
 
-  refresh(): Promise<boolean> {
+  async refresh(): Promise<boolean> {
+    if (this.busy) return false;
     this.now = Date.now();
-    return this.run(() => this.load(this.key, this.token));
+    this.unplan();
+    const done = await this.run(async () => {
+      try {
+        await this.load(this.key, this.token);
+      } catch (error) {
+        // Une clé refusée ne s'arrange pas en insistant.
+        if (error instanceof ApiError && (error.failure === "UNAVAILABLE" || error.failure === "INVALID")) this.failures++;
+        else this.failures = 0;
+        throw error;
+      }
+    });
+    if (!done && this.hasKey && this.failures > 0) this.plan();
+    return done;
+  }
+
+  /** Nouvel essai après une panne. */
+  private plan(): void {
+    const delay = S.retryDelay(this.failures);
+    this.unplan();
+    this.retry = setTimeout(() => {
+      this.retry = undefined;
+      if (this.busy) this.plan();
+      else void this.refresh();
+    }, delay);
+    this.error = `${this.error} ${t("read.retry", { n: delay / 1000 })}`.trim();
+  }
+
+  private unplan(): void {
+    clearTimeout(this.retry);
+    this.retry = undefined;
   }
 
   private async load(key: string, token: Token | undefined): Promise<void> {
@@ -123,14 +162,17 @@ export class App {
     const { token: used, reading } = await read(this.fetch, key, token, character, this.reading, this.tried);
     this.unless(forgotten);
     const before = this.reading;
+    this.unplan();
+    this.failures = 0;
     this.token = used;
     this.now = Date.now();
     this.reading = reading;
+    this.journal = record(this.journal, before, reading);
     const next = S.reconcile(this.state, before, reading);
     if (next !== this.state) this.undo = null;
     await this.apply(next);
     this.unless(forgotten);
-    await Promise.all([this.store.set("token", used), this.store.set("reading", reading)]);
+    await Promise.all([this.store.set("token", used), this.store.set("reading", reading), this.store.set("journal", this.journal)]);
   }
 
   /** La clé a été oubliée pendant la lecture : ne rien garder. */
@@ -184,6 +226,15 @@ export class App {
     this.gesture(S.toggleFavorite(this.state, id), this.saved.favorites.includes(id) ? t("undo.unstarred") : undefined);
   takeBack = (): void => {
     if (this.undo) this.gesture(this.undo.back);
+  };
+
+  clearJournal = async (): Promise<void> => {
+    try {
+      await this.store.remove("journal");
+      this.journal = [];
+    } catch {
+      this.error = t("error.STORAGE");
+    }
   };
 
   /** Les étapes d'histoire d'un personnage ne sont lues qu'une fois celui-ci choisi. */

@@ -28,7 +28,7 @@ function data(): Plugin {
 }
 
 // docs/CLIENT.md §7. Absente en développement : Vite y injecte ses propres scripts.
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://render.guildwars2.com; connect-src 'self' https://api.guildwars2.com; base-uri 'none'; form-action 'none'";
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://render.guildwars2.com https://tiles.guildwars2.com; connect-src 'self' https://api.guildwars2.com; base-uri 'none'; form-action 'none'";
 
 function csp(): Plugin {
   return {

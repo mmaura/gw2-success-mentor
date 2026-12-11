@@ -21,9 +21,9 @@
  },
  "locations": {
   "oots-bloodstone-fen": {"kind": "ZONE", "map": 1165, "waypoints": [2367, 2369, 2379, 2382], "sources": ["api-map-1165"]},
-  "oots-tomb-of-the-confessors": {"kind": "POINT", "map": 1165, "coord": [35211, 30446], "waypoints": [2379], "sources": ["wiki-tomb", "wiki-shadows-deeds"]},
-  "oots-colosseum": {"kind": "POINT", "map": 1165, "coord": [35491, 30821], "waypoints": [2382], "confidence": "PROBABLE", "sources": ["wiki-colosseum"]},
-  "oots-unbound-guardian": {"kind": "POINT", "map": 1165, "coord": [35120, 30768], "waypoints": [2367], "confidence": "PROBABLE", "sources": ["wiki-unbound-guardian"]},
+  "oots-tomb-of-the-confessors": {"kind": "POINT", "map": 1165, "coord": [35211, 30446], "waypoints": [2379, 2367, 2382, 2369], "sources": ["wiki-tomb", "wiki-shadows-deeds"]},
+  "oots-colosseum": {"kind": "POINT", "map": 1165, "coord": [35491, 30821], "waypoints": [2382, 2367, 2369, 2379], "confidence": "PROBABLE", "sources": ["wiki-colosseum"]},
+  "oots-unbound-guardian": {"kind": "POINT", "map": 1165, "coord": [35120, 30768], "waypoints": [2379, 2382, 2367, 2369], "confidence": "PROBABLE", "sources": ["wiki-unbound-guardian"]},
   "oots-diving-goggles": {"kind": "ZONE", "map": 1165, "waypoints": [2382], "sources": ["wiki-oots-achievements"]}
  },
  "events": {

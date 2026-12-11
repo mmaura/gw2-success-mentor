@@ -2,6 +2,8 @@
 import type { ActionState, ObjectiveStates, Proposal } from "../../../engine/src/index.ts";
 import { t } from "../i18n/i18n.ts";
 import type { Content } from "./content.ts";
+import type { Change } from "./journal.ts";
+import type { Point } from "./map.ts";
 
 export const name = (content: Content, key: string): string => content.texts[`${key}.title`]?.replaceAll("\n", " ") ?? key;
 
@@ -20,6 +22,25 @@ export function maps(content: Content): { place: string; name: string }[] {
 export interface Waypoint {
   name: string;
   code: string;
+  coord: Point;
+}
+
+export interface Link {
+  url: string;
+  /** Langue de la page : anglais faute de version française. */
+  language: string;
+}
+
+const WIKIS: Record<string, string> = { en: "https://wiki.guildwars2.com/wiki/", fr: "https://wiki-fr.guildwars2.com/wiki/" };
+
+/** Page du wiki d'un succès, dans la langue voulue, sinon en anglais. */
+export function wikiOf(content: Content, id: string, language: string): Link | undefined {
+  const titles = content.objectives[id]?.wiki;
+  const found = [language, "en"].find((l) => titles?.[l] !== undefined && WIKIS[l] !== undefined);
+  if (found === undefined) return undefined;
+  const [page, section] = titles![found]!.split("#");
+  const encode = (text: string): string => encodeURIComponent(text.replaceAll(" ", "_")).replaceAll("%2F", "/").replaceAll("%3A", ":");
+  return { url: `${WIKIS[found]}${encode(page!)}${section ? `#${encode(section)}` : ""}`, language: found };
 }
 
 const ICONS = "https://render.guildwars2.com/file/";
@@ -101,20 +122,34 @@ export function lineagesOf(content: Content, id: string): string[][] {
   return up(id).map((path) => path.slice(0, -1)).filter((path) => path.length > 0);
 }
 
-/** Le plus proche d'abord, à vol d'oiseau, si la position de la cible est connue. */
-export function waypointsOf(content: Content, action: string): Waypoint[] {
+/** Recherche du Bus Magique, en français seulement ; trois caractères au moins. Rien n'est lu chez lui (D75). */
+export function busOf(content: Content, id: string, language: string): string | undefined {
+  const query = name(content, `objectives.${id}`);
+  return language === "fr" && query.length >= 3 ? `https://www.lebusmagique.fr/search/site/?q=${encodeURIComponent(query)}` : undefined;
+}
+
+export interface Waypoints {
+  list: Waypoint[];
+  /** Vrai : le premier est le plus proche à vol d'oiseau, ou le seul. Faux : position de la cible inconnue, aucun ne vaut mieux qu'un autre. */
+  sorted: boolean;
+  /** Cible, si sa position est connue ; `exact` faux : centre du secteur. */
+  target?: { coord: Point; exact: boolean };
+}
+
+export function waypointsOf(content: Content, action: string): Waypoints {
   const { location, event } = content.pack.actions[action] ?? {};
   const id = location ?? (event === undefined ? undefined : content.pack.events[event]?.location);
   const place = id === undefined ? undefined : content.locations[id];
-  if (!place) return [];
+  if (!place) return { list: [], sorted: false };
   const distance = ([x, y]: [number, number]): number => (place.coord ? Math.hypot(x - place.coord[0], y - place.coord[1]) : 0);
-  return (place.waypoints ?? [])
+  const list = (place.waypoints ?? [])
     .flatMap((w) => {
       const found = content.waypoints[w];
-      return found ? [{ name: name(content, `waypoints.${w}`), code: found.code, far: distance(found.coord) }] : [];
+      return found ? [{ name: name(content, `waypoints.${w}`), code: found.code, coord: found.coord, far: distance(found.coord) }] : [];
     })
     .sort((a, b) => a.far - b.far)
-    .map(({ name, code }) => ({ name, code }));
+    .map(({ name, code, coord }) => ({ name, code, coord }));
+  return { list, sorted: place.coord !== undefined || list.length === 1, ...(place.coord ? { target: { coord: place.coord, exact: place.kind === "POINT" } } : {}) };
 }
 
 export function whyTexts(content: Content, p: Proposal): string[] {
@@ -175,4 +210,44 @@ export function searchIn(content: Content, limit = 12): Search {
       .slice(0, limit)
       .map(({ id }) => id);
   };
+}
+
+export interface ChangeLine {
+  name: string;
+  text: string;
+  detail?: string;
+  icon?: string;
+  done: boolean;
+}
+
+const BY_API = new WeakMap<Content, Map<number, string>>();
+
+/** Une ligne du journal. Ce que le contenu ne connaît pas est désigné par son identifiant. */
+export function changeLine(content: Content, change: Change): ChangeLine {
+  switch (change.kind) {
+    case "MASTERY": return { name: t("journal.mastery", { id: change.id }), text: t("journal.level", { level: change.level }), done: false };
+    case "STEPS": {
+      const names = change.quests.map((quest) => {
+        const action = Object.entries(content.actions).find(([, a]) => a.quest === quest)?.[0];
+        return action === undefined ? t("journal.step", { id: quest }) : content.texts[`actions.${action}.title`] ?? action;
+      });
+      return { name: t("journal.steps", { character: change.character }), text: names.join(", "), done: false };
+    }
+    case "PROGRESS": {
+      let ids = BY_API.get(content);
+      if (!ids) BY_API.set(content, (ids = new Map(Object.entries(content.objectives).map(([id, o]) => [o.api, id]))));
+      const id = ids.get(change.api);
+      const icon = id === undefined ? undefined : iconOf(content, id);
+      const count = (n: number | null): string => (n === null ? "?" : String(n));
+      const moved = change.to !== null && change.from !== change.to;
+      // Sans valeur précédente, l'API ne connaissait pas encore le succès, ou ne le comptait pas.
+      const step = !moved ? t("journal.changed") : change.from === null ? t("journal.reached", { to: count(change.to) }) : t("journal.progress", { from: count(change.from), to: count(change.to) });
+      const detail = id === undefined ? "" : change.elements.map((e) => content.texts[`elements.${id}.${e}.title`]).filter((x) => x !== undefined).join(", ");
+      return {
+        name: id === undefined ? t("journal.unknown", { id: change.api }) : name(content, `objectives.${id}`),
+        text: change.done ? (moved ? `${t("codex.done")} · ${step}` : t("codex.done")) : step, done: change.done,
+        ...(detail ? { detail } : {}), ...(icon === undefined ? {} : { icon }),
+      };
+    }
+  }
 }

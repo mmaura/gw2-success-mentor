@@ -10,7 +10,9 @@ Trouver la tâche, lire **une** fiche, puis seulement le passage utile. Règles 
 | L'achèvement d'un succès ou d'un méta | `engine.md` | `objectives.ts`, `logic.ts` | `state.test.ts` |
 | Les horaires d'événement | `engine.md` | `schedule.ts` | `state.test.ts` |
 | L'écran « À faire » | `client.md` | `ui/Now.svelte`, `app/view.ts` | `client/test/state.test.ts` |
+| La carte | `client.md` | `app/map.ts`, `ui/MapView.svelte` | `client/test/map.test.ts` |
 | Le codex | `client.md` | `app/codex.ts`, `ui/Codex.svelte` | idem |
+| Le journal des changements | `client.md` | `app/journal.ts` | `client/test/journal.test.ts` |
 | Un geste du joueur | `client.md` | `app/state.ts` | idem |
 | La clé, la lecture du compte | `client.md` | `api/gw2.ts`, `app/app.svelte.ts` | `client/test/gw2.test.ts` |
 | Un texte affiché | `client.md` | `i18n/fr.json` | idem |

@@ -140,6 +140,11 @@ export function reconcile(s: State, previous: Reading | undefined, reading: Read
   return character === undefined || reading.characters.includes(character) ? s : { ...s, saved: rest };
 }
 
+const RETRIES = [15, 30, 60, 120, 300];
+
+/** Attente avant de retenter une lecture, en ms, selon le nombre d'échecs de suite : courte, puis de plus en plus longue pour ménager l'API. */
+export const retryDelay = (failures: number): number => RETRIES[Math.min(Math.max(failures, 1), RETRIES.length) - 1]! * 1000;
+
 /** Faut-il relire pour confirmer une réalisation ? */
 export function readingDue(saved: Saved, reading: Reading | undefined, now: number): boolean {
   if (!reading) return false;

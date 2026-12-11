@@ -93,7 +93,9 @@
     61273.0
    ],
    "waypoints": [
-    2825
+    2825,
+    2842,
+    2810
    ],
    "confidence": "PROBABLE",
    "sources": [
@@ -108,7 +110,9 @@
     61444.0
    ],
    "waypoints": [
-    2825
+    2825,
+    2842,
+    2810
    ],
    "confidence": "PROBABLE",
    "sources": [
@@ -123,7 +127,9 @@
     60490.0
    ],
    "waypoints": [
-    2810
+    2810,
+    2825,
+    2842
    ],
    "confidence": "PROBABLE",
    "sources": [

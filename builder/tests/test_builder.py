@@ -13,7 +13,7 @@ from progression_builder import compile as packer
 from progression_builder.base import match_rows
 from progression_builder.wrappers import wiki_tables
 from progression_builder.check import KINDS, check, cycles
-from progression_builder.generate import Generator, Output, classify, fill_count, nearest
+from progression_builder.generate import Generator, Output, classify, by_distance, fill_count
 from progression_builder.wrappers.wiki_achievements import WikiAchievements
 from progression_builder.objects import complete
 from progression_builder.wrappers.wiki_recipes import parse as parse_forge
@@ -38,9 +38,16 @@ class Units(unittest.TestCase):
         self.assertEqual(classify("Ore Miner: Dry Top")[0], "GATHER")
         self.assertEqual(classify("Practiced Seeker")[0], "OTHER")
 
-    def test_nearest(self):
-        self.assertEqual(nearest([0, 0], [{"id": 1, "coord": [5, 5]}, {"id": 2, "coord": [1, 1]}]), 2)
-        self.assertIsNone(nearest([0, 0], []))
+    def test_by_distance(self):
+        self.assertEqual(by_distance([0, 0], [{"id": 1, "coord": [5, 5]}, {"id": 2, "coord": [1, 1]}]), [2, 1])
+        self.assertEqual(by_distance([0, 0], []), [])
+
+    def test_wiki_links(self):
+        class Pages:
+            load = staticmethod(lambda titles: None)
+            text = staticmethod({"A": "x [[fr:B]]", "L": "y"}.get)
+        records = [{"id": 1, "wiki": {"article": "A#S", "pages": ["L"]}}, {"id": 2, "wiki": {"pages": ["L"]}}, {"id": 3, "wiki": {"article": "Absente"}}, {"id": 4}]
+        self.assertEqual(catalogue.wiki_links(records, Pages()), {"ach-1": {"en": "A#S", "fr": "B"}, "ach-2": {"en": "L"}})
 
     def test_wikitext(self):
         text = "{{Achievement table row\n| id = 7\n| name = A\n| objectives = #achievement8 #achievement9 #achievement8\n}}"

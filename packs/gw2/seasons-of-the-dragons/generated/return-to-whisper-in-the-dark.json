@@ -25,6 +25,11 @@
    "url": "https://api.guildwars2.com/v2/continents",
    "checked": "2026-12-10"
   },
+  "wiki-page-5903": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Storms_of_Winter",
+   "checked": "2026-12-10"
+  },
   "wiki-timer": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Widget:Event_timer/data.json",
@@ -63,11 +68,28 @@
    "sources": [
     "api-maps"
    ]
+  },
+  "point-5903": {
+   "kind": "ZONE",
+   "map": 1343,
+   "coord": [
+    58447.6,
+    18098.2
+   ],
+   "waypoints": [
+    3111,
+    3129
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5903",
+    "api-maps"
+   ]
   }
  },
  "events": {
   "gen-5903": {
-   "location": "map-1343",
+   "location": "point-5903",
    "availability": "RECURRING",
    "confidence": "PROBABLE",
    "cycle": {
@@ -402,7 +424,7 @@
     "api-achievements",
     "wiki-return-298"
    ],
-   "location": "map-1343",
+   "location": "point-5903",
    "event": "gen-5903"
   },
   "gen-5942": {

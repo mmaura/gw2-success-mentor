@@ -7,6 +7,8 @@
   import Choice from "./Choice.svelte";
   import Icon from "./Icon.svelte";
   import Star from "./Star.svelte";
+  import Links from "./Links.svelte";
+  import MapView from "./MapView.svelte";
 
   let { app, content, result }: { app: App; content: Content; result: Recommendation } = $props();
   const SHOWN = 6;
@@ -19,7 +21,7 @@
   const time = $derived(next?.why.find((w) => w.code === "EVENT_OPEN" || w.code === "EVENT_SOON"));
   const why = $derived(next ? whyTexts(content, next) : []);
   const doubts = $derived(next ? doubtTexts(content, next) : []);
-  const waypoints = $derived(next ? waypointsOf(content, next.state.action) : []);
+  const waypoints = $derived(next ? waypointsOf(content, next.state.action) : { list: [], sorted: false });
   // Plusieurs étapes d'un même succès : une seule ligne.
   const nearby = $derived([...Map.groupBy(result.nearby, (a) => labelOf(content, a).title).values()].map((list) => ({ first: list[0]!, steps: list.length })));
   const upcoming = $derived(result.upcoming);
@@ -52,6 +54,7 @@
       <div class="head">
         <Icon src={c.icon} size={cards.length > 2 ? 40 : 56} />
         <div><h1 class:small={cards.length > 2}>{c.name}</h1><span class="quiet">{c.progress}{c.category ? ` · ${c.category}` : ""}</span></div>
+        <Links {content} id={c.id} />
         <Star {app} id={c.id} name={c.name} />
       </div>
     {:else}
@@ -99,8 +102,16 @@
     {/if}
 
     {#if isMap(next.place)}<p class="place">{placeName(content, next.place)}</p>{/if}
-    {#if waypoints[0]}
-      {@const [first, ...rest] = waypoints}
+    {#if waypoints.target || waypoints.list.length > 0}
+      {#key next.state.action}<MapView spot={waypoints} {pin} {copied} {copy} />{/key}
+    {/if}
+    {#if waypoints.list[0] && !waypoints.sorted}
+      <div>
+        <h3>{t("now.unsorted")}</h3>
+        <div class="row">{#each waypoints.list as w (w.code)}<button class="icon" onclick={() => copy(w)}><Icon src={pin} size={24} />{w.name}</button>{/each}</div>
+      </div>
+    {:else if waypoints.list[0]}
+      {@const [first, ...rest] = waypoints.list}
       <button class="icon" onclick={() => copy(first)}><Icon src={pin} size={24} />{t("now.copy", { name: first.name })}</button>
       {#if rest.length > 0}
         <details>

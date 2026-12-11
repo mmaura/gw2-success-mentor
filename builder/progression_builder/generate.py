@@ -66,11 +66,9 @@ def classify(name: str) -> tuple[str, tuple[str, ...]]:
     return "OTHER", ("type d'activité", "lieu précis")
 
 
-def nearest(point: list[float], waypoints: list[dict]) -> int | None:
-    """Waypoint le plus proche à vol d'oiseau (indicatif : ni relief, ni passages)."""
-    if not waypoints:
-        return None
-    return min(waypoints, key=lambda w: ((w["coord"][0] - point[0]) ** 2 + (w["coord"][1] - point[1]) ** 2, w["id"]))["id"]
+def by_distance(point: list[float], waypoints: list[dict]) -> list[int]:
+    """Waypoints, du plus proche au plus lointain à vol d'oiseau (indicatif : ni relief, ni passages)."""
+    return [w["id"] for w in sorted(waypoints, key=lambda w: ((w["coord"][0] - point[0]) ** 2 + (w["coord"][1] - point[1]) ** 2, w["id"]))]
 
 
 def slug(text: str) -> str:
@@ -378,7 +376,7 @@ class Generator:
             place = self._place(key, zone, row)
             if place:
                 action["location"] = place
-                if place.startswith("point-"):
+                if self.doc["locations"].get(place, {}).get("kind") == "POINT":
                     gaps = tuple(g for g in gaps if g != "lieu précis")
             else:
                 gaps += ("carte",)
@@ -390,6 +388,12 @@ class Generator:
         for l in LANGS:
             self.out.texts[l][f"actions.{name}.title"] = fill_count(self.ach[l][i]["requirement"], count)
 
+    def _sector(self, zone: str, name: str) -> list[float] | None:
+        """Centre du secteur cité par le wiki, d'après l'API ; aucun si le nom manque ou n'est pas unique."""
+        sectors = (self.maps.detail(self.maps.public[zone]["id"]) or {}).get("sectors", {}).values()
+        found = [s["coord"] for s in sectors if s.get("name") and s["name"] == name.strip()]
+        return found[0] if len(found) == 1 else None
+
     def _place(self, key: str, zone: str | None, row: dict[str, str]) -> str | None:
         if zone is None:
             return None
@@ -398,7 +402,9 @@ class Generator:
             return None
         map_key, points = located
         page = self._page(row)
-        coord = wikitext.coordinates(self._page_box(row))
+        box = self._page_box(row)
+        precise = wikitext.coordinates(box)
+        coord = precise or self._sector(zone, box.get("location", ""))
         if coord is None:
             return map_key
         info = self.maps.public[zone]
@@ -407,11 +413,11 @@ class Generator:
             self.out.note(key, "coordonnées du wiki hors de la carte")
             return map_key
         point = f"point-{key[4:]}"
-        near = nearest(coord, points)
         source = f"wiki-page-{key[4:]}"
         self.doc["sources"][source] = self._page_source(page)
-        self.doc["locations"][point] = {"kind": "POINT", "map": info["id"], "coord": coord, "waypoints": [near] if near else [],
-                                        "confidence": "PROBABLE", "sources": [source]}
+        self.doc["locations"][point] = {"kind": "POINT" if precise else "ZONE", "map": info["id"], "coord": coord,
+                                        "waypoints": by_distance(coord, points),
+                                        "confidence": "PROBABLE", "sources": [source] if precise else [source, "api-maps"]}
         if map_key in self.doc["locations"] and not any(a.get("location") == map_key for a in self.doc["actions"].values()):
             del self.doc["locations"][map_key]
         return point

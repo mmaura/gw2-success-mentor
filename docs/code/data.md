@@ -13,13 +13,13 @@ Produites par le générateur, lues par le moteur et l'application. Ne jamais af
 | Table | Champs | Seulement |
 |---|---|---|
 | `objectives` `ach-<id>` | `api`, `tiers`, `validation`, `members`, `completion` | |
-| | `category`, `rank`, `icon`, `points`, `rewards`, `dormant` | catalogue |
+| | `category`, `rank`, `icon`, `points`, `rewards`, `dormant`, `wiki` (titre de page par langue) | catalogue |
 | `actions` | `contributes` (`objective`, `amount`, `element.index`), `conditions`, `repeat`, `scope`, `location`, `event` | |
 | `actions` `gen-<id>`, `oots-…`, `sii-…` | `quest` (étape lue dans l'API), `unlocks` (accès ouverts) | guide |
 | `actions` `cat-<id>`, `cat-<id>-<carte>` | `guide: false`, sans texte | catalogue |
 | `unlocks` | `scope`, `group`, `verify`, `mastery` [id, niveau] | guide |
 | `events` | `availability`, `cycle`, `location` | guide |
-| `locations` | `map`, `waypoints`, `coord` | |
+| `locations` | `kind` (`POINT` : lieu exact), `map`, `waypoints`, `coord` | |
 | `waypoints` | `code` (à coller dans le jeu), `coord`, `map` | |
 | `categories`, `groups`, `items`, `icons` | `order`, `icon`, `group` | catalogue |
 
@@ -51,6 +51,8 @@ Produites par le générateur, lues par le moteur et l'application. Ne jamais af
 `symbols()` relève les fonctions ; `check()` compare les fiches au code.
 ### tools/check.sh
 Tous les contrôles. Un nouveau contrôle = une ligne `step`.
+### tools/publish.sh
+Construit le site ; `--push` l'envoie sur `gh-pages` (accord du propriétaire requis).
 ### tools/ui-test/browser.mjs
 `open()` : pilote Firefox et sert `client/dist/`.
 ### tools/ui-test/run.mjs

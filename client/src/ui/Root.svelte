@@ -4,12 +4,13 @@
   import Codex from "./Codex.svelte";
   import Favorites from "./Favorites.svelte";
   import Header from "./Header.svelte";
+  import Journal from "./Journal.svelte";
   import KeyForm from "./KeyForm.svelte";
   import Now from "./Now.svelte";
   import Ask from "./Ask.svelte";
 
   const app = new App();
-  let tab = $state<"now" | "codex">("now");
+  let tab = $state<"now" | "codex" | "journal">("now");
   let replacing = $state(false);
   void app.start();
 </script>
@@ -31,10 +32,12 @@
     {:else}
       <Header {app} />
       <nav class="tabs">
-        {#each ["now", "codex"] as const as x (x)}<button aria-pressed={tab === x} onclick={() => (tab = x)}>{t(`tab.${x}`)}</button>{/each}
+        {#each ["now", "codex", "journal"] as const as x (x)}<button aria-pressed={tab === x} onclick={() => (tab = x)}>{t(`tab.${x}`)}</button>{/each}
       </nav>
       {#if app.result && app.content && tab === "codex"}
         <Codex {app} content={app.content} objectives={app.result.situation.objectives} />
+      {:else if app.content && tab === "journal"}
+        <Journal {app} content={app.content} />
       {:else if app.result && app.content}
         <Now {app} content={app.content} result={app.result} />
         {#if app.result.question}

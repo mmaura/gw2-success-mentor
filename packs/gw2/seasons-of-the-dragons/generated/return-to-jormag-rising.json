@@ -91,11 +91,29 @@
     18211.0
    ],
    "waypoints": [
-    3186
+    3186,
+    3172
    ],
    "confidence": "PROBABLE",
    "sources": [
     "wiki-page-5874"
+   ]
+  },
+  "point-5970": {
+   "kind": "ZONE",
+   "map": 1371,
+   "coord": [
+    51715.9,
+    18223.4
+   ],
+   "waypoints": [
+    3186,
+    3172
+   ],
+   "confidence": "PROBABLE",
+   "sources": [
+    "wiki-page-5970",
+    "api-maps"
    ]
   },
   "point-5972": {
@@ -106,7 +124,8 @@
     19052.3
    ],
    "waypoints": [
-    3186
+    3186,
+    3172
    ],
    "confidence": "PROBABLE",
    "sources": [
@@ -121,7 +140,8 @@
     19308.4
    ],
    "waypoints": [
-    3186
+    3186,
+    3172
    ],
    "confidence": "PROBABLE",
    "sources": [
@@ -136,7 +156,8 @@
     19485.1
    ],
    "waypoints": [
-    3186
+    3186,
+    3172
    ],
    "confidence": "PROBABLE",
    "sources": [
@@ -153,7 +174,7 @@
    ]
   },
   "gen-5970": {
-   "location": "map-1371",
+   "location": "point-5970",
    "availability": "VARIABLE",
    "sources": [
     "wiki-page-5970"
@@ -442,7 +463,7 @@
     "api-achievements",
     "wiki-return-302"
    ],
-   "location": "map-1371",
+   "location": "point-5970",
    "event": "gen-5970"
   },
   "gen-5972": {

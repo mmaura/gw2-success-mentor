@@ -12,7 +12,7 @@
   "oots-step-4": {"scope": "CHARACTER", "group": "lws3-1", "verify": "MANUAL", "sources": ["wiki-reaper-of-magic"]}
  },
  "locations": {
-  "oots-haunted-canyons": {"kind": "ZONE", "map": 1165, "waypoints": [], "sources": ["wiki-haunted-canyons"]}
+  "oots-haunted-canyons": {"kind": "ZONE", "map": 1165, "waypoints": [2367, 2369, 2379, 2382], "sources": ["wiki-haunted-canyons", "api-map-1165"]}
  },
  "events": {
   "oots-night-spirits": {"availability": "RECURRING", "confidence": "PROBABLE", "cycle": {"lead": [{"open": true, "minutes": 25}], "pattern": [{"open": false, "minutes": 80}, {"open": true, "minutes": 40}]}, "location": "oots-haunted-canyons", "sources": ["wiki-night", "wiki-day-night"]},

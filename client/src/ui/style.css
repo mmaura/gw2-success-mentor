@@ -96,3 +96,22 @@ progress { width: 100%; height: .5rem; appearance: none; border: 0; border-radiu
 progress::-moz-progress-bar { background: var(--gold); }
 progress::-webkit-progress-bar { background: #3a4353; }
 progress::-webkit-progress-value { background: var(--gold); }
+.entry { width: 100%; display: grid; gap: .4rem; }
+.head > .links { display: grid; gap: .3rem; flex: none; }
+.links a { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1px solid #4a5568; border-radius: 8px; background: #2a313d; }
+.links a:hover { border-color: var(--gold); }
+.links svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linejoin: round; }
+.map { position: relative; width: 100%; height: 20rem; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #0c0e12; cursor: grab; touch-action: pan-y; user-select: none; }
+.map.full { position: fixed; inset: 0; z-index: 10; height: auto; border: 0; border-radius: 0; touch-action: none; }
+.map > svg { display: block; position: absolute; inset: 0; }
+.map image { pointer-events: none; }
+.target circle { fill: none; stroke: #ff5a4d; stroke-width: 3; pointer-events: none; }
+.target.vague circle { stroke-dasharray: 6 5; }
+.target circle.dot { fill: #ff5a4d; stroke: #14171d; stroke-width: 1; stroke-dasharray: none; }
+.pin { cursor: pointer; }
+.pin circle { fill: transparent; }
+.pin text { fill: var(--text); stroke: #14171d; stroke-width: 4px; paint-order: stroke; font-size: 13px; pointer-events: none; }
+.tools { position: absolute; top: .5rem; right: .5rem; display: grid; gap: .3rem; }
+.tools button { width: 2.5rem; padding: 0; font-size: 1.2rem; }
+.legend { position: absolute; left: .5rem; bottom: .5rem; max-width: calc(100% - 1rem); padding: .15rem .5rem; border-radius: 6px; background: #14171dd9; font-size: .85rem; pointer-events: none; }
+body.locked { overflow: hidden; }

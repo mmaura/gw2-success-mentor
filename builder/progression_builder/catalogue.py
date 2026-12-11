@@ -9,10 +9,12 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .events import FRENCH
 from .generate import fill_count
 from .sources import Sources
 from .wrappers.achievements import Achievements
 from .wrappers.maps import Maps
+from .wrappers.wiki_pages import WikiPages
 
 LANGS = ("fr", "en")
 UNLIMITED = {"limit": "UNLIMITED", "confidence": "PROBABLE"}  # D42
@@ -142,6 +144,19 @@ def rewards(src: Sources, pack: dict[str, Any], texts: dict[str, dict[str, str]]
                 pack[table] = {str(i): {"icon": icon(x["icon"])} for i, x in found.items() if x.get("icon")}
 
 
+def wiki_links(records: list[dict[str, Any]], pages: WikiPages) -> dict[str, dict[str, str]]:
+    """Succès vers sa page du wiki, par langue : son article, sinon la page qui le liste. Sans version française, l'anglaise seule."""
+    chosen = {f"ach-{r['id']}": t for r in records if (w := r.get("wiki")) and (t := w.get("article") or next(iter(w.get("pages", [])), None))}
+    pages.load([t.split("#")[0] for t in chosen.values()])
+    out = {}
+    for key, title in chosen.items():
+        # Une section vide ou une page absente ne donne pas de lien.
+        if text := pages.text(title.split("#")[0]):
+            french = FRENCH.search(text)
+            out[key] = {"en": title, **({"fr": french[1].strip()} if french else {})}
+    return out
+
+
 def build(src: Sources, records: list[dict[str, Any]], config: dict[str, Any], maps: Maps) -> tuple[dict[str, Any], dict[str, dict[str, str]]]:
     places = {l: waypoints(src, maps, l) for l in LANGS}
     ids = sorted({m for m, _ in places[LANGS[0]].values()})
@@ -162,6 +177,9 @@ def build(src: Sources, records: list[dict[str, Any]], config: dict[str, Any], m
     files = {f["id"]: f["icon"] for f in src.api("/v2/files?ids=all")}
     pack["icons"] = {k: icon(files[f"map_{k}"]) for k in ("waypoint", "special_event", "story")}
     rewards(src, pack, texts)
+    for key, titles in wiki_links(records, WikiPages(src)).items():
+        if key in pack["objectives"]:
+            pack["objectives"][key]["wiki"] = titles
     for l in LANGS:
         names = {c["id"]: c["name"] for c in src.api("/v2/achievements/categories?ids=all", l)}
         texts[l] |= {f"categories.{c}.title": names[int(c)] for c in pack["categories"]}

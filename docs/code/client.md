@@ -16,7 +16,7 @@ Monte `Root.svelte`.
 - L'API répond 400 « invalid key » à une clé inexistante, 401 à un jeton refusé, et n'accepte que `?access_token=` (pas d'en-tête).
 
 ### client/src/store/store.ts
-`openStore()` : IndexedDB, sinon mémoire. Clés : `key`, `token`, `reading`, `saved`.
+`openStore()` : IndexedDB, sinon mémoire. Clés : `key`, `token`, `reading`, `saved`, `journal`.
 
 ### client/src/app/content.ts
 `loadContent()` télécharge et vérifie les empreintes ; `contentOf()` fusionne guides et catalogue. Type `Content`. Champ nouveau : voir `data.md`.
@@ -26,12 +26,20 @@ Gestes purs (`complete()`, `refuse()`, `choose()`, `answer()`, `toggleFavorite()
 - `API_DELAY` : une lecture ne dément que ce qui a plus de 10 min.
 
 ### client/src/app/app.svelte.ts
-Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `gesture()` applique un geste et prépare « Annuler » ; `load()` lit le compte ; `run()` gère erreurs et attente.
+Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `gesture()` applique un geste et prépare « Annuler » ; `load()` lit le compte ; `run()` gère erreurs et attente ; `plan()` retente après une panne.
 - Piège : ne pas attendre `navigator.storage.persist()`, Firefox interroge le joueur.
 - Gros objets en `$state.raw`.
 
 ### client/src/app/view.ts
 `labelOf()` : succès, tâche, éléments manquants. `eventOf()` : événement et suite. `lineagesOf()` : métas parents. `cardOf()` : progression. `whyTexts()`, `doubtTexts()` : raisons en français. `iconOf()`, `waypointsOf()`, `searchIn()`, `plain()` (sans accents).
+
+`wikiOf()`, `busOf()` : guides. `waypointsOf()` : `sorted` faux = position inconnue, aucun point mis en avant. `changeLine()` : ligne du journal.
+
+### client/src/app/journal.ts
+`changesOf()` compare deux lectures ; `record()` ajoute une entrée (200 au plus), oublie tout si le compte change.
+
+### client/src/app/map.ts
+`frame()` : cadrage d'office ; `tilesOf()` : tuiles visibles ; `zoom()`, `pan()`.
 
 ### client/src/app/codex.ts
 `entriesOf()` prépare les succès et leurs textes de recherche ; `search()` filtre et trie ; `treeOf()` : groupes et catégories ; `elementsOf()` : éléments obtenus.
@@ -55,11 +63,17 @@ La question.
 Favoris et recherche rapide.
 ### client/src/ui/Codex.svelte
 Codex. La fiche d'un succès s'ouvre sur place.
+### client/src/ui/Journal.svelte
+Journal des changements.
+### client/src/ui/Links.svelte
+Icônes vers le wiki et Le Bus Magique.
+### client/src/ui/MapView.svelte
+Carte : déplacement, zoom, agrandissement.
 ### client/src/ui/Icon.svelte
 Image officielle ; disparaît si elle ne charge pas.
 ### client/src/ui/Star.svelte
 Étoile d'un succès.
 
 ## Tests
-`client/test/state.test.ts` (contenu, gestes, affichage, codex) et `gw2.test.ts` (API). Essai réel : `tools/check.sh ui`.
+`client/test/state.test.ts` (contenu, gestes, affichage, codex), `journal.test.ts` et `gw2.test.ts` (API). Essai réel : `tools/check.sh ui`.
 - Le propriétaire peut avoir `npm run preview` ouvert (port 4173) : ne pas l'arrêter. Une construction met à jour ce qu'il voit.

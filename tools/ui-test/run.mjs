@@ -15,6 +15,7 @@ const FAKE = `const real=window.fetch.bind(window);window.calls=[];
 const D={"/v2/createsubtoken":{subtoken:"s"},"/v2/tokeninfo":{permissions:["account","progression","characters","wallet"]},"/v2/account":{id:"acc"},
 "/v2/account/achievements":[{id:8780,current:3,bits:[0,1,2]}],"/v2/account/masteries":[],"/v2/characters":["Alpha","Bêta Deux"]};
 window.fetch=(u,i)=>{u=new URL(u);if(u.host!=="api.guildwars2.com")return real(u,i);window.calls.push(u.pathname);
+if(window.grown)D["/v2/account/achievements"][0].current=window.grown;
 if(localStorage.down)return Promise.resolve(new Response("{}",{status:503}));
 return Promise.resolve(new Response(JSON.stringify(u.pathname.endsWith("/quests")?[]:D[u.pathname])));}`;
 const KEY = "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAAAAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA";
@@ -70,8 +71,28 @@ try {
   }
   now = await b.text(".now");
   expect("événement : nom officiel et suite", now.includes("Vaincre l'esprit du justicier Hablion") && now.includes("Cet événement fait partie d'une suite"), now);
+  expect("guide sur le wiki", (await b.run(`return document.querySelector('.now a[href*="guildwars2.com/wiki/"]')?.rel`)) === "noopener noreferrer");
   expect("succès parent", now.includes("Fait partie de"), now);
+  expect("guide du Bus Magique", (await b.run(`return document.querySelector('.now a[href*="lebusmagique.fr/search"]')?.rel`)) === "noopener noreferrer");
+  await b.run(`document.querySelector(".map").scrollIntoView({ block: "center" })`);
+  await pause(2500);
+  const tiles = await b.run(`const all = performance.getEntriesByType("resource").filter((x) => x.name.includes("tiles.guildwars2.com")); return all.length`);
+  expect("carte : tuiles demandées", tiles > 0, tiles);
   await shot("maintenant");
+  await b.run("scrollTo(0, 0)");
+  await shot("liens");
+  await b.click("Agrandir la carte");
+  await pause(2500);
+  expect("carte : agrandie", await b.run(`const r = document.querySelector(".map").getBoundingClientRect(); return r.width === document.documentElement.clientWidth && r.height === innerHeight`));
+  await shot("carte");
+  const place = `document.querySelector(".pin circle").getAttribute("cx")`;
+  const before = await b.run(`return ${place}`);
+  await b.click("Zoomer");
+  await pause(100);
+  expect("carte : zoom", (await b.run(`return ${place}`)) !== before);
+  await b.run(`window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
+  await pause(100);
+  expect("carte : Échap la réduit", await b.run(`return !document.querySelector(".map.full")`));
 
   await b.click("C'est fait");
   await pause(300);
@@ -88,7 +109,10 @@ try {
   await b.click("Relire");
   await b.until(`document.querySelector("[role=alert]")`);
   expect("panne : la dernière lecture reste", (await b.text("[role=alert]")).includes("ne répond pas") && (await b.text(".now")) !== "");
+  expect("panne : nouvel essai annoncé", (await b.text("[role=alert]")).includes("dans 15 s"), await b.text("[role=alert]"));
   await b.run(`delete localStorage.down`);
+  await pause(16000);
+  expect("panne : relue d'elle-même", (await b.text("[role=alert]")) === "", await b.text("[role=alert]"));
   await b.load();
   await b.until(`document.querySelector(".now")`);
   expect("rechargée : clé et favoris gardés", (await b.text(".stars")).includes("Hablion"));
@@ -110,6 +134,17 @@ try {
   const broken = await b.run(`return [...document.images].filter((x) => x.complete && !x.naturalWidth).length`);
   expect("icônes toutes lisibles", broken === 0, broken);
   await shot("codex");
+
+  await b.run(`window.grown = 5`);
+  await b.click("Relire");
+  await b.until(`!document.querySelector(".read button").disabled`);
+  await b.click("Journal");
+  await b.until(`document.querySelector(".entry")`);
+  const journal = await b.text("main");
+  expect("journal : progression constatée", journal.includes("3 → 5") && journal.includes("Collectionneur de gobeurs"), journal);
+  await shot("journal");
+  await b.click("Codex des succès");
+  await b.until(`document.querySelector(".entries li")`);
 
   await b.size(390, 844);
   await pause(300);

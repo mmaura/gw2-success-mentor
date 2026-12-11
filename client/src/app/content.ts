@@ -3,6 +3,7 @@ import { asPack, merge, type Pack } from "../../../engine/src/index.ts";
 
 interface Place {
   map: number;
+  kind: string;
   waypoints?: number[];
   coord?: [number, number];
 }
@@ -14,7 +15,7 @@ export interface Reward {
 }
 
 interface Extra {
-  objectives: Record<string, { api: number; dormant?: boolean; category?: number; rank?: number; points?: number; icon?: string; rewards?: Reward[] }>;
+  objectives: Record<string, { api: number; dormant?: boolean; category?: number; rank?: number; wiki?: Record<string, string>; points?: number; icon?: string; rewards?: Reward[] }>;
   actions: Record<string, { quest?: number }>;
   unlocks: Record<string, { mastery?: [number, number] }>;
   locations: Record<string, Place>;

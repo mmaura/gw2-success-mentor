@@ -53,7 +53,7 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D45 | 2026-12-10 | Tranche Q06 pour les packs : chaque pack contient son registre de sources (type, adresse, date de vérification), sans expiration. Si la version du jeu a changé depuis la vérification, le pack est signalé « à revérifier », sans blocage. | R17 |
 | D46 | 2026-12-10 | Phase 1 close. Q04, Q05, Q07, Q09 et le reste de Q06 sont reportées en phase 4. | ROADMAP |
 | D47 | 2026-12-10 | Objectif du produit : couvrir et rendre cherchables tous les succès, événements et objets légendaires, sur deux niveaux. **Catalogue complet** produit automatiquement et contrôlé, sans validation unitaire ; **guides détaillés** rédigés progressivement, validés par le propriétaire (D24). Un contenu sans guide est affiché « pas encore de guide ». Packs par thème chargés à la demande, une seule recherche pour le joueur. D29 et D36 restent des reports : les objets légendaires et les objectifs périodiques devront être traités. | I3, I4, ROADMAP |
-| D48 | 2026-12-10 | Sources des guides : API et wiki (faits seulement, rédigés et sourcés). Le Bus Magique : aucune extraction ni adaptation sans accord écrit de l'éditeur ; liens vers ses pages seulement après l'avoir informé, sans usage commercial. | I4, https://www.lebusmagique.fr/about/legal/ (art. 3), https://www.lebusmagique.fr/about/cgu/ (art. 9 et 11) |
+| D48 | 2026-12-10 | Sources des guides : API et wiki (faits seulement, rédigés et sourcés). Le Bus Magique : aucune extraction ni adaptation sans accord écrit de l'éditeur ; liens, sans usage commercial : D75. | I4, https://www.lebusmagique.fr/about/legal/ (art. 3), https://www.lebusmagique.fr/about/cgu/ (art. 9 et 11) |
 | D49 | 2026-12-10 | La Maîtrise « Hors des ombres » (3050) entre dans le pack *Saisons des dragons* comme objectif facultatif. | D47, VISION |
 | D50 | 2026-12-10 | Tranche Q36 : une contribution peut viser un élément précis d'un succès dont l'API décrit les éléments (`bits` de la définition). Un élément est fait si le compte le liste ou si le succès est achevé ; non lu, il est `UNKNOWN`. Chaque élément a au moins une action. | R15, `model/catalogue.md` |
 | D51 | 2026-12-10 | Contenu validé (D24) : *Return to Out of the Shadows* et Maîtrise « Hors des ombres ». | `packs/gw2/seasons-of-the-dragons/` |
@@ -80,12 +80,14 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D72 | 2026-12-11 | Favoris : le joueur choisit les succès à réaliser d'abord. Le moteur propose parmi tous les succès, avec priorité aux favoris. L'application aide aussi à trouver les succès presque finis. | `CLIENT.md` §4–5 |
 | D73 | 2026-12-11 | La première version couvre tous les succès, et non le seul pack *Saisons des dragons*. | D47, `CLIENT.md` §2 |
 | D74 | 2026-12-11 | Précise D72, tranche Q42. Un favori est un succès ou un objet légendaire ; lui seul est marqué. Ses sous-étapes héritent de la priorité par calcul, et la perdent avec lui, sauf si un autre favori la leur donne. Un favori faisable passe avant le lieu courant. | `CLIENT.md` §4, D63 |
+| D75 | 2026-12-11 | Révise D48 pour les liens vers Le Bus Magique : permis sans accord préalable, pour montrer à l'éditeur une maquette finie. Son formulaire de contact étant cassé, le propriétaire le contactera par Discord. L'interdiction d'extraire ou d'adapter son contenu demeure. | D48, `TODO.md` |
+| D76 | 2026-12-11 | Carte du lieu dans l'application, en tuiles officielles de `tiles.guildwars2.com` (domaine ajouté à la CSP), agrandissable, sans bibliothèque. | `CLIENT.md` §3 et §7 |
+| D77 | 2026-12-11 | Tranche Q11 : maquette hébergée gratuitement sur GitHub Pages (`mmaura.github.io`), sans domaine dédié ; mise en ligne possible avant l'accord du wiki, la collecte restant locale (D57). Risque admis pour la maquette : les sites de la même adresse partagent le stockage du navigateur, clé comprise. | `CLIENT.md` §10, D57, D71 |
 
 ## Questions ouvertes
 
 | ID | Nature | Question | Contexte |
 |---|---|---|---|
-| Q11 | A | Choix de l'hébergeur (moteur : D66 ; application : D70). | `CLIENT.md` §10 |
 | Q12 | F | Permissions API GW2 nécessaires : liste à confirmer à chaque nouveau périmètre ; `account` requis par tout `/v2/account/*`. Constats : `exploration/api-access.md` §3. | `ARCHITECTURE.md` |
 | Q16 | A | Créer un `README.md` de présentation (absent du dépôt) ? | — |
 | Q25 | F, M | Reportée (D36). Objectifs périodiques (quotidien, hebdomadaire, annuel, répétable) : `RepeatPolicy` sur `Objective`, et `ObjectiveState` par période ? | `exploration/wintersday.md` |
