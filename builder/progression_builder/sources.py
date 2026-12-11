@@ -39,6 +39,9 @@ class Sources:
     def __init__(self, cache: Path, max_age: int | None = None, offline: bool = False, budget: int = 200) -> None:
         self.cache, self.max_age, self.offline, self.budget = cache, max_age, offline, budget
         self.downloads = 0
+        # Date de vérification de ce qui a été lu pendant l'exécution.
+        self.url_dates: dict[str, str] = {}
+        self.page_dates: dict[str, str] = {}
 
     def _path(self, kind: str, key: str) -> Path:
         return self.cache / kind / (hashlib.sha256(key.encode()).hexdigest()[:24] + ".json")
@@ -53,12 +56,25 @@ class Sources:
         path = self._path("", url)
         entry = json.loads(path.read_text()) if path.exists() else None
         if entry is None or not self._fresh(entry["fetched"]):
-            entry = {"url": url, "fetched": datetime.date.today().isoformat(), "data": self._download(url)}
+            data = self._download(url)
+            if data is None and entry is not None and entry["data"] is not None:
+                raise self._vanished(url, path)
+            entry = {"url": url, "fetched": datetime.date.today().isoformat(), "data": data}
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(entry, ensure_ascii=False))
+        self.url_dates[url] = entry["fetched"]
         if entry["data"] is None:
             raise Missing(url)
         return entry["data"]
+
+    @staticmethod
+    def _vanished(what: str, path: Path) -> SourceError:
+        return SourceError(f"disparu de la source, ancienne donnée conservée : {what} ; relancer plus tard, "
+                           f"ou supprimer {path} si c'est définitif")
+
+    def oldest(self, prefix: str) -> str:
+        """Date de vérification la plus ancienne parmi les adresses lues commençant ainsi."""
+        return min(d for url, d in self.url_dates.items() if url.startswith(prefix))
 
     def _download(self, url: str) -> Any:
         if self.offline:
@@ -136,6 +152,7 @@ class Sources:
     def wiki(self, titles: list[str]) -> dict[str, str]:
         """Wikitexte par titre demandé (redirections suivies). Titre absent : clé absente."""
         pages = {t: self._page(t) for t in sorted(set(titles))}
+        known = {t for t, p in pages.items() if p and p["text"] is not None}
         stale = [t for t, p in pages.items() if p and not self._fresh(p["checked"])]
         today = datetime.date.today().isoformat()
         # Pages anciennes : comparer d'abord les révisions, sans télécharger les textes.
@@ -149,9 +166,14 @@ class Sources:
         content = {"prop": "revisions", "rvprop": "ids|content", "rvslots": "main"}
         for title, (final, page) in self._wiki_query(absent, content).items():
             revision = page["revisions"][0] if "revisions" in page else None
+            if revision is None and title in known:
+                raise self._vanished(title, self._path("pages", title))
             pages[title] = {"title": title, "page": final, "revision": revision["revid"] if revision else None,
                             "checked": today, "text": revision["slots"]["main"]["content"] if revision else None}
             self.save_page(title, pages[title])
+        if lost := [t for t in sorted(known) if pages[t] is None]:
+            raise self._vanished(lost[0], self._path("pages", lost[0]))
+        self.page_dates.update({t: p["checked"] for t, p in pages.items() if p})
         return {t: p["text"] for t, p in pages.items() if p and p["text"] is not None}
 
     def _wiki_query(self, titles: list[str], params: dict[str, str]) -> dict[str, tuple[str, dict]]:

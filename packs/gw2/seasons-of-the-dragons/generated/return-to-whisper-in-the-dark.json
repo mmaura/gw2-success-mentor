@@ -1,8 +1,23 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-298": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Whisper_in_the_Dark",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-562": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Silence_(story)",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-561": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/The_Invitation",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -194,6 +209,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-559",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-562"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-298"
@@ -242,6 +266,15 @@
     {
      "objective": "ach-5964",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "sii-step-1",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-561"
+     ]
     }
    ],
    "sources": [

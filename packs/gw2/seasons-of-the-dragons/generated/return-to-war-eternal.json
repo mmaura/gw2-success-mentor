@@ -1,5 +1,10 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-304": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_War_Eternal",

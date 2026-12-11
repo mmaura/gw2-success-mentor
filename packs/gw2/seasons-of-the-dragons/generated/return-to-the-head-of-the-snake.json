@@ -1,8 +1,18 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-288": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_The_Head_of_the_Snake",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-454": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Confessor%27s_End",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -218,6 +228,15 @@
     {
      "objective": "ach-5825",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-466",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-454"
+     ]
     }
    ],
    "sources": [

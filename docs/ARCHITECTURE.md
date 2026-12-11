@@ -1,6 +1,6 @@
 # Architecture
 
-Statut : `[P]` sauf les invariants I1–I5 (`AGENTS.md`). Seule techno adoptée : Python pour le Data Builder (D52) ; le reste relève de Q11.
+Statut : `[P]` sauf les invariants I1–I5 (`AGENTS.md`). Technos adoptées : Python pour le Data Builder (D52), TypeScript pour le moteur (D66) ; le reste relève de Q11.
 
 ## Composants
 - **A. Data Builder** (CLI Linux, `builder/`, en Python : D52).
@@ -49,7 +49,7 @@ Décomposition logique, qui n'impose pas un package par ligne.
 - Recalcul incrémental déclenché par des événements métier (succès validé, inventaire modifié, objectif modifié…).
 - Traitements idempotents et relançables ; aucun événement perdu.
 - Cohérence immédiate pour la progression, l'inventaire, les prérequis et les exécutions ; cohérence éventuelle pour les analyses, estimations et classements. Une recommandation n'utilise jamais une donnée critique incertaine.
-- Historique (progression, décisions, recommandations, corrections) et instantanés réguliers, sans Event Sourcing intégral.
+- Historique (progression, décisions, corrections ; pas les recommandations : D66) et instantanés réguliers, sans Event Sourcing intégral.
 - Tâches longues asynchrones (import, analyse, mise à jour du catalogue) avec priorité, progression, annulation et reprise. Elles ne bloquent pas l'interface.
 
 ## Versionnement
@@ -73,8 +73,8 @@ Décomposition logique, qui n'impose pas un package par ligne.
 | Composant | Piste |
 |---|---|
 | Data Builder | Python sans dépendance : adopté (D52) |
-| Optimisation de référence | OR-Tools CP-SAT, pour comparer les algorithmes |
-| Client et planificateur | TypeScript, algorithme déterministe léger |
+| Moteur | TypeScript sans dépendance à l'exécution : adopté (D66) |
+| Client | TypeScript |
 | Stockage local | IndexedDB |
 | Référentiels | JSON |
 | Hébergement | Nginx ou serveur statique ; compilation planifiée sur le serveur ou en intégration continue |

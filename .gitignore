@@ -3,3 +3,5 @@ samples/
 __pycache__/
 # Base générée (builder/README.md)
 build/
+# Packs compilés (builder/README.md)
+dist/

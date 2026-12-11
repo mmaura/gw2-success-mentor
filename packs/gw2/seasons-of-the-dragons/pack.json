@@ -2,13 +2,13 @@
  "format": 1,
  "pack": {
   "id": "seasons-of-the-dragons",
-  "version": "0.6.0",
+  "version": "0.7.1",
   "gameBuild": 211544,
   "languages": ["fr", "en"],
   "defaultLanguage": "fr"
  },
- "sources": {
-  "api-achievements": {"type": "API", "url": "https://api.guildwars2.com/v2/achievements", "checked": "2026-12-10"}
+ "validations": {
+  "api-counter": {"type": "API", "endpoint": "/v2/account/achievements", "scope": "ACCOUNT", "absent": "NOT_STARTED"}
  },
  "unlocks": {
   "hot": {"scope": "ACCOUNT", "verify": "MANUAL"},

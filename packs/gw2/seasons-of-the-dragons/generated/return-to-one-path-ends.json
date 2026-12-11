@@ -1,8 +1,18 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-294": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_One_Path_Ends",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-469": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/\"Where%27s_Balthazar\"",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -167,6 +177,15 @@
     {
      "objective": "ach-5821",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-473",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-469"
+     ]
     }
    ],
    "sources": [

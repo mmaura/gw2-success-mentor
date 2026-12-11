@@ -1,8 +1,23 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-308": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Champions",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-611": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Dragonstorm_(story)",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-598": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Champion%27s_End",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -550,6 +565,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-598",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-611"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-308"
@@ -573,6 +597,15 @@
     {
      "objective": "ach-6011",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "sotd-icebrood-5-done",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-598"
+     ]
     }
    ],
    "sources": [

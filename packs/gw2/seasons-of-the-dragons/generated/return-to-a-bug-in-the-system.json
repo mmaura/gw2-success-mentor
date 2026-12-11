@@ -1,8 +1,28 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-309": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_A_Bug_in_the_System",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-526": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Tracking_the_Scientist",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-525": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/The_Test_Subject",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-513": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/The_Charge",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -244,6 +264,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-525",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-526"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-309"
@@ -267,6 +296,15 @@
     {
      "objective": "ach-5953",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-521",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-525"
+     ]
     }
    ],
    "sources": [
@@ -317,6 +355,15 @@
     {
      "objective": "ach-5868",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-529",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-513"
+     ]
     }
    ],
    "sources": [

@@ -18,8 +18,8 @@
 | R13 | `[V]` | Une `EventOccurrence` est hors catalogue et référence exactement une `EventDefinition`. Un événement non identifié reste une `Observation` non classée jusqu'à son rattachement. Une occurrence `CANCELLED` n'est jamais planifiable. |
 | R14 | `[V]` | Une `Participation` ne prouve pas l'achèvement d'un objectif, sauf si une `ValidationRule` admet explicitement la preuve correspondante. |
 | R15 | `[V]` | Toute disponibilité, progression ou quantité inconnue reste `UNKNOWN`, jamais zéro, faux ou disponible. |
-| R16 | `[V]` | Des preuves contradictoires donnent `CONFLICTING` : l'évaluation reste indéterminée et aucune preuve n'est choisie automatiquement. Le recalcul suit une résolution explicite (Q09). |
+| R16 | `[V]` | Des preuves contradictoires donnent `CONFLICTING` : l'évaluation reste indéterminée et aucune preuve n'est choisie automatiquement. Le recalcul suit une résolution explicite (D65). |
 | R17 | `[V]` | Toute donnée GW2 vérifiable conserve source, provenance, fraîcheur et confiance (I4). Les succès sont recoupés entre API et wiki (D35). |
 | R18 | `[V]` | Un enregistrement à portée `CHARACTER` exige un personnage ; un enregistrement à portée `ACCOUNT` n'en exige pas. |
 | R19 | `[V]` | Les données partielles sont permises : action sans lieu ni cooldown, preuve sans exécution, occurrence annulée conservée. Une valeur inconnue vaut mieux qu'une valeur inventée. |
-| R20 | `[V]` | Les observations identiques issues de synchronisations successives sont dédupliquables. Les changements de valeur ou de provenance restent distinguables (Q05). |
+| R20 | `[V]` | Les observations identiques issues de synchronisations successives sont dédupliquables. Les changements de valeur ou de provenance restent distinguables (D65). |

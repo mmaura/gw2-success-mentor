@@ -12,6 +12,23 @@ def leaves(node: Any) -> list[str]:
     return [x for group in node.values() for child in group for x in leaves(child)]
 
 
+def cycles(links: dict[str, list[str]]) -> list[list[str]]:
+    """Un chemin par cycle rencontré."""
+    out: list[list[str]] = []
+    done: set[str] = set()
+
+    def visit(x: str, path: list[str]) -> None:
+        if x in path:
+            out.append([*path[path.index(x):], x])
+        elif x not in done:
+            for y in links.get(x, []):
+                visit(y, [*path, x])
+            done.add(x)
+    for x in links:
+        visit(x, [])
+    return out
+
+
 def check(pack: dict[str, Any], texts: dict[str, dict[str, str]], api: dict[int, dict], waypoints: set[int]) -> list[str]:
     e: list[str] = []
 
@@ -29,6 +46,7 @@ def check(pack: dict[str, Any], texts: dict[str, dict[str, str]], api: dict[int,
             e.append(f"{oid} : nom différent de l'API")
         if [t["count"] for t in real["tiers"]] != o["tiers"]:
             e.append(f"{oid} : paliers différents de l'API")
+        ref("validations", o["validation"], oid)
         members = o.get("members", [])
         for m in members:
             ref("objectives", m, oid)
@@ -68,6 +86,12 @@ def check(pack: dict[str, Any], texts: dict[str, dict[str, str]], api: dict[int,
         for kind in ("location", "event"):
             if kind in a:
                 ref(kind + "s", a[kind], aid)
+        for u in a.get("unlocks", []):
+            ref("unlocks", u["unlock"], aid)
+            if not u.get("sources"):  # R17
+                e.append(f"{aid} : déblocage sans source")
+            for s in u.get("sources", []):
+                ref("sources", s, aid)
         if not a["sources"]:
             e.append(f"{aid} : sans source")
     for kind in ("actions", "unlocks", "locations", "events"):
@@ -90,6 +114,14 @@ def check(pack: dict[str, Any], texts: dict[str, dict[str, str]], api: dict[int,
             visit(y, [*path, x])
     for x in pack["objectives"]:
         visit(x, [])
+
+    # Prérequis (R12) : accès exigé → actions qui l'ouvrent ; objectif exigé → ses membres et les actions qui y mènent.
+    links: dict[str, list[str]] = {f"action:{i}": leaves(a["conditions"]) for i, a in pack["actions"].items()}
+    links |= {f"objective:{i}": [f"objective:{m}" for m in o.get("members", [])] for i, o in pack["objectives"].items()}
+    for i, a in pack["actions"].items():
+        for target in [f"unlock:{u['unlock']}" for u in a.get("unlocks", [])] + sorted({f"objective:{c['objective']}" for c in a["contributes"]}):
+            links.setdefault(target, []).append(f"action:{i}")
+    e += [f"cycle de prérequis : {' → '.join(c)}" for c in cycles(links)]
 
     want = {f"{k}.{i}.title" for k in ("unlocks", "events", "actions") for i in pack[k]}
     want |= {f"events.{i}.trigger" for i, v in pack["events"].items() if v["availability"] == "VARIABLE"}

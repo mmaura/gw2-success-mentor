@@ -1,8 +1,23 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-295": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Echoes_of_the_Past_and_Tangled_Paths",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-387": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Tracking_the_Aspect_Masters",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-383": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Caithe%27s_Reconnaissance_Squad",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -192,6 +207,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-385",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-387"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-295"
@@ -238,6 +262,15 @@
     {
      "objective": "ach-5784",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-380",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-383"
+     ]
     }
    ],
    "sources": [

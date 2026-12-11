@@ -1,8 +1,18 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-290": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Rising_Flames",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-444": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Dragon_Vigil",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -210,6 +220,15 @@
     {
      "objective": "ach-5716",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-453",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-444"
+     ]
     }
    ],
    "sources": [

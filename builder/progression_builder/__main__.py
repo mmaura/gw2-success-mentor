@@ -90,10 +90,15 @@ def main(argv: list[str]) -> int:
         waypoints: set[int] = set()
         for m in {x["map"] for x in pack["locations"].values()}:
             waypoints |= {w["id"] for w in waypoints_of(gen.maps.detail(m))}
+        # Contenu manuel compris : seul le propriétaire peut déclarer le pack vérifié pour une version du jeu.
+        build = src.api("/v2/build")["id"] if args.max_age is not None and not args.offline else None
         api = src.api_ids("/v2/achievements", [o["api"] for o in pack["objectives"].values()])
     except (SourceError, ValueError) as error:
         print(f"échec : {error}", file=sys.stderr)
         return 1
+    if args.max_age is not None and not args.offline and build != pack["pack"]["gameBuild"]:
+        print(f"attention : le jeu est en version {build}, le pack est vérifié pour {pack['pack']['gameBuild']} (D45) ; "
+              "changer gameBuild dans pack.json après relecture du contenu manuel")
     texts = {l: {**out.texts.get(l, {}), **load(root / f"texts/{l}.json")} for l in pack["pack"]["languages"]}
     errors = out.errors + check(pack, texts, api, waypoints)
     rep = report(out, {i: a["name"] for i, a in gen.ach["en"].items()})

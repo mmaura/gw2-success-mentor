@@ -17,7 +17,7 @@ Occurrence temporelle d'une `EventDefinition`, hors catalogue (R13).
 Attributs : statut (`PLANNED`, `OBSERVED`, `CANCELLED`), dates planifiées et/ou observées, provenance, fraîcheur, confiance.
 
 ## Participation
-Relie un compte ou un personnage à une occurrence. Elle porte un statut et peut référencer des observations ou preuves. Elle ne vaut pas validation (R14). États détaillés : Q07.
+Relie un compte ou un personnage à une occurrence. Elle porte un statut et peut référencer des observations ou preuves. Elle ne vaut pas validation (R14). Hors du premier périmètre (D65).
 
 ## ActionPlan
 Action proposée ou planifiée, non commencée.
@@ -25,7 +25,7 @@ Attributs : action, statut de planification, horaire éventuel, occurrence éven
 
 ## ActionExecution
 Action effectivement commencée ou réalisée (R04).
-- États : `STARTED`, `COMPLETED`, `FAILED`, `ABANDONED` (détail : Q07).
+- États : `STARTED`, `COMPLETED`, `ABANDONED` (D65).
 - Attributs : action, état, dates, quantité réalisée, compte, personnage (obligatoire si la portée d'exécution est `CHARACTER`), plan d'origine éventuel, provenance, confiance.
 
 ## EffectRealization
@@ -57,7 +57,7 @@ Information constatée, sans affirmation de cause ni de capacité à valider.
 Les preuves admises sont la référence pour établir l'état d'un objectif.
 
 ## ObjectiveState
-Projection, pour un objectif ou un palier et un sujet donnés, calculée à partir des preuves admises (stockage : Q04).
+Projection, pour un objectif ou un palier et un sujet donnés, calculée à partir des preuves admises (jamais stockée : D65).
 - Attributs : progression connue, cible, statut, preuves retenues, date de calcul.
 - Statut, selon l'expression d'achèvement (R10) : `TRUE` → `ACHIEVED`, `FALSE` → `INCOMPLETE`, `UNKNOWN` → `UNKNOWN`.
 - Une matérialisation ne remplace jamais les preuves et n'empêche jamais le recalcul. L'absence de preuve n'est pas une progression nulle (R15).

@@ -1,8 +1,33 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-286": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Seeds_of_Truth_and_Point_of_No_Return",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-389": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Meeting_the_Asura",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-390": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/No_Refuge",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-391": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Arcana_Obscura",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-392": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Pact_Assaulted",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -215,6 +240,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-390",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-389"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-286"
@@ -237,6 +271,15 @@
     {
      "objective": "ach-5754",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-391",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-390"
+     ]
     }
    ],
    "sources": [
@@ -263,6 +306,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-392",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-391"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-286"
@@ -285,6 +337,15 @@
     {
      "objective": "ach-5841",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-393",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-392"
+     ]
     }
    ],
    "sources": [

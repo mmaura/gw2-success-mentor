@@ -3,7 +3,7 @@
 **Mise à jour :** 2026-12-11
 
 ## Phase
-Phase 4 — moteur de planification, à concevoir (D60). Les phases 2 et 3 restent ouvertes (`TODO.md`).
+Phase 4 — moteur de planification, conçu (D62), à coder. Les phases 2 et 3 restent ouvertes (`TODO.md`).
 
 ## Acquis
 - Modèle conceptuel validé : `model/` (D40). Format des packs : D41, D43.
@@ -12,13 +12,11 @@ Phase 4 — moteur de planification, à concevoir (D60). Les phases 2 et 3 reste
 - Modèle des sources : `exploration/sources.md` (D59).
 
 ## Prochaine étape
-Soumettre la conception du moteur, **sans code** : ce qu'il calcule, comment il choisit la prochaine action, ce qu'il explique.
-1. Trancher les questions reportées en phase 4 : Q04–Q07, Q09 ; puis Q11 (techno du moteur) et Q15.
-2. S'appuyer sur le pack *Saisons des dragons* comme cas d'essai.
+Coder le moteur selon `ENGINE.md` (D62).
+Écrire `engine/` : état et classes d'action, puis choix, puis explications. Entrée : `dist/packs/<id>.json` (`python3 -m progression_builder.compile`).
 
-À savoir pour la conception :
+À savoir :
 - **Aucune durée estimée** dans le pack ; une estimation non sourcée relève de I4.
-- **Nombreux accès `MANUAL`** : environ 70 étapes d'histoire à confirmer par le joueur ; vérification par l'API non étudiée.
+- **Nombreux accès `MANUAL`** : 77 étapes d'histoire, dont 44 ouvertes par une autre action du pack (`unlocks`) ; les autres à confirmer par le joueur ; vérification par l'API non étudiée.
 - **54 actions incomplètes** (`generated/REVIEW.md`) ; certaines n'ont pas de lieu.
-- Contenu lu = fichiers manuels + générés, le manuel l'emporte (`load_manual` et `merge`, `builder/progression_builder/__main__.py`) ; pas encore de pack compilé (D41).
 - Objets légendaires : bases prêtes, mais modèle non étendu (Q30–Q33).

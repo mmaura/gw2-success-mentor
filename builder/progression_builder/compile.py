@@ -1,0 +1,126 @@
+"""Compilation des packs (D41) : python3 -m progression_builder.compile [--offline]
+
+Réunit manuel et généré, contrôle, ajoute les noms du jeu (D43), écrit `dist/packs/<id>.json` et `dist/manifest.json`.
+Toujours tous les packs ; si un pack est en erreur, rien n'est écrit.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from .__main__ import ROOT, load, load_manual, merge
+from .check import check
+from .generate import Output
+from .sources import SourceError, Sources
+from .wrappers.maps import Maps, waypoints_of
+
+FORMAT = 1
+
+
+class CompileError(Exception):
+    """Pack refusé ; un message par argument."""
+
+
+def read(root: Path) -> tuple[dict[str, Any], dict[str, dict[str, str]]]:
+    """Pack et textes tels qu'ils sont sur le disque."""
+    files = {f.name: load(f) for f in sorted((root / "generated").glob("*.json"))}
+    pack = merge(load_manual(root), Output(files=files))
+    texts = {}
+    for lang in pack["pack"]["languages"]:
+        made = root / f"generated/texts/{lang}.json"
+        texts[lang] = {**(load(made) if made.exists() else {}), **load(root / f"texts/{lang}.json")}
+    return pack, texts
+
+
+def assemble(pack: dict[str, Any], texts: dict[str, dict[str, str]], achievements: dict[str, dict[int, dict]],
+             maps: dict[str, dict[int, dict]]) -> dict[str, Any]:
+    """Pack complet et autonome. `achievements` et `maps` : langue, puis identifiant, vers la réponse de l'API."""
+    languages, default = pack["pack"]["languages"], pack["pack"]["defaultLanguage"]
+    used = sorted({x["map"] for x in pack["locations"].values()})
+    wanted = {w for x in pack["locations"].values() for w in x["waypoints"]}
+    found: dict[str, dict[int, tuple[int, dict]]] = {
+        l: {w["id"]: (m, w) for m in used for w in waypoints_of(maps[l][m]) if w["id"] in wanted} for l in languages}
+    out = {"format": FORMAT, **{k: v for k, v in pack.items() if k != "format"}}
+    out["maps"] = used
+    out["waypoints"] = {str(i): {"map": m, "coord": w["coord"], "code": w["chat_link"]} for i, (m, w) in found[default].items()}
+    out["texts"], errors = {}, []
+    for l in languages:
+        names = {f"objectives.{i}.title": achievements[l][o["api"]]["name"] for i, o in pack["objectives"].items()}
+        names |= {f"maps.{m}.title": maps[l][m]["name"] for m in used}
+        names |= {f"waypoints.{i}.title": found[l][i][1]["name"] if i in found[l] else "" for i in sorted(wanted)}
+        errors += [f"{l} : nom absent de l'API pour {k}" for k, v in names.items() if not v.strip()]
+        out["texts"][l] = {**texts[l], **names}
+    if errors:
+        raise CompileError(*errors)
+    return out
+
+
+def encode(data: Any) -> bytes:
+    """Toujours identique pour un même contenu : aucune date, clés triées."""
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()
+
+
+def entry(pack: dict[str, Any], body: bytes) -> dict[str, Any]:
+    about = pack["pack"]
+    return {**about, "file": f"packs/{about['id']}.json", "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+
+
+def compile_pack(root: Path, src: Sources, maps: Maps) -> dict[str, Any]:
+    pack, texts = read(root)
+    about = pack["pack"]
+    if about["id"] != root.name:
+        raise CompileError(f"identifiant « {about['id']} » différent du dossier « {root.name} »")
+    if about["defaultLanguage"] not in about["languages"]:
+        raise CompileError("langue par défaut non déclarée")
+    ids = [o["api"] for o in pack["objectives"].values()]
+    used = sorted({x["map"] for x in pack["locations"].values()})
+    if unknown := [m for m in used if m not in maps.by_id]:
+        raise CompileError(f"cartes absentes de l'API : {unknown}")
+    achievements = {l: src.api_ids("/v2/achievements", ids, l) for l in {*about["languages"], "en"}}
+    details = {l: {m: src.map_detail(maps.by_id[m], l) for m in used} for l in about["languages"]}
+    if unknown := [m for m in used if details[about["defaultLanguage"]][m] is None]:
+        raise CompileError(f"cartes sans détail dans l'API : {unknown}")
+    waypoints = {w["id"] for d in details[about["defaultLanguage"]].values() for w in waypoints_of(d)}
+    if errors := check(pack, texts, achievements["en"], waypoints):
+        raise CompileError(*errors)
+    return assemble(pack, texts, achievements, details)
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="progression_builder.compile")
+    parser.add_argument("--out", type=Path, default=ROOT / "dist")
+    parser.add_argument("--cache", type=Path, default=ROOT / "samples/builder")
+    parser.add_argument("--max-age", type=int, help="revérifier les données plus vieilles que ce nombre de jours")
+    parser.add_argument("--budget", type=int, default=200, help="nombre maximal de requêtes")
+    parser.add_argument("--offline", action="store_true", help="n'utiliser que le cache")
+    args = parser.parse_args(argv)
+    roots = sorted(p.parent for p in (ROOT / "packs").glob("*/*/pack.json"))
+    made: list[tuple[dict[str, Any], bytes]] = []
+    current: Path | None = None
+    try:
+        src = Sources(args.cache, args.max_age, args.offline, args.budget)
+        maps = Maps(src)
+        for current in roots:
+            pack = compile_pack(current.resolve(), src, maps)
+            made.append((pack, encode(pack)))
+        entries = sorted((entry(p, b) for p, b in made), key=lambda e: e["id"])
+        if len({e["id"] for e in entries}) != len(entries):
+            raise CompileError("deux packs portent le même identifiant")
+    except (CompileError, SourceError, ValueError, OSError) as error:
+        print(f"échec ({current.name if current else 'sources'}) :", *(error.args or (error,)), sep="\n  ", file=sys.stderr)
+        return 1
+    # Le manifeste en dernier : il ne désigne jamais un fichier absent.
+    (args.out / "packs").mkdir(parents=True, exist_ok=True)
+    for (_, body), e in ((x, entry(*x)) for x in made):
+        (args.out / e["file"]).write_bytes(body)
+        print(f"{e['id']} {e['version']} : {e['bytes']} octets, {src.downloads} téléchargement(s)")
+    (args.out / "manifest.json").write_bytes(encode({"format": FORMAT, "packs": entries}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

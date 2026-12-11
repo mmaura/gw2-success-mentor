@@ -1,8 +1,18 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-305": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_No_Quarter",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-575": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Turnabout",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -261,6 +271,15 @@
     {
      "objective": "ach-6001",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-576",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-575"
+     ]
     }
    ],
    "sources": [

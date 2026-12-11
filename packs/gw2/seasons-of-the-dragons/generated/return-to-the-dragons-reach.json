@@ -1,8 +1,23 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-292": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_The_Dragon%27s_Reach",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-373": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Plan_of_Attack",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-378": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Party_Politics",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -212,6 +227,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-378",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-373"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-292"
@@ -234,6 +258,15 @@
     {
      "objective": "ach-5733",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-377",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-378"
+     ]
     }
    ],
    "sources": [

@@ -1,8 +1,18 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-302": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Jormag_Rising",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-580": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/One_Charr,_One_Dragon,_One_Champion",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -323,6 +333,15 @@
     {
      "objective": "ach-5940",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-595",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-580"
+     ]
     }
    ],
    "sources": [

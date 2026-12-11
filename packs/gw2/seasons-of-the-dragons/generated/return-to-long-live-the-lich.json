@@ -1,8 +1,23 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-300": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Long_Live_the_Lich",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-529": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Seized",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-532": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Be_My_Guest",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -209,6 +224,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-527",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-529"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-300"
@@ -257,6 +281,15 @@
     {
      "objective": "ach-6021",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-537",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-532"
+     ]
     }
    ],
    "sources": [

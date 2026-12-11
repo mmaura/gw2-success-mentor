@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from . import wikitext
-from .sources import Sources
+from .sources import API, Sources
 from .wrappers import timers, wiki_pages
 from .wrappers.achievements import Achievements
 from .wrappers.maps import Maps, waypoints_of
@@ -17,6 +17,7 @@ from .wrappers.stories import Stories
 from .wrappers.timers import Timers, cycle_of
 from .wrappers.wiki_achievements import WikiAchievements
 from .wrappers.wiki_pages import WikiPages
+from .wrappers.wiki_stories import WikiStories
 
 SCHEDULE = "horaire ou déclenchement"
 
@@ -95,10 +96,19 @@ class Generator:
         self.pages.load([c["name"] for c in chosen])
         self.pages.load([p for r in self.rows.values() if (p := self._page(r))] + self.zone_names)
         self._index_places()
+        self._index_steps()
         self.in_pack = {f"ach-{i}" for i in every} | set(self.manual["objectives"])
         for c in chosen:
             self._category(c, listing[c["id"]])
+        self._date_sources()
         return self.out
+
+    def _date_sources(self) -> None:
+        """Les sources de l'API regroupent plusieurs requêtes : la plus ancienne fait foi."""
+        for doc in self.out.files.values():
+            for s in doc["sources"].values():
+                if s["type"] == "API":
+                    s["checked"] = self.src.oldest(s["url"])
 
     def _page(self, row: dict[str, str]) -> str | None:
         page = row.get("page", "")
@@ -133,6 +143,33 @@ class Generator:
                 if all(n in stories for n in names):
                     self.zone_episodes[zone] = [stories[n] for n in names]
 
+    def _index_steps(self) -> None:
+        """Étapes du pack et leur suivante ; un passage d'une saison à l'autre n'est pas retenu."""
+        wanted: dict[int, list[str]] = {int(q): [] for q in self.config["steps"]}
+        for i in self.ach["en"]:
+            row = self.rows.get(i, {})
+            if quest := self._quest(i, row):
+                wanted.setdefault(quest, []).extend([p] if (p := self._page(row)) else [])
+        for quest, titles in wanted.items():
+            name = self.stories.quests["en"][quest]["name"]
+            titles += [t for t in (name, f"{name} (story)", f"{name} ({self.stories.season_of(quest)['name']})") if t not in titles]
+        self.steps = WikiStories(self.pages, wanted)
+        self.next_step = {q: n for q, n in self.steps.following().items()
+                          if self.stories.season_of(q)["id"] == self.stories.season_of(n)["id"]}
+
+    def _step_key(self, quest: int) -> str:
+        return self.config["steps"].get(str(quest), f"quest-{quest}")
+
+    def _unlocks(self, quest: int) -> list[dict[str, Any]]:
+        """Accès ouverts en terminant une étape d'histoire."""
+        keys = [self._step_key(self.next_step[quest])] if quest in self.next_step else []
+        keys += self.config["completes"].get(str(quest), [])
+        if not keys:
+            return []
+        source = f"wiki-step-{quest}"
+        self.doc["sources"][source] = self._page_source(self.steps.steps[quest][0])
+        return [{"unlock": k, "confidence": "PROBABLE", "sources": [source]} for k in keys]
+
     def _timer(self, row: dict[str, str]) -> tuple[dict, set[int]] | None:
         """Horaire publié pour la page du succès, sinon pour le méta-événement dont elle fait partie."""
         page = self._page(row) or ""
@@ -147,7 +184,7 @@ class Generator:
         event: dict[str, Any] = {"location": action["location"]}
         if timer := self._timer(row):
             event |= {"availability": "RECURRING", "confidence": "PROBABLE", "cycle": cycle_of(timer[0]["sequences"], timer[1]), "sources": ["wiki-timer"]}
-            self.doc["sources"]["wiki-timer"] = {"type": "DOCUMENTATION", "url": timers.PAGE, "checked": self.config["checked"]}
+            self.doc["sources"]["wiki-timer"] = {"type": "DOCUMENTATION", "url": timers.PAGE, "checked": self.src.url_dates[timers.URL]}
         else:
             box = self.pages.box(page, "Event") or {}
             before = " / ".join(x for x in (wikitext.plain_link(x) for x in box.get("previous", "").split(";")) if x)
@@ -170,7 +207,7 @@ class Generator:
         return True
 
     def _page_source(self, page: str) -> dict[str, str]:
-        return {"type": "DOCUMENTATION", "url": wiki_pages.url(page), "checked": self.config["checked"]}
+        return {"type": "DOCUMENTATION", "url": wiki_pages.url(page), "checked": self.src.page_dates[page]}
 
     def _page_box(self, row: dict[str, str]) -> dict[str, str]:
         return self.pages.box(self._page(row)) or {}
@@ -209,7 +246,7 @@ class Generator:
                 self.out.errors.append(f"{title} : nom de {i} différent ({rows[i].get('name')} / {self.ach['en'][i]['name']})")
         self.source = f"wiki-return-{category['id']}"
         self.doc: dict[str, dict] = {
-            "sources": {self.source: self._page_source(title)},
+            "sources": {"api-achievements": {"type": "API", "url": f"{API}/v2/achievements"}, self.source: self._page_source(title)},
             "unlocks": {}, "locations": {}, "events": {}, "objectives": {}, "actions": {}}
         box = self.pages.box(title, "Achievement category")
         self.access = wikitext.requires(box)
@@ -291,7 +328,7 @@ class Generator:
         points = waypoints_of(detail)
         key = f"map-{info['id']}"
         self.doc["locations"].setdefault(key, {"kind": "ZONE", "map": info["id"], "waypoints": [w["id"] for w in points], "sources": ["api-maps"]})
-        self.doc["sources"]["api-maps"] = {"type": "API", "url": "https://api.guildwars2.com/v2/continents", "checked": self.config["checked"]}
+        self.doc["sources"]["api-maps"] = {"type": "API", "url": f"{API}/v2/continents"}  # daté par _date_sources
         return key, points
 
     def _action(self, i: int, row: dict[str, str], quest: int | None) -> None:
@@ -301,8 +338,10 @@ class Generator:
         kind, gaps = ("STORY", ()) if quest is not None else classify(a["name"])
         action: dict[str, Any] = {"type": kind, "scope": "CHARACTER", "repeat": UNLIMITED}
         if quest:
+            if quest not in self.steps.steps:
+                gaps += ("enchaînement de l'étape",)
             conditions = self._access(self.access, [self.stories.quests["en"][quest]["story"]], None, key)
-            conditions.append(self._unlock(f"quest-{quest}", "CHARACTER", "MANUAL", {
+            conditions.append(self._unlock(self._step_key(quest), "CHARACTER", "MANUAL", {
                 "fr": f"Étape « {self.stories.quests['fr'][quest]['name']} » accessible",
                 "en": f"“{self.stories.quests['en'][quest]['name']}” step available"}))
         else:
@@ -329,6 +368,8 @@ class Generator:
             action["contributes"] = [{**base, "element": {"index": n, **{k: b[v] for k, v in (("item", "id"), ("text", "text")) if v in b}}} for n, b in enumerate(bits)]
         else:
             action["contributes"] = [base]
+        if quest and (unlocks := self._unlocks(quest)):
+            action["unlocks"] = unlocks
         action["sources"] = ["api-achievements", self.source]
         if quest is None:
             place = self._place(key, zone, row)

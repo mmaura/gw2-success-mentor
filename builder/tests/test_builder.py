@@ -1,15 +1,18 @@
 """python3 -m unittest discover -s tests (depuis builder/). Les tests du pack exigent le cache local."""
 import copy
+import hashlib
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from progression_builder import __main__ as cli
+from progression_builder import compile as packer
 from progression_builder import wikitext
 from progression_builder.base import match_rows
 from progression_builder.wrappers import wiki_tables
-from progression_builder.check import KINDS, check
+from progression_builder.check import KINDS, check, cycles
 from progression_builder.generate import Generator, Output, classify, fill_count, nearest
 from progression_builder.wrappers.wiki_achievements import WikiAchievements
 from progression_builder.objects import complete
@@ -17,7 +20,9 @@ from progression_builder.wrappers.wiki_recipes import parse as parse_forge
 from progression_builder.wrappers.wiki_rewards import parse as parse_reward
 from progression_builder.wrappers.recipes import simplify
 from progression_builder.wrappers.timers import cycle_of
-from progression_builder.sources import SourceError, Sources
+from progression_builder.wrappers.wiki_pages import WikiPages
+from progression_builder.wrappers.wiki_stories import WikiStories
+from progression_builder.sources import Missing, SourceError, Sources
 
 CONFIG = cli.load(cli.ROOT / "builder/config/seasons-of-the-dragons.json")
 CACHE = cli.ROOT / "samples/builder"
@@ -60,6 +65,21 @@ class Units(unittest.TestCase):
         seq = {"partial": [{"r": 0, "d": 10}], "pattern": [{"r": 2, "d": 15}, {"r": 3, "d": 5}, {"r": 0, "d": 100}]}
         self.assertEqual(cycle_of(seq, {2, 3}), {"lead": [{"open": False, "minutes": 10}],
                                                   "pattern": [{"open": True, "minutes": 20}, {"open": False, "minutes": 100}]})
+
+    def test_story_steps(self):
+        """Un lien ne compte que s'il est réciproque ; une fiche d'un autre ID est écartée."""
+        def page(i, prev, following):
+            return f"{{{{Story infobox\n| id = {i}\n| prev = {prev}\n| next = {following}\n}}}}"
+        pages = WikiPages(None)
+        pages.load = lambda titles: None
+        pages.texts = {"A": page(1, "", "B"), "B": page(2, "A", "C"), "C": page(3, "X", ""), "D": page(9, "C", "")}
+        steps = WikiStories(pages, {1: ["absent", "A"], 2: ["B"], 3: ["C"], 4: ["D"]})
+        self.assertEqual(sorted(steps.steps), [1, 2, 3])
+        self.assertEqual(steps.following(), {1: 2})
+
+    def test_cycles(self):
+        self.assertEqual(cycles({"a": ["b"], "b": ["c"], "c": []}), [])
+        self.assertEqual(cycles({"a": ["b"], "b": ["c"], "c": ["b"]}), [["b", "c", "b"]])
 
     def test_wiki_objectives(self):
         w = WikiAchievements.__new__(WikiAchievements)
@@ -158,6 +178,43 @@ class Units(unittest.TestCase):
             s.wiki(["A", "B"])
             self.assertEqual(asked, [("info", []), ("revisions", [])])
 
+    def test_vanished_data_is_kept(self):
+        """Une donnée connue qui disparaît arrête tout au lieu d'être effacée."""
+        with tempfile.TemporaryDirectory() as d:
+            s = Sources(Path(d), max_age=7)
+            s._download = lambda url: {"x": 1}
+            self.assertEqual(s.get("u"), {"x": 1})
+            path = s._path("", "u")
+            path.write_text(json.dumps({**json.loads(path.read_text()), "fetched": "2020-01-01"}))
+            before = path.read_text()
+            s._download = lambda url: None
+            with self.assertRaises(SourceError) as caught:
+                s.get("u")
+            self.assertNotIsInstance(caught.exception, Missing)
+            self.assertEqual(path.read_text(), before)
+            with self.assertRaises(Missing):  # jamais connue : simple absence
+                s.get("v")
+
+    def test_vanished_page_is_kept(self):
+        answers = {"supprimée": lambda t: {x: (x, {"missing": True}) for x in t}, "sans texte": lambda t: {}}
+        for name, answer in answers.items():
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                s = Sources(Path(d), max_age=7)
+                s.save_page("A", {"title": "A", "page": "A", "revision": 5, "checked": "2020-01-01", "text": "ancien"})
+                s._wiki_query = lambda titles, params: ({t: (t, {"lastrevid": 6}) for t in titles}
+                                                        if params["prop"] == "info" else answer(titles))
+                with self.assertRaises(SourceError):
+                    s.wiki(["A"])
+                self.assertEqual(s._page("A")["text"], "ancien")
+
+    def test_dates(self):
+        with tempfile.TemporaryDirectory() as d:
+            s = Sources(Path(d))
+            for url, day in (("a/1", "2026-01-02"), ("a/2", "2026-01-01"), ("b", "2025-01-01")):
+                s._path("", url).write_text(json.dumps({"url": url, "fetched": day, "data": {}}))
+                s.get(url)
+            self.assertEqual(s.oldest("a/"), "2026-01-01")
+
     def test_offline(self):
         with tempfile.TemporaryDirectory() as d, self.assertRaises(SourceError):
             Sources(Path(d), offline=True).api("/v2/maps")
@@ -193,6 +250,14 @@ class Reference(unittest.TestCase):
             for key, a in d["actions"].items():
                 self.assertTrue(a["conditions"]["all"], key)
 
+    def test_story_unlocks(self):
+        """Une étape ouvre la suivante : identique à ce qui a été écrit à la main."""
+        made = {i: a for d in self.out.files.values() for i, a in d["actions"].items()}
+        opened = lambda a: [u["unlock"] for u in a.get("unlocks", [])]
+        for generated, manual in (("gen-5834", "oots-story-rata-novus"), ("gen-5732", "oots-story-shadows-deeds"),
+                                  ("gen-5771", "oots-story-confessors-stronghold"), ("gen-5882", "sii-story-voice")):
+            self.assertEqual(opened(made[generated]), opened(self.manual["actions"][manual]))
+
     def test_deterministic(self):
         again = Generator(Sources(CACHE, offline=True), CONFIG, {**self.manual, "objectives": {}, "actions": {}}).run()
         self.assertEqual(cli.dump(again.files), cli.dump(self.out.files))
@@ -202,9 +267,9 @@ class Reference(unittest.TestCase):
 class Check(unittest.TestCase):
     def setUp(self):
         self.api = {1: {"name": "A", "tiers": [{"count": 2}]}}
-        self.pack = {"pack": {"languages": ["fr"]}, "sources": {"s": {}}, "unlocks": {}, "events": {},
+        self.pack = {"pack": {"languages": ["fr"]}, "validations": {"v": {}}, "sources": {"s": {}}, "unlocks": {}, "events": {},
                      "locations": {"l": {"waypoints": [9]}},
-                     "objectives": {"ach-1": {"api": 1, "name": "A", "tiers": [2]}},
+                     "objectives": {"ach-1": {"api": 1, "name": "A", "tiers": [2], "validation": "v"}},
                      "actions": {"a": {"repeat": {"limit": "UNLIMITED"}, "conditions": {"all": []}, "location": "l",
                                        "contributes": [{"objective": "ach-1", "amount": 1}], "sources": ["s"]}}}
         self.texts = {"fr": {"actions.a.title": "x"}}
@@ -222,6 +287,10 @@ class Check(unittest.TestCase):
             "unlocks/x inconnu": lambda p: p["actions"]["a"].update(conditions={"all": [{"any": ["unlock:x"]}]}),
             "sans source": lambda p: p["actions"]["a"].update(sources=[]),
             "limite périodique": lambda p: p["actions"]["a"].update(repeat={"limit": "LIMITED"}),
+            "validations/x inconnu": lambda p: p["objectives"]["ach-1"].update(validation="x"),
+            "unlocks/u inconnu": lambda p: p["actions"]["a"].update(unlocks=[{"unlock": "u", "sources": ["s"]}]),
+            "déblocage sans source": lambda p: p["actions"]["a"].update(unlocks=[{"unlock": "u"}]),
+            "cycle de prérequis": lambda p: p["actions"]["a"].update(conditions={"all": ["objective:ach-1"]}),
             "cycle :": lambda p: p["objectives"]["ach-1"].update(members=["ach-1"], completion="ANY"),
         }
         for text, edit in cases.items():
@@ -229,6 +298,46 @@ class Check(unittest.TestCase):
                 p = copy.deepcopy(self.pack)
                 edit(p)
                 self.assertTrue(any(text in e for e in check(p, self.texts, self.api, {9})))
+
+
+class Compile(unittest.TestCase):
+    def setUp(self):
+        self.pack = {"format": 1, "pack": {"languages": ["fr"], "defaultLanguage": "fr"},
+                     "locations": {"l": {"map": 5, "waypoints": [9]}}, "objectives": {"ach-1": {"api": 1}}}
+        self.api = {"fr": {1: {"name": "Succès"}}}
+        self.maps = {"fr": {5: {"name": "Carte", "points_of_interest": {
+            "9": {"id": 9, "type": "waypoint", "name": "Point", "coord": [1, 2], "chat_link": "[&x]"},
+            "8": {"id": 8, "type": "waypoint", "name": "Inutile", "coord": [1, 2], "chat_link": "[&y]"}}}}}
+
+    def test_names(self):
+        out = packer.assemble(self.pack, {"fr": {"a": "b"}}, self.api, self.maps)
+        self.assertEqual(out["texts"]["fr"], {"a": "b", "objectives.ach-1.title": "Succès", "maps.5.title": "Carte", "waypoints.9.title": "Point"})
+        self.assertEqual(out["waypoints"], {"9": {"map": 5, "coord": [1, 2], "code": "[&x]"}})
+
+    def test_missing_name(self):
+        self.api["fr"][1]["name"] = " "
+        with self.assertRaises(packer.CompileError):
+            packer.assemble(self.pack, {"fr": {}}, self.api, self.maps)
+
+    def test_encode_ignores_key_order(self):
+        self.assertEqual(packer.encode({"a": 1, "b": 2}), packer.encode({"b": 2, "a": 1}))
+
+    @unittest.skipUnless(CACHE.exists(), "cache absent")
+    def test_real_pack(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(packer.main(["--offline", "--out", folder]), 0)
+            first = {p.name: p.read_bytes() for p in Path(folder).rglob("*.json")}
+            self.assertEqual(packer.main(["--offline", "--out", folder]), 0)
+            self.assertEqual(first, {p.name: p.read_bytes() for p in Path(folder).rglob("*.json")})
+            manifest = json.loads(first["manifest.json"])
+            for e in manifest["packs"]:
+                self.assertEqual(hashlib.sha256(first[f"{e['id']}.json"]).hexdigest(), e["sha256"])
+
+    @unittest.skipUnless(CACHE.exists(), "cache absent")
+    def test_error_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(packer, "check", return_value=["erreur"]):
+            self.assertEqual(packer.main(["--offline", "--out", folder]), 1)
+            self.assertEqual(list(Path(folder).iterdir()), [])
 
 
 if __name__ == "__main__":

@@ -21,6 +21,7 @@ Accès : D57, D58. Adresse limitée à environ 2 000 caractères (403 au-delà).
 | Ligne de succès | Modèle `Achievement table row`, sur 413 pages. Les trouver par `embeddedin`, jamais en devinant leur nom. |
 | Champ `objectives` | Deux sens : sous-succès (liens `#achievement<ID>`) ou lieux et événements à faire. Un ID absent de l'API se répare par le nom du lien. |
 | Fiches (infobox) | Lieu, coordonnées, `requires` (accès : `hot`, `lws3`…). `location` est souvent un secteur, à rapprocher de l'API. |
+| Étape d'histoire (`Story infobox`) | `id` = étape de l'API, sauf erreur (une page d'événement reprend l'`id` d'une étape) ; `prev` et `next` = étapes voisines. Lien retenu seulement s'il est réciproque et dans la même saison. |
 | Accès à une carte | Phrase régulière : « available via [[Living World Season N]] episode [[X]] (or [[Y]]) ». L'épisode d'un méta n'est pas toujours celui de sa carte. |
 | Tableaux | `Collection table row`, `Objectives table row`. Ordre du wiki = ordre de l'API dans 452 succès sur 496 ; `custombits` donne l'ordre sinon. Un nombre de lignes égal ne prouve rien. |
 | `Collection table` seul | Rempli depuis les pages d'objets (environ 445 collections, non lues). |

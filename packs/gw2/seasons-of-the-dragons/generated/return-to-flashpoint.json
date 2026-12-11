@@ -1,8 +1,18 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-287": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Flashpoint",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-464": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Heart_of_the_Volcano_(story)",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -214,6 +224,15 @@
     {
      "objective": "ach-5745",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-469",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-464"
+     ]
     }
    ],
    "sources": [

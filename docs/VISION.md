@@ -95,13 +95,7 @@ La valeur d'une activité dépend de la progression réelle qu'elle apporte sur 
 
 Les contraintes strictes sont séparées des préférences. Un événement à heure fixe est une contrainte ; préférer rester sur une carte est une préférence.
 
-`[P]` Fonction de coût : `C = αT + βD + γW + δR`, avec :
-- T : temps actif ;
-- D : déplacement ;
-- W : attente ;
-- R : risque de manquer un événement.
-
-Les coefficients sont configurables.
+Règles de choix : `ENGINE.md` §5 (D63).
 
 Estimations : temps actif, attente, durée calendaire et temps restant, sous forme de fourchettes avec niveau de confiance.
 

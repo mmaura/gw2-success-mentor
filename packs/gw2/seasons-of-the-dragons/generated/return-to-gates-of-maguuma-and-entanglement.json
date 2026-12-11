@@ -1,8 +1,28 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-291": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Gates_of_Maguuma_and_Entanglement",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-363": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Disturbance_in_Brisban_Wildlands",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-365": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Discovering_Scarlet%27s_Breakthrough",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-366": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/The_Concordia_Incident",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -222,6 +242,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-362",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-363"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-291"
@@ -294,6 +323,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-366",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-365"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-291"
@@ -316,6 +354,15 @@
     {
      "objective": "ach-5735",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-368",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-366"
+     ]
     }
    ],
    "sources": [

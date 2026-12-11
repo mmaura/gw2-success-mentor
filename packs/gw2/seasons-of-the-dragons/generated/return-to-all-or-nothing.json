@@ -1,8 +1,18 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-307": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_All_or_Nothing",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-542": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/The_Crystal_Dragon",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -361,6 +371,15 @@
     {
      "objective": "ach-5895",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-549",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-542"
+     ]
     }
    ],
    "sources": [

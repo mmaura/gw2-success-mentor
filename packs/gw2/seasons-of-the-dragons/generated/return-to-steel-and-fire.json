@@ -1,8 +1,23 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-301": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Steel_and_Fire",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-570": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Forging_Steel_(story)",
+   "checked": "2026-12-11"
+  },
+  "wiki-step-569": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Darkrime_Delves_(story)",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -177,6 +192,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-569",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-570"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-301"
@@ -200,6 +224,15 @@
     {
      "objective": "ach-5900",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-571",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-569"
+     ]
     }
    ],
    "sources": [

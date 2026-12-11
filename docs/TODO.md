@@ -14,5 +14,4 @@
 - [ ] Liste complète des événements de carte (Q35).
 
 ## Outils
-- [ ] Compilation du pack et `manifest.json` (D41).
 - [ ] Vérifier si l'API du compte permet de confirmer les étapes d'histoire aujourd'hui `MANUAL`.

@@ -1,8 +1,23 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-289": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_A_Crack_in_the_Ice",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-451": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/The_Bitter_Cold_(story)",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-446": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Frozen_Out",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -189,6 +204,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-446",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-451"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-289"
@@ -212,6 +236,15 @@
     {
      "objective": "ach-5736",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-456",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-446"
+     ]
     }
    ],
    "sources": [

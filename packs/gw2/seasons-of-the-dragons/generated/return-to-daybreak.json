@@ -1,8 +1,23 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-310": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Daybreak",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-504": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/The_Hero_of_Istan",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-508": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/The_First_City",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -385,6 +400,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-508",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-504"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-310"
@@ -408,6 +432,15 @@
     {
      "objective": "ach-6027",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-526",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-508"
+     ]
     }
    ],
    "sources": [

@@ -67,19 +67,18 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D59 | 2026-12-11 | Modèles des sources validés (D56) : succès ; fiches et tableaux d'éléments ; objets légendaires. | `exploration/sources.md` |
 | D60 | 2026-12-11 | Passage en phase 4 sans attendre la fin des phases 2 et 3 : d'abord la conception du moteur, soumise au propriétaire avant tout code. | ROADMAP, STATUS |
 | D61 | 2026-12-11 | Licence open source MIT pour le travail du projet ; contenus de tiers exclus (`NOTICE`). | `LICENSE`, `NOTICE` |
+| D62 | 2026-12-11 | Conception du moteur validée ; le code peut commencer (D60). | `ENGINE.md` |
+| D63 | 2026-12-11 | Tranche Q37 : prochaine action choisie par critères ordonnés, le lieu courant passant avant les événements des autres cartes. Remplace la fonction de coût proposée, non calculable sans durées ni distances sourcées. | `ENGINE.md` §5, I4 |
+| D64 | 2026-12-11 | Tranche Q38 et Q39. Une action dont la disponibilité est `UNKNOWN` (événement variable, limite non suivie) peut être proposée avec une réserve affichée. Un accès de portée compte se déduit de la progression d'un objectif qui l'exige ; le joueur peut corriger. Généralise D33. | `ENGINE.md` §3–4, R15 |
+| D65 | 2026-12-11 | Tranche Q04–Q07, Q09 : données du compte. Retire l'état d'exécution `FAILED`. | `ENGINE.md` §8 |
+| D66 | 2026-12-11 | Tranche Q15 et Q11 pour le moteur : TypeScript strict sans dépendance à l'exécution, module `engine/` indépendant ; recommandations non stockées ; OR-Tools écarté. | `ENGINE.md` §9 |
 
 ## Questions ouvertes
 
 | ID | Nature | Question | Contexte |
 |---|---|---|---|
-| Q04 |  | Reportée en phase 4 (D46). `ObjectiveState` : projection recalculée, matérialisée ou mixte ? | `model/personal.md` |
-| Q05 |  | Reportée en phase 4 (D46). Stratégie de déduplication et de conservation des observations. | R20 |
-| Q06 |  | Reportée en phase 4 (D46). Politique de fraîcheur des données du compte, dont les fausses contradictions entre relevés de dates différentes. | `model/logic.md`, D28 |
-| Q07 |  | Reportée en phase 4 (D46). États d'exécution et de participation nécessaires au premier périmètre. | `model/personal.md` |
-| Q09 |  | Reportée en phase 4 (D46). Mécanisme de déclaration et de traçabilité de la résolution des preuves contradictoires. | R16 |
-| Q11 | A | Validation des pistes technologiques. | `ARCHITECTURE.md` |
+| Q11 | A | Pistes technologiques restantes : client, stockage local, hébergement (moteur : D66). | `ARCHITECTURE.md` |
 | Q12 | F | Permissions API GW2 nécessaires : liste à confirmer à chaque nouveau périmètre ; `account` requis par tout `/v2/account/*`. Constats : `exploration/api-access.md` §3. | `ARCHITECTURE.md` |
-| Q15 | M | Frontières de modules, cycle de vie recommandation/exécution, données obsolètes, rétention des historiques. | `ARCHITECTURE.md` |
 | Q16 | A | Créer un `README.md` de présentation (absent du dépôt) ? | — |
 | Q25 | F, M | Reportée (D36). Objectifs périodiques (quotidien, hebdomadaire, annuel, répétable) : `RepeatPolicy` sur `Objective`, et `ObjectiveState` par période ? | `exploration/wintersday.md` |
 | Q26 | M | Reportée (D36). Composition comptant les achèvements successifs d'un objectif périodique (3266, 4487) : comment l'exprimer ? | `exploration/wintersday.md` |

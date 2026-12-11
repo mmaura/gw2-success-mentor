@@ -1,8 +1,28 @@
 {
  "sources": {
+  "api-achievements": {
+   "type": "API",
+   "url": "https://api.guildwars2.com/v2/achievements",
+   "checked": "2026-12-10"
+  },
   "wiki-return-299": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Bound_by_Blood",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-557": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Bad_Blood_(Bound_by_Blood)",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-556": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/Deeper_and_Deeper",
+   "checked": "2026-12-10"
+  },
+  "wiki-step-555": {
+   "type": "DOCUMENTATION",
+   "url": "https://wiki.guildwars2.com/wiki/A_Race_to_Arms",
    "checked": "2026-12-10"
   },
   "api-maps": {
@@ -433,6 +453,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-556",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-557"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-299"
@@ -458,6 +487,15 @@
      "amount": 1
     }
    ],
+   "unlocks": [
+    {
+     "unlock": "quest-555",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-556"
+     ]
+    }
+   ],
    "sources": [
     "api-achievements",
     "wiki-return-299"
@@ -481,6 +519,15 @@
     {
      "objective": "ach-5954",
      "amount": 1
+    }
+   ],
+   "unlocks": [
+    {
+     "unlock": "quest-562",
+     "confidence": "PROBABLE",
+     "sources": [
+      "wiki-step-555"
+     ]
     }
    ],
    "sources": [
