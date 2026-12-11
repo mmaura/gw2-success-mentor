@@ -6,6 +6,7 @@
   import { cardOf, name, requirementOf } from "../app/view.ts";
   import { t } from "../i18n/i18n.ts";
   import Icon from "./Icon.svelte";
+  import Story from "./Story.svelte";
   import Star from "./Star.svelte";
   import Links from "./Links.svelte";
 
@@ -71,6 +72,7 @@
               {/if}
             </div>
             <span class="quiet">{c.done ? t("codex.done") : c.progress}</span>
+            <Story {content} id={e.id} />
             <Links {content} id={e.id} />
             <Star {app} id={e.id} name={e.name} />
           </div>
@@ -82,7 +84,7 @@
               {#if requirementOf(content, e.id)}<p class="detail">{requirementOf(content, e.id)}</p>{/if}
               {#if members.length > 0}
                 <h3>{t("codex.members")}</h3>
-                <ul>{#each members as m (m)}{@const mc = cardOf(content, objectives, m)}<li class="element" class:done={mc.done}><Icon src={mc.icon} size={24} /><span>{mc.name}</span><span class="quiet">{mc.done ? t("codex.done") : mc.progress}</span></li>{/each}</ul>
+                <ul>{#each members as m (m)}{@const mc = cardOf(content, objectives, m)}<li class="element" class:done={mc.done}><Icon src={mc.icon} size={24} /><span>{mc.name}</span><Story {content} id={m} /><span class="quiet">{mc.done ? t("codex.done") : mc.progress}</span></li>{/each}</ul>
               {/if}
               {#if elements.length > 0}
                 <h3>{t("codex.elements")}</h3>

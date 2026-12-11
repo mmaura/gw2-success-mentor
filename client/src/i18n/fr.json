@@ -191,5 +191,6 @@
  "goal.prices": "Prix de l'hôtel des ventes relevés le {date}, taxe déduite. Les coffres ne sont pas comptés.",
  "money.gold": "{amount} po",
  "money.silver": "{amount} pa",
- "now.steps": "{n} étapes possibles ici"
+ "now.steps": "{n} étapes possibles ici",
+ "story": "À faire dans un épisode des chroniques"
 }

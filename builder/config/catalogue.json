@@ -13,6 +13,9 @@
   "237": "Festival Collections",
   "248": "Legacy PvP Seasons"
  },
+ "icons": {
+  "achievement_points": "6631174867B0D6BC62EE3B3BFF2669336DDAE4DA/866106"
+ },
  "saleFeePercent": 15,
  "periodicFlags": ["Daily", "Weekly", "Monthly", "Repeatable"]
 }

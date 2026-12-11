@@ -2,10 +2,12 @@
   import type { Recommendation } from "../../../engine/src/index.ts";
   import type { App } from "../app/app.svelte.ts";
   import type { Content } from "../app/content.ts";
-  import { cardOf, doubtTexts, eventOf, iconUrl, isMap, labelOf, lineagesOf, name, placeName, waypointsOf, whyTexts, worthText, type Waypoint } from "../app/view.ts";
+  import { cardOf, doubtTexts, eventOf, iconUrl, isMap, labelOf, lineagesOf, name, placeName, waypointsOf, whyTexts, type Waypoint } from "../app/view.ts";
   import { hour, t } from "../i18n/i18n.ts";
   import Choice from "./Choice.svelte";
   import Icon from "./Icon.svelte";
+  import Worth from "./Worth.svelte";
+  import Story from "./Story.svelte";
   import Star from "./Star.svelte";
   import Links from "./Links.svelte";
   import MapView from "./MapView.svelte";
@@ -55,6 +57,7 @@
       <div class="head">
         <Icon src={c.icon} size={cards.length > 2 ? 40 : 56} />
         <div><h1 class:small={cards.length > 2}>{c.name}</h1><span class="quiet">{c.progress}{c.category ? ` · ${c.category}` : ""}</span></div>
+        <Story {content} id={c.id} />
         <Links {content} id={c.id} />
         <Star {app} id={c.id} name={c.name} />
       </div>
@@ -65,7 +68,7 @@
       <p class="gold">★ {t("now.forFavorite", { objectives: next.state.favorites.map(title).join(", ") })}</p>
     {/if}
 
-    {#if result.goal && worth}<p class="gold">{worthText(result.goal.value, worth)}</p>{/if}
+    {#if result.goal && worth}<p class="gold"><Worth {content} goal={result.goal.value} {worth} /></p>{/if}
 
     {#if label.task}
       <div><h3>{t("now.task")}</h3><p class="task">{label.task}</p></div>

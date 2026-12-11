@@ -7,7 +7,6 @@ Les `.ts` sans `.svelte` se testent dans Node ; y mettre toute la logique.
 
 ### client/vite.config.ts
 Sert et copie `dist/` (données) sous `data/` ; écrit la CSP, seulement à la construction. Tout nouveau domaine contacté se déclare ici : accord du propriétaire requis.
-
 ### client/src/main.ts
 Monte `Root.svelte`.
 ### client/src/api/gw2.ts
@@ -30,7 +29,7 @@ Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `gesture(
 - Gros objets en `$state.raw`.
 
 ### client/src/app/view.ts
-`labelOf()` : succès, tâche, éléments manquants. `eventOf()` : événement et suite. `lineagesOf()` : métas parents. `cardOf()` : progression. `whyTexts()`, `doubtTexts()` : raisons en français ; `worthText()` : gain (D78). `iconOf()`, `waypointsOf()`, `searchIn()`, `plain()` (sans accents).
+`labelOf()` : succès, tâche, éléments manquants. `eventOf()` : événement et suite. `lineagesOf()` : métas parents. `cardOf()` : progression. `whyTexts()`, `doubtTexts()` : raisons en français ; `worthOf()` : gain (D78). `inStory()` : à faire dans un épisode ; `iconOf()`, `waypointsOf()`, `searchIn()`, `plain()` (sans accents).
 `wikiOf()`, `busOf()` : guides. `waypointsOf()` : `sorted` faux = position inconnue, aucun point mis en avant. `changeLine()` : ligne du journal.
 
 ### client/src/app/journal.ts
@@ -41,10 +40,8 @@ Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `gesture(
 
 ### client/src/app/codex.ts
 `entriesOf()` prépare les succès et leurs textes de recherche ; `search()` filtre et trie ; `treeOf()` : groupes et catégories ; `elementsOf()` : éléments obtenus.
-
 ### client/src/i18n/i18n.ts
 `t()` : texte, avec accord par `.one` et `.other` si `n` est donné ; clé ou valeur absente = erreur. `hour()`, `day()`.
-
 ### client/src/ui/Root.svelte
 Onglets, messages d'erreur, clé. `client/src/ui/style.css` : tous les styles.
 ### client/src/ui/Header.svelte
@@ -71,6 +68,10 @@ Icônes vers le wiki et Le Bus Magique.
 Carte : déplacement, zoom, agrandissement.
 ### client/src/ui/Icon.svelte
 Image officielle ; disparaît si elle ne charge pas.
+### client/src/ui/Story.svelte
+Icône de chronique d'un succès à faire dans un épisode.
+### client/src/ui/Worth.svelte
+Gain selon le but : chiffre et icône pour les points, texte pour l'or.
 ### client/src/ui/Star.svelte
 Étoile d'un succès.
 

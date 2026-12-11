@@ -16,4 +16,3 @@
 - [ ] Point de passage du Gardien délié, à vérifier en jeu : le plus proche à vol d'oiseau (2379) a remplacé celui choisi à la main (2367).
 - [ ] Planifier le relevé des prix à heures fixes (D78) : `compile --prices` est lancé à la main pour l'instant.
 - [ ] Liste complète des événements de carte (Q35).
-- [ ] Les succès a faire dans les épisodes doivent avoir une icone de chronique

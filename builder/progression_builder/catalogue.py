@@ -196,7 +196,7 @@ def build(src: Sources, records: list[dict[str, Any]], config: dict[str, Any], m
         if url := api.all()[o["api"]].get("icon"):
             o["icon"] = icon(url)
     files = {f["id"]: f["icon"] for f in src.api("/v2/files?ids=all")}
-    pack["icons"] = {k: icon(files[f"map_{k}"]) for k in ("waypoint", "special_event", "story")}
+    pack["icons"] = {k: icon(files[f"map_{k}"]) for k in ("waypoint", "special_event", "story")} | config["icons"]
     coins(pack, market(prices, rewards(src, pack, texts)), config["saleFeePercent"])
     pack["pricedAt"] = prices.oldest(f"{API}/v2/commerce/")
     for key, titles in wiki_links(records, WikiPages(src)).items():

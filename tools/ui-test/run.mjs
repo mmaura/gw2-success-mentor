@@ -55,7 +55,8 @@ try {
 
   await b.click("Points de succès");
   await pause(300);
-  expect("but : points, gain affiché", /(Rapporte|À la clé) ?:? \d+ points? de succès/.test(await b.text(".now")), await b.text(".now"));
+  expect("but : points, gain affiché", /(Rapporte|À la clé) ?:? \d+ points? de succès/.test(await b.run(`return document.querySelector(".now .worth")?.title ?? ""`)), await b.text(".now"));
+  expect("but : points, icône officielle", await b.run(`return Boolean(document.querySelector(".now .worth img")?.src.includes("/866106."))`));
   await shot("but");
   await b.click("Or");
   await pause(300);
@@ -148,6 +149,11 @@ try {
   const broken = await b.run(`return [...document.images].filter((x) => x.complete && !x.naturalWidth).length`);
   expect("icônes toutes lisibles", broken === 0, broken);
   await shot("codex");
+
+  await b.fill("#codex-search", "Pourparlers difficiles");
+  await pause(1500);
+  expect("codex : icône de chronique", await b.run(`return [...document.querySelectorAll(".entries > li")].some((x) => x.textContent.includes("Retour dans") && x.querySelector(".story img")?.naturalWidth > 0)`), await b.text(".entries"));
+  await shot("chronique");
 
   await b.run(`window.grown = 5`);
   await b.click("Relire");

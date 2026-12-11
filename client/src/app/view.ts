@@ -53,6 +53,18 @@ export function iconOf(content: Content, id: string): string | undefined {
   return ref === undefined ? undefined : iconUrl(ref);
 }
 
+const STORIES = new WeakMap<Content, Set<string>>();
+
+/** Succès à faire dans une étape d'histoire, d'après les guides. Sans guide, rien n'est affirmé. */
+export function inStory(content: Content, id: string): boolean {
+  let found = STORIES.get(content);
+  if (!found) {
+    found = new Set(Object.values(content.pack.actions).filter((a) => a.type === "STORY").flatMap((a) => a.contributes.map((c) => c.objective)));
+    STORIES.set(content, found);
+  }
+  return found.has(id);
+}
+
 /** Texte du jeu qui dit ce qu'il faut faire. */
 export const requirementOf = (content: Content, id: string): string | undefined => content.texts[`objectives.${id}.requirement`];
 
@@ -172,12 +184,13 @@ export function whyTexts(content: Content, p: Proposal): string[] {
 export const money = (copper: number): string =>
   copper >= 10_000 ? t("money.gold", { amount: amount(copper / 10_000) }) : t("money.silver", { amount: amount(copper / 100) });
 
-/** Ce que l'action rapporte selon le but ; « à la clé » si elle ne suffit pas à l'obtenir. */
-export function worthText(goal: string, { now, next }: Worth): string {
+/** Ce que l'action rapporte selon le but ; « à la clé » si elle ne suffit pas à l'obtenir. `short` se lit suivi de l'icône. */
+export function worthOf(goal: string, { now, next }: Worth): { text: string; short?: string } {
   const sure = goal === "points" ? now > 0 : now >= next;
   const value = sure ? now : next;
   const gain = goal === "points" ? t("goal.gain.points", { n: value }) : t("goal.gain.coins", { amount: money(value) });
-  return t(sure ? "goal.sure" : "goal.ahead", { gain });
+  const text = t(sure ? "goal.sure" : "goal.ahead", { gain });
+  return goal === "points" ? { text, short: sure ? String(value) : t("goal.ahead", { gain: value }) } : { text };
 }
 
 export const doubtTexts = (content: Content, p: Proposal): string[] =>

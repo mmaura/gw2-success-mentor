@@ -99,6 +99,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 progress::-webkit-progress-bar { background: #3a4353; }
 progress::-webkit-progress-value { background: var(--gold); }
 .entry { width: 100%; display: grid; gap: .4rem; }
+.choices .story, .story { flex: none; display: inline-flex; }
 .head > .links { display: grid; gap: .3rem; flex: none; }
 .links a { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1px solid #4a5568; border-radius: 8px; background: #2a313d; }
 .links a:hover { border-color: var(--gold); }
@@ -117,3 +118,5 @@ progress::-webkit-progress-value { background: var(--gold); }
 .tools button { width: 2.5rem; padding: 0; font-size: 1.2rem; }
 .legend { position: absolute; left: .5rem; bottom: .5rem; max-width: calc(100% - 1rem); padding: .15rem .5rem; border-radius: 6px; background: #14171dd9; font-size: .85rem; pointer-events: none; }
 body.locked { overflow: hidden; }
+.worth { display: inline-flex; align-items: center; }
+.worth img { margin: -.4rem -.1rem; }

@@ -11,7 +11,7 @@ Seul accès à l'extérieur : cache `samples/builder/`, pauses, plafond (D58). `
 `main()` écrit packs, catalogue et manifeste ; une erreur = rien d'écrit. `compile_pack()` : un guide, avec noms d'événements. `assemble()` : cartes, points de passage, textes.
 
 ### builder/progression_builder/catalogue.py
-Tous les succès visibles, sans guide. `assemble()` : succès et actions, pur et testé. `build()` : ordre, icônes, catégories. `rewards()` : noms des récompenses. `market()`, `coins()` : or (D78). `wiki_links()` : page du wiki par succès. Écartés d'office : `config/catalogue.json`.
+Tous les succès visibles, sans guide. `assemble()` : succès et actions, pur et testé. `build()` : ordre, icônes, catégories. `rewards()` : noms des récompenses. `market()`, `coins()` : or (D78). `wiki_links()` : page du wiki par succès. `config/catalogue.json` : écartés d'office, icônes absentes de l'API (référence : page `File:` du wiki officiel, ex. `File:AP.png`).
 
 ### builder/progression_builder/events.py
 `texts()` : nom officiel, événements précédents, méta, par langue. Page du wiki de chaque événement : `config/events.json` (obligatoire). Nom : API v1 par identifiant, sinon lien français du wiki, sinon anglais signalé.

@@ -5,7 +5,7 @@ import type { Reading } from "../src/api/gw2.ts";
 import { contentOf, type RawCatalogue, type RawPack } from "../src/app/content.ts";
 import * as S from "../src/app/state.ts";
 import { elementsOf, entriesOf, search, treeOf, type Filter } from "../src/app/codex.ts";
-import { cardOf, doubtTexts, eventOf, iconOf, lineagesOf, labelOf, maps, searchIn, waypointsOf, whyTexts, worthText, wikiOf, busOf } from "../src/app/view.ts";
+import { cardOf, doubtTexts, eventOf, iconOf, inStory, lineagesOf, labelOf, maps, searchIn, waypointsOf, whyTexts, worthOf, wikiOf, busOf } from "../src/app/view.ts";
 import fr from "../src/i18n/fr.json" with { type: "json" };
 import { t } from "../src/i18n/i18n.ts";
 
@@ -18,7 +18,7 @@ const base = { format: 1, validations: { c: { absent: "NOT_STARTED" } }, unlocks
 const guide = {
   ...base,
   objectives: { "ach-1": objective(1), "ach-2": objective(2) },
-  actions: { near: action("ach-1", { location: "here", event: "boss" }), tale: action("ach-2", { quest: 363, conditions: "unlock:step", unlocks: [] }) },
+  actions: { near: action("ach-1", { location: "here", event: "boss" }), tale: action("ach-2", { type: "STORY", quest: 363, conditions: "unlock:step", unlocks: [] }) },
   events: { boss: { availability: "SCHEDULED", confidence: "VERIFIED", cycle: { lead: [], pattern: [{ open: true, minutes: 60 }] }, location: "here" } },
   unlocks: { step: { scope: "CHARACTER" }, magic: { scope: "ACCOUNT", mastery: [13, 1] } },
   locations: { here: { kind: "POINT", map: 5, waypoints: [1, 2], coord: [0, 0] } },
@@ -126,6 +126,7 @@ describe("affichage", () => {
   test("icône : la sienne, sinon celle de sa catégorie", () => {
     assert.deepEqual(["ach-3", "ach-4", "ach-2"].map((id) => iconOf(content, id)), ["https://render.guildwars2.com/file/AB/1.png", "https://render.guildwars2.com/file/CD/5.png", undefined]);
   });
+  test("chronique : seulement les succès d'une étape d'histoire", () => assert.deepEqual(["ach-1", "ach-2", "ach-3"].map((id) => inStory(content, id)), [false, true, false]));
   test("sans guide : le succès, ce qui manque, le texte du jeu", () => {
     assert.deepEqual(labelOf(content, state("cat-3")), { achievements: ["ach-3"], title: "Œil d'été vif", task: "Long texte", missing: [{ name: "E0" }, { name: "E1", hint: "Indice" }] });
   });
@@ -185,9 +186,10 @@ describe("but du joueur", () => {
     assert.equal("goal" in S.playFor(s, undefined).saved, false);
   });
   test("gain affiché", () => {
-    const show = (goal: string, now: number, next: number) => worthText(goal, { now, next }).replace(/\s/gu, " ");
+    const show = (goal: string, now: number, next: number) => worthOf(goal, { now, next }).text.replace(/\s/gu, " ");
     assert.deepEqual([show("points", 10, 25), show("points", 0, 1), show("coins", 2500, 2500), show("coins", 0, 89321), show("coins", 2500, 4335002)],
       ["Rapporte 10 points de succès", "À la clé : 1 point de succès", "Rapporte environ 25 pa", "À la clé : environ 8,9 po", "À la clé : environ 434 po"]);
+    assert.deepEqual([worthOf("points", { now: 10, next: 25 }).short, worthOf("points", { now: 0, next: 1 }).short, worthOf("coins", { now: 1, next: 1 }).short], ["10", "À la clé : 1", undefined]);
   });
   test("chaque but a ses textes", () => {
     for (const g of S.GOALS) for (const k of [`goal.${g}`, `goal.none.${g}`]) assert.ok(k in fr, k);
