@@ -6,6 +6,7 @@ import { get, type Pack } from "./pack.ts";
 
 /** Pourquoi cette action. */
 export type Why =
+  | { code: "FOR_FAVORITES"; objectives: string[] }
   | { code: "SAME_PLACE"; place: string }
   | { code: "EVENT_OPEN" | "EVENT_SOON"; from: number; until: number }
   | { code: "NEAREST_META"; objective: string; left: number | null }
@@ -17,10 +18,11 @@ export type Why =
 export type WhyNot =
   | Reason
   | { code: "REFUSED"; until: number | null }
+  | { code: "NOT_FAVORITE" }
   | { code: "OTHER_PLACE"; place: string }
   | { code: "RANKED_AFTER"; criterion: "EVENT_FIRST" | "EVENT_ORDER" | Criterion };
 
-type Criterion = "CERTAINTY" | "COMPLETES_OBJECTIVES" | "UNLOCKS_ACTIONS" | "PLACE_KNOWN" | "ORDER";
+type Criterion = "FAVORITE" | "CERTAINTY" | "COMPLETES_OBJECTIVES" | "UNLOCKS_ACTIONS" | "PLACE_KNOWN" | "ORDER";
 
 export interface Proposal {
   state: ActionState;
@@ -64,6 +66,8 @@ interface Candidate {
   advances: Gain[];
   frees: number;
   located: boolean;
+  guided: boolean;
+  started: boolean;
 }
 
 export function choose(pack: Pack, context: Context, objectives: ObjectiveStates, actions: readonly ActionState[]): Choice {
@@ -83,44 +87,62 @@ export function choose(pack: Pack, context: Context, objectives: ObjectiveStates
   const candidates = actions
     .filter((s) => !refused.has(s.action) && (proposable(s) || (isSoon(s) && presses(s))))
     .map((state): Candidate => describe(pack, objectives, parents, demand, state));
+  // Tant qu'un favori est faisable, la prochaine action est un favori, quitte à changer de lieu (D74).
+  const favored = candidates.some((c) => c.state.favorites.length > 0);
+  const eligible = (c: Candidate): boolean => !favored || c.state.favorites.length > 0;
   const doable = candidates.filter((c) => proposable(c.state)).sort(inPlace);
   const events = candidates.filter((c) => (isOpen(c.state) || isSoon(c.state)) && presses(c.state));
 
   const propose = (c: Candidate, because: Proposal["because"]): Proposal => ({
     state: c.state, place: c.place, because, why: whyOf(c, because, context.place), reserves: reservesOf(c),
   });
+  const known = new Map(candidates.map((c) => [c.state, c]));
+  const pressing = new Set(events);
+
   const timed = (c: Candidate): Proposal => propose(c, isSoon(c.state) ? "EVENT_SOON" : "EVENT_OPEN");
 
   /** Meilleure proposition de chaque autre lieu, dans l'ordre : événement qui va ouvrir, puis méta le plus avancé. */
-  function elsewhere(here: string | undefined): Proposal[] {
-    const opening = events.filter((c) => c.place !== here && isSoon(c.state)).sort(byOpening).map(timed);
-    const places = [...Map.groupBy(doable.filter((c) => c.place !== here), (c) => c.place).values()]
+  function elsewhere(here: string | undefined, keep: (c: Candidate) => boolean): Proposal[] {
+    const opening = events.filter((c) => c.place !== here && isSoon(c.state) && keep(c)).sort(byOpening).map(timed);
+    const places = [...Map.groupBy(doable.filter((c) => c.place !== here && keep(c)), (c) => c.place).values()]
       .sort(byPlace)
       .map((group) => propose(group[0]!, "NEAREST_META"));
     const seen = new Set<string>();
     return [...opening, ...places].filter((p) => !seen.has(p.place) && seen.add(p.place));
   }
 
-  const eventHere = events.filter((c) => c.place === context.place).sort(byClosing)[0];
-  const actionHere = doable.find((c) => c.place === context.place);
-  const others = elsewhere(context.place);
-  const next = eventHere ? timed(eventHere) : actionHere ? propose(actionHere, "SAME_PLACE") : (others[0] ?? null);
+  const eventHere = events.filter((c) => c.place === context.place && eligible(c)).sort(byClosing)[0];
+  const actionHere = doable.find((c) => c.place === context.place && eligible(c));
+  const next = eventHere ? timed(eventHere) : actionHere ? propose(actionHere, "SAME_PLACE") : (elsewhere(context.place, eligible)[0] ?? null);
   return {
     next,
     nearby: next ? doable.filter((c) => c.place === next.place && c.state !== next.state).map((c) => c.state) : [],
-    alternatives: others.filter((p) => p.place !== next?.place).slice(0, 2),
+    alternatives: next ? alternativesTo(next) : [],
     upcoming: upcomingOf(actions.filter((s) => !refused.has(s.action)), now),
     discarded: actions.filter((s) => s !== next?.state).map((s) => ({ action: s.action, reasons: whyNot(s) })),
   };
 
+  /** D'abord un favori que la prochaine action ne sert pas, puis un non-favori ; sinon les meilleurs autres lieux. */
+  function alternativesTo(chosen: Proposal): Proposal[] {
+    const any = elsewhere(chosen.place, () => true);
+    if (!favored) return any.slice(0, 2);
+    const served = new Set(chosen.state.favorites);
+    const other = elsewhere(chosen.place, (c) => c.state.favorites.some((f) => !served.has(f)))[0] ?? elsewhere(chosen.place, (c) => c.state.favorites.length > 0)[0];
+    const free = elsewhere(chosen.place, (c) => c.state.favorites.length === 0 && c.place !== other?.place)[0];
+    const picked = [other, free].filter((p) => p !== undefined);
+    const taken = new Set(picked.map((p) => p.place));
+    return [...picked, ...any.filter((p) => !taken.has(p.place))].slice(0, 2);
+  }
+
   function whyNot(s: ActionState): WhyNot[] {
     const until = refused.get(s.action);
     if (until !== undefined) return [{ code: "REFUSED", until }];
-    const c = candidates.find((x) => x.state === s);
+    const c = known.get(s);
     if (!c || !next) return s.reasons;
+    if (!eligible(c)) return [{ code: "NOT_FAVORITE" }];
     if (c.place !== next.place) return [{ code: "OTHER_PLACE", place: c.place }];
-    const chosen = candidates.find((x) => x.state === next.state)!;
-    if (next.because === "EVENT_OPEN" || next.because === "EVENT_SOON") return [{ code: "RANKED_AFTER", criterion: events.includes(c) ? "EVENT_ORDER" : "EVENT_FIRST" }];
+    const chosen = known.get(next.state)!;
+    if (next.because === "EVENT_OPEN" || next.because === "EVENT_SOON") return [{ code: "RANKED_AFTER", criterion: pressing.has(c) ? "EVENT_ORDER" : "EVENT_FIRST" }];
     // Même lieu, sans événement : ce candidat est donc réalisable, ou attend une heure déjà donnée.
     if (!proposable(s)) return s.reasons;
     return [{ code: "RANKED_AFTER", criterion: CRITERIA.find(([, order]) => order(chosen, c) !== 0)?.[0] ?? "ORDER" }];
@@ -135,7 +157,7 @@ const proposable = (s: ActionState): boolean => s.class === "READY" || s.class =
 
 /** Seule l'heure manque : rien d'autre ne bloque et rien n'est inconnu. */
 function waitsFor(s: ActionState, codes: Reason["code"][]): boolean {
-  const harmless: Reason["code"][] = ["EVENT_VARIABLE", "LIMIT_UNKNOWN"];
+  const harmless: Reason["code"][] = ["EVENT_VARIABLE", "LIMIT_UNKNOWN", "NO_GUIDE"];
   return s.reasons.some((r) => codes.includes(r.code)) && s.reasons.every((r) => codes.includes(r.code) || harmless.includes(r.code));
 }
 
@@ -185,7 +207,9 @@ function describe(pack: Pack, objectives: ObjectiveStates, parents: Map<string, 
     const step = action.contributes.find((c) => c.objective === g.objective && !c.element)?.amount;
     return once && step !== undefined ? Math.min(step, g.remaining ?? 0) : (g.remaining ?? 0);
   };
-  const completes = state.gains.filter((g) => yields(g) > 0 && yields(g) >= missing(g.objective)).map((g) => g.objective);
+  // Sans guide, plusieurs étapes restantes ne se font pas d'un coup.
+  const whole = (g: Gain): boolean => action.guide !== false || g.remaining === 1;
+  const completes = state.gains.filter((g) => whole(g) && yields(g) > 0 && yields(g) >= missing(g.objective)).map((g) => g.objective);
   const freed = [...(action.unlocks ?? []).map((u) => `unlock:${u.unlock}`), ...completes.map((id) => `objective:${id}`)];
   return {
     state,
@@ -196,6 +220,8 @@ function describe(pack: Pack, objectives: ObjectiveStates, parents: Map<string, 
     advances: state.gains.filter((g) => !completes.includes(g.objective)),
     frees: [...new Set(freed)].reduce((sum, key) => sum + (demand.get(key) ?? 0), 0),
     located: location !== undefined,
+    guided: action.guide !== false,
+    started: state.gains.some((g) => (objectives.get(g.objective)?.current ?? 0) > 0),
   };
 }
 
@@ -220,6 +246,7 @@ const byId: Order<Candidate> = (a, b) => compare(a.state.action, b.state.action)
 
 /** Critères 4 et 5, dans l'ordre. */
 const CRITERIA: [Criterion, Order<Candidate>][] = [
+  ["FAVORITE", by((c) => (c.state.favorites.length > 0 ? 0 : 1))],
   ["CERTAINTY", by((c) => (c.state.class === "READY" ? 0 : 1))],
   ["COMPLETES_OBJECTIVES", by((c) => -c.completes.length)],
   ["UNLOCKS_ACTIONS", by((c) => -c.frees)],
@@ -230,17 +257,22 @@ const inPlace = ordered(...CRITERIA.map(([, order]) => order));
 const byOpening = ordered<Candidate>(by((c) => c.state.window?.from ?? Infinity), inPlace);
 const byClosing = ordered<Candidate>(by((c) => c.state.window?.until ?? Infinity), inPlace);
 const byPlace = ordered<Candidate[]>(
-  by((g) => Math.min(...g.map((c) => c.left))),
+  by((g) => (g[0]!.state.favorites.length > 0 ? 0 : 1)),
+  // Sans guide, « une étape restante » ne dit pas si elle est facile : le guidé d'abord, puis ce qui est commencé.
+  by((g) => (g.some((c) => c.guided) ? 0 : 1)),
+  by((g) => (g.some((c) => c.guided || c.started) ? 0 : 1)),
+  by((g) => Math.min(...(g.some((c) => c.guided) ? g.filter((c) => c.guided) : g).map((c) => c.left))),
   by((g) => -g.length),
   (a, b) => compare(a[0]!.place, b[0]!.place),
 );
 
 function whyOf(c: Candidate, because: Proposal["because"], here: string | undefined): Why[] {
   const why: Why[] = [];
+  if (c.state.favorites.length > 0) why.push({ code: "FOR_FAVORITES", objectives: c.state.favorites });
   const { window } = c.state;
   if ((because === "EVENT_OPEN" || because === "EVENT_SOON") && window) why.push({ code: because, ...window });
   if (c.place === here) why.push({ code: "SAME_PLACE", place: c.place });
-  if (because === "NEAREST_META") why.push({ code: "NEAREST_META", objective: c.meta, left: Number.isFinite(c.left) ? c.left : null });
+  if (because === "NEAREST_META" && !c.state.gains.some((g) => g.objective === c.meta)) why.push({ code: "NEAREST_META", objective: c.meta, left: Number.isFinite(c.left) ? c.left : null });
   if (c.completes.length > 0) why.push({ code: "COMPLETES_OBJECTIVES", objectives: c.completes });
   if (c.advances.length > 0) why.push({ code: "ADVANCES_OBJECTIVES", gains: c.advances });
   if (c.frees > 0) why.push({ code: "UNLOCKS_ACTIONS", count: c.frees });
@@ -248,6 +280,6 @@ function whyOf(c: Candidate, because: Proposal["because"], here: string | undefi
 }
 
 function reservesOf(c: Candidate): Proposal["reserves"] {
-  const doubts = c.state.reasons.filter((r) => r.code === "EVENT_VARIABLE" || r.code === "LIMIT_UNKNOWN");
+  const doubts = c.state.reasons.filter((r) => r.code === "EVENT_VARIABLE" || r.code === "LIMIT_UNKNOWN" || r.code === "NO_GUIDE");
   return [...doubts, ...c.state.reserves, ...(c.located ? [] : [{ code: "PLACE_UNKNOWN" as const }])];
 }

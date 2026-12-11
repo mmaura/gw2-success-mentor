@@ -62,4 +62,4 @@ export type { ActionState, Class, Gain, Reason } from "./actions.ts";
 export type { Choice, Proposal, Upcoming, Why, WhyNot } from "./choice.ts";
 export type { Question } from "./question.ts";
 export type { ObjectiveState, ObjectiveStates } from "./objectives.ts";
-export { asPack, PackError, type Pack } from "./pack.ts";
+export { asPack, merge, PackError, type Pack } from "./pack.ts";

@@ -36,6 +36,8 @@ export interface Context {
   now: number;
   /** Objectifs que le joueur a activés. */
   active: string[];
+  /** Objectifs à réaliser d'abord (D74). Leurs sous-étapes en héritent par calcul. */
+  favorites?: string[];
   character?: string;
   /** Lieu courant (docs/ENGINE.md §5) : celui de la dernière action choisie. */
   place?: string;

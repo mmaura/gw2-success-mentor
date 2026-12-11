@@ -12,8 +12,8 @@ Phase 5 — application web, conçue (D74). Moteur écrit (D62). Les phases 2 et
 - Modèle des sources : `exploration/sources.md` (D59).
 
 ## Prochaine étape
-Phase 5 : coder l'application selon `CLIENT.md` §10, en commençant par le lot 1 (catalogue et favoris).
-Moteur `engine/` (Node ≥ 22.18, `npm ci` puis `npm test`) : les trois lots sont faits (`recommend()` : état, choix, question, explications). Essai : `node tools/report.ts ach-5790`. Entrée : `dist/packs/<id>.json` (`python3 -m progression_builder.compile`).
+Phase 5 : coder l'application selon `CLIENT.md` §10. Lot 1 (catalogue et favoris) fait ; suite : lot 2.
+Moteur `engine/` (Node ≥ 22.18, `npm ci` puis `npm test`) : les trois lots sont faits (`recommend()` : état, choix, question, explications). Essai : `node tools/report.ts ach-5790,ach-8780` (favoris). Entrée : `dist/` (`python3 -m progression_builder.compile`).
 
 À savoir :
 - **Aucune durée estimée** dans le pack ; une estimation non sourcée relève de I4.

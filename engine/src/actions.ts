@@ -13,7 +13,7 @@ export type Reason =
   | { code: "OBJECTIVE_REQUIRED" | "OBJECTIVE_UNKNOWN"; objective: string }
   | { code: "EVENT_CLOSED" | "LIMIT_REACHED"; until: number | null }
   | { code: "EVENT_VARIABLE" | "SCHEDULE_PROBABLE"; event: string }
-  | { code: "LIMIT_UNKNOWN" | "AWAITING_CONFIRMATION" };
+  | { code: "NO_GUIDE" | "LIMIT_UNKNOWN" | "AWAITING_CONFIRMATION" };
 
 export interface Gain {
   objective: string;
@@ -33,6 +33,8 @@ export interface ActionState {
   gains: Gain[];
   /** Accès manquants que cette action ouvre. */
   opens: string[];
+  /** Favoris que cette action fait avancer, directement ou comme prérequis. */
+  favorites: string[];
   /** Fenêtre d'événement en cours ou prochaine. */
   window?: Window;
 }
@@ -46,43 +48,67 @@ interface World {
 }
 
 export function actionStates(world: World): ActionState[] {
-  const { objectives, unlocks } = needs(world);
-  return Object.entries(world.pack.actions)
+  const { pack, context } = world;
+  const index = indexOf(pack);
+  const favorites = [...new Set(context.favorites ?? [])].map((id) => ({ id, needs: needs(world, index, [id]) }));
+  const { objectives, unlocks } = needs(world, index, [...context.active, ...(context.favorites ?? [])]);
+  return Object.entries(pack.actions)
     .map(([id, action]) => ({ id, action, gains: gainsOf(world, action, objectives), opens: opened(action).filter((u) => unlocks.has(u)) }))
     .filter(({ gains, opens }) => gains.length > 0 || opens.length > 0)
-    .map(({ id, action, gains, opens }) => ({ action: id, ...classify(world, id, action), gains, opens }))
+    .map(({ id, action, gains, opens }) => ({
+      action: id, ...classify(world, id, action), gains, opens,
+      favorites: favorites.filter((f) => gains.some((g) => f.needs.objectives.has(g.objective)) || opens.some((u) => f.needs.unlocks.has(u))).map((f) => f.id),
+    }))
     .sort((a, b) => (a.action < b.action ? -1 : 1));
+}
+
+/** Actions par objectif servi et par accès ouvert. */
+interface Index {
+  serving: Map<string, string[]>;
+  opening: Map<string, string[]>;
+}
+
+function indexOf(pack: Pack): Index {
+  const index: Index = { serving: new Map(), opening: new Map() };
+  const add = (map: Map<string, string[]>, key: string, id: string): void => void (map.get(key)?.push(id) ?? map.set(key, [id]));
+  for (const [id, action] of Object.entries(pack.actions)) {
+    for (const objective of new Set(action.contributes.map((c) => c.objective))) add(index.serving, objective, id);
+    for (const unlock of opened(action)) add(index.opening, unlock, id);
+  }
+  return index;
 }
 
 const opened = (action: Action): string[] => [...new Set((action.unlocks ?? []).map((u) => u.unlock))];
 
 /** Objectifs à atteindre et accès à ouvrir, dépendances comprises. */
-function needs(world: World): { objectives: Set<string>; unlocks: Set<string> } {
-  const { pack, states, accesses, context } = world;
+function needs(world: World, index: Index, roots: readonly string[]): { objectives: Set<string>; unlocks: Set<string> } {
+  const { pack, states, accesses } = world;
   const objectives = new Set<string>();
   const unlocks = new Set<string>();
   const handled = new Set<string>();
+  const queue: string[] = [];
 
   function demand(id: string): void {
     const objective = get(pack.objectives, id, "objectif");
     if (objectives.has(id) || states.get(id)?.status === "ACHIEVED") return;
     objectives.add(id);
+    queue.push(...(index.serving.get(id) ?? []));
     objective.members?.forEach(demand);
   }
-  context.active.forEach(demand);
+  roots.forEach(demand);
 
-  for (let changed = true; changed; ) {
-    changed = false;
-    for (const [id, action] of Object.entries(pack.actions)) {
-      if (handled.has(id)) continue;
-      if (gainsOf(world, action, objectives).length === 0 && !opened(action).some((u) => unlocks.has(u))) continue;
-      handled.add(id);
-      changed = true;
-      for (const leaf of leaves(action.conditions)) {
-        const [kind, key] = split(leaf);
-        if (kind === "objective") demand(key);
-        // Un accès inconnu appelle une question ; seul un accès absent appelle une action.
-        else if (accesses.get(key)?.truth === "FALSE") unlocks.add(key);
+  for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
+    const action = get(pack.actions, id, "action");
+    if (handled.has(id)) continue;
+    if (gainsOf(world, action, objectives).length === 0 && !opened(action).some((u) => unlocks.has(u))) continue;
+    handled.add(id);
+    for (const leaf of leaves(action.conditions)) {
+      const [kind, key] = split(leaf);
+      if (kind === "objective") demand(key);
+      // Un accès inconnu appelle une question ; seul un accès absent appelle une action.
+      else if (accesses.get(key)?.truth === "FALSE" && !unlocks.has(key)) {
+        unlocks.add(key);
+        queue.push(...(index.opening.get(key) ?? []));
       }
     }
   }
@@ -113,6 +139,7 @@ function classify(world: World, id: string, action: Action): Pick<ActionState, "
   const uncertain: Reason[] = [];
   const reserves: Reason[] = access.truth === "TRUE" ? access.reasons : [];
 
+  if (action.guide === false) uncertain.push({ code: "NO_GUIDE" });
   const event = happening(world, action);
   blocked.push(...event.blocked);
   uncertain.push(...event.uncertain);

@@ -145,4 +145,4 @@ client/src/
 | 3 | Écran Succès, Réglages, anglais | Chercher, trouver un succès presque fini, tout effacer |
 | 4 | Hors ligne, mise en ligne | Adresse publique ; hébergeur (Q11) et accord du wiki (D57) requis |
 
-Catalogue : environ 0,4 Mo compressé par langue, chargé une fois.
+Catalogue : environ 0,9 Mo compressé dans une langue, chargé une fois.

@@ -7,7 +7,7 @@ python3 -m progression_builder config/seasons-of-the-dragons.json            # c
 python3 -m progression_builder config/seasons-of-the-dragons.json --write    # écrit <pack>/generated/
 python3 -m progression_builder.base                                          # base de tous les succès, dans build/base/
 python3 -m progression_builder.objects                                       # objets légendaires et composants, dans build/base/
-python3 -m progression_builder.compile                                       # compile tous les packs, dans dist/
+python3 -m progression_builder.compile                                       # compile les packs et le catalogue, dans dist/
 python3 -m unittest discover -s tests
 ```
 
@@ -19,5 +19,7 @@ Les dates `checked` du contenu généré sont celles du cache. `gameBuild` (`pac
 Un pack en erreur n'est jamais écrit. Après un arrêt sur le plafond, relancer reprend où la collecte s'est arrêtée.
 
 Sur un nouveau poste, le cache est vide : la première exécution interroge les services externes, et les tests de référence sont ignorés tant que `samples/builder/` n'existe pas.
+
+Le catalogue publie tous les succès visibles, sans guide. Ceux qui ne sont pas proposés d'office (`dormant`) : `config/catalogue.json`.
 
 Origines d'objets consignées à la main : `config/origins.json`. Modèle des sources : `docs/exploration/sources.md`.

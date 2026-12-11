@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { recommend, type Context, type Facts } from "../src/index.ts";
+import { asPack, merge, recommend, type Context, type Facts } from "../src/index.ts";
 import { action, at, context, facts, NOW, objective, pack, progress } from "./helpers.ts";
 
 /** Ouvert de 19:05 à 19:40 ; il est 18:58. */
@@ -142,6 +142,79 @@ describe("refus", () => {
   });
   test("une action refusée n'est pas non plus proposée à côté", () => {
     assert.deepEqual(choice(world(), { ...A, refusals: [{ action: "a2", until: null }] }).nearby, ["a3", "a4"]);
+  });
+});
+
+describe("favoris (D74)", () => {
+  const star = (favorites: string[], c: Partial<Context> = {}, p = world(), f: Facts = facts()) => recommend(p, f, context({ ...A, favorites, ...c }));
+  const starred = (r: ReturnType<typeof star>) => r.situation.actions.filter((s) => s.favorites.length > 0).map((s) => s.action);
+  const not = (id: string, r: ReturnType<typeof star>) => r.discarded.find((d) => d.action === id)?.reasons[0]?.code;
+
+  test("passe avant le lieu courant", () => {
+    const r = star(["b1"]);
+    assert.deepEqual([r.next?.state.action, r.next?.why[0]], ["b1", { code: "FOR_FAVORITES", objectives: ["b1"] }]);
+    assert.equal(not("a1", r), "NOT_FAVORITE");
+    assert.equal(r.alternatives[0]?.place, "map:1");
+  });
+  test("les sous-étapes héritent de la priorité, sans être favorites", () => {
+    assert.deepEqual(starred(star(["B"])), ["b1", "b2"]);
+    assert.deepEqual(star(["B"]).next?.state.favorites, ["B"]);
+  });
+  test("un prérequis en hérite aussi", () => {
+    const p = world({}, { b1: { conditions: "objective:a4" } });
+    const r = star(["b1"], {}, p);
+    assert.deepEqual([r.next?.state.action, r.next?.state.favorites], ["a4", ["b1"]]);
+  });
+  test("retirer l'étoile retire la priorité, sauf si un autre favori la donne", () => {
+    const shared = world({}, { a1: { conditions: "objective:b1" }, a2: { conditions: "objective:b1" } });
+    assert.deepEqual(star(["a1", "a2"], {}, shared).next?.state.favorites, ["a1", "a2"]);
+    assert.deepEqual(star(["a2"], {}, shared).next?.state.favorites, ["a2"]);
+    assert.deepEqual(starred(star([], {}, shared)), []);
+  });
+  test("favori achevé ou infaisable : n'importe quel succès", () => {
+    const done = facts({ reading: { at: 0, progress: { b1: progress(1, true) } } });
+    assert.equal(star(["b1"], {}, world(), done).next?.state.action, "a1");
+    assert.equal(star(["b1"], {}, world({}, { b1: { conditions: "unlock:door" } })).next?.state.action, "a1");
+  });
+  test("un favori inactif compte quand même", () => assert.equal(star(["b1"], { active: [] }).next?.state.action, "b1"));
+  test("au même lieu, favoris puis les autres", () => {
+    const r = star(["a3", "a4"]);
+    assert.deepEqual([r.next?.state.action, ...r.nearby.map((s) => s.action)], ["a3", "a4", "a1", "a2"]);
+  });
+  test("alternatives : l'autre favori, puis un non-favori", () => {
+    const p = merge([world(), asPack({ ...pack(), locations: { C: { map: 3 } }, objectives: { c: objective(1) }, actions: { c: action(["c"], { location: "C" }) } })]);
+    const r = star(["a1", "b1"], { active: ["goal", "c"] }, p);
+    assert.deepEqual([r.next?.state.action, ...r.alternatives.map((x) => x.state.action)], ["a1", "b1", "c"]);
+  });
+  test("l'événement d'un non-favori ne presse plus", () => {
+    assert.equal(star(["b1"], {}, world({ a4: SOON })).next?.state.action, "b1");
+  });
+});
+
+describe("catalogue sans guide", () => {
+  const bare = asPack({
+    ...pack(), locations: {}, unlocks: {},
+    objectives: { b1: objective(1), z: objective(1), y: objective(2) },
+    actions: { "cat-b1": action(["b1"], { guide: false }), "cat-z": action(["z"], { guide: false }), "cat-y": action(["y"], { guide: false }) },
+  });
+  const all = merge([world(), bare]);
+  const active = ["goal", "z", "y"];
+  test("le guide l'emporte", () => {
+    assert.equal(all.actions["cat-b1"], undefined);
+    assert.ok(all.actions["cat-z"] && all.actions["b1"]);
+  });
+  test("proposé après ce qui a un guide, avec réserve", () => {
+    assert.equal(choice(all, { active }).next?.[0], "b1");
+    const r = recommend(all, facts(), context({ active, favorites: ["z"] }));
+    assert.deepEqual([r.next?.state.action, r.next?.state.class, r.next?.reserves.map((x) => x.code)], ["cat-z", "UNCERTAIN", ["NO_GUIDE", "PLACE_UNKNOWN"]]);
+  });
+  test("ce qui est commencé d'abord", () => {
+    const f = facts({ reading: { at: 0, progress: { y: progress(1) } } });
+    assert.equal(choice(all, { active: ["z", "y"] }, f).next?.[0], "cat-y");
+  });
+  test("plusieurs étapes restantes ne s'achèvent pas d'un coup", () => {
+    const why = recommend(all, facts(), context({ active, favorites: ["y"] })).next?.why.map((w) => w.code);
+    assert.ok(why?.includes("ADVANCES_OBJECTIVES") && !why.includes("COMPLETES_OBJECTIVES"));
   });
 });
 

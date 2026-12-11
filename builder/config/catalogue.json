@@ -1,0 +1,16 @@
+{
+ "dormantGroups": {
+  "A9F7378E-9C8A-48CC-9505-3094E661D5F6": "Historical",
+  "18DB115A-8637-4290-A636-821362A3C4A8": "Daily",
+  "AACBCEF3-BFEE-405B-967D-30A989589AD7": "Bonus Events"
+ },
+ "dormantCategories": {
+  "126": "Year of the Ascension Part I",
+  "127": "Year of the Ascension Part IV",
+  "129": "Year of the Ascension Part II",
+  "130": "Year of the Ascension Part III",
+  "237": "Festival Collections",
+  "248": "Legacy PvP Seasons"
+ },
+ "periodicFlags": ["Daily", "Weekly", "Monthly", "Repeatable"]
+}

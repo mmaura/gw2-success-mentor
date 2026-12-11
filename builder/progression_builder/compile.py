@@ -1,5 +1,6 @@
 """Compilation des packs (D41) : python3 -m progression_builder.compile [--offline]
 
+Écrit aussi le catalogue de tous les succès (`dist/catalogue/`).
 Réunit manuel et généré, contrôle, ajoute les noms du jeu (D43), écrit `dist/packs/<id>.json` et `dist/manifest.json`.
 Toujours tous les packs ; si un pack est en erreur, rien n'est écrit.
 """
@@ -12,6 +13,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from . import base, catalogue
 from .__main__ import ROOT, load, load_manual, merge
 from .check import check
 from .generate import Output
@@ -107,18 +109,26 @@ def main(argv: list[str]) -> int:
         for current in roots:
             pack = compile_pack(current.resolve(), src, maps)
             made.append((pack, encode(pack)))
+        current = ROOT / "catalogue"
+        data, texts = catalogue.build(src, base.build(src)[0], load(ROOT / "builder/config/catalogue.json"), maps)
+        files = {"catalogue/data.json": encode(data), **{f"catalogue/{l}.json": encode(t) for l, t in texts.items()}}
         entries = sorted((entry(p, b) for p, b in made), key=lambda e: e["id"])
         if len({e["id"] for e in entries}) != len(entries):
             raise CompileError("deux packs portent le même identifiant")
     except (CompileError, SourceError, ValueError, OSError) as error:
         print(f"échec ({current.name if current else 'sources'}) :", *(error.args or (error,)), sep="\n  ", file=sys.stderr)
         return 1
+    (args.out / "catalogue").mkdir(parents=True, exist_ok=True)
+    for name, body in files.items():
+        (args.out / name).write_bytes(body)
+    print(f"catalogue : {len(data['objectives'])} succès, {len(data['actions'])} actions, {sum(map(len, files.values()))} octets")
+    about = [{"file": n, "bytes": len(b), "sha256": hashlib.sha256(b).hexdigest()} for n, b in files.items()]
     # Le manifeste en dernier : il ne désigne jamais un fichier absent.
     (args.out / "packs").mkdir(parents=True, exist_ok=True)
     for (_, body), e in ((x, entry(*x)) for x in made):
         (args.out / e["file"]).write_bytes(body)
         print(f"{e['id']} {e['version']} : {e['bytes']} octets, {src.downloads} téléchargement(s)")
-    (args.out / "manifest.json").write_bytes(encode({"format": FORMAT, "packs": entries}))
+    (args.out / "manifest.json").write_bytes(encode({"format": FORMAT, "packs": entries, "catalogue": about}))
     return 0
 
 

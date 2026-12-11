@@ -39,6 +39,8 @@ export interface Action {
   unlocks?: { unlock: string }[];
   location?: string;
   event?: string;
+  /** Faux : catalogue sans guide ; rien ne dit si l'action est accessible. */
+  guide?: boolean;
 }
 
 export interface Segment {
@@ -78,6 +80,27 @@ export function asPack(data: unknown): Pack {
   const format = (data as { format?: unknown } | null)?.format;
   if (format !== FORMAT) throw new PackError(`format de pack non pris en charge : ${String(format)}`);
   return data as Pack;
+}
+
+/**
+ * Réunit des packs, du plus détaillé au moins détaillé : à identifiant égal, le premier l'emporte.
+ * Une action ne sert plus un objectif qu'un pack précédent décrit déjà.
+ */
+export function merge(packs: readonly Pack[]): Pack {
+  const out: Pack = { format: FORMAT, validations: {}, unlocks: {}, locations: {}, events: {}, objectives: {}, actions: {} };
+  for (const pack of packs) {
+    const known = new Set(Object.keys(out.objectives));
+    for (const [id, action] of Object.entries(pack.actions)) {
+      const contributes = action.contributes.filter((c) => !known.has(c.objective));
+      if (contributes.length > 0) out.actions[id] ??= { ...action, contributes };
+    }
+    out.validations = { ...pack.validations, ...out.validations };
+    out.unlocks = { ...pack.unlocks, ...out.unlocks };
+    out.locations = { ...pack.locations, ...out.locations };
+    out.events = { ...pack.events, ...out.events };
+    out.objectives = { ...pack.objectives, ...out.objectives };
+  }
+  return out;
 }
 
 /** Entrée d'une table du pack ; une référence inconnue est une erreur, jamais un silence. */

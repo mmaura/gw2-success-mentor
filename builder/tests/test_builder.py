@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from progression_builder import __main__ as cli
+from progression_builder import catalogue
 from progression_builder import compile as packer
 from progression_builder import wikitext
 from progression_builder.base import match_rows
@@ -300,6 +301,57 @@ class Check(unittest.TestCase):
                 p = copy.deepcopy(self.pack)
                 edit(p)
                 self.assertTrue(any(text in e for e in check(p, self.texts, self.api, {9})))
+
+
+class Catalogue(unittest.TestCase):
+    CONFIG = {"dormantGroups": {"old": "x"}, "dormantCategories": {"9": "x"}, "periodicFlags": ["Daily"]}
+
+    @staticmethod
+    def record(i, **over):
+        name = {"fr": f"S{i}", "en": f"A{i}"}
+        return {"id": i, "name": name, "flags": [], "tiers": [{"count": 1}], "category": 1, "group": "g", **over}
+
+    def make(self, *records):
+        waypoint = {"name": "W", "coord": [1, 2], "chat_link": "[&x]"}
+        return catalogue.assemble(list(records), self.CONFIG, {l: {7: (5, waypoint)} for l in ("fr", "en")}, {l: {5: "Carte"} for l in ("fr", "en")})
+
+    def test_simple(self):
+        pack, texts = self.make(self.record(1, requirement={"fr": "<c=@x>Tuer  ours</c>", "en": "Kill  bears"}, tiers=[{"count": 3}]), {**self.record(2), "category": 1})
+        self.assertFalse(pack["actions"]["cat-1"]["guide"])
+        self.assertEqual(texts["fr"]["actions.cat-1.title"], "Tuer 3 ours")
+        self.assertEqual(texts["fr"]["actions.cat-2.title"], "S2")
+
+    def test_hidden_is_left_out(self):
+        hidden = self.record(1)
+        del hidden["category"]
+        self.assertEqual(self.make(hidden)[0]["objectives"], {})
+
+    def test_dormant_and_periodic(self):
+        pack, _ = self.make(self.record(1, group="old"), self.record(2, category=9), self.record(3, flags=["Daily"]), self.record(4))
+        self.assertEqual([i for i, o in pack["objectives"].items() if o.get("dormant")], ["ach-1", "ach-2", "ach-3"])
+        self.assertEqual(set(pack["actions"]), {"cat-1", "cat-2", "cat-4"})
+
+    def test_located_elements(self):
+        def element(n, match):
+            return {"index": n, "text": {"fr": f"e{n}", "en": f"e{n}"}, "wiki": {"match": match, "waypoints": [{"name": "W", "id": 7}]}}
+        pack, texts = self.make(self.record(1, elements=[element(0, "name"), element(1, "position"), {"index": 2}]))
+        indexes = lambda a: [c["element"]["index"] for c in pack["actions"][a]["contributes"]]
+        self.assertEqual((indexes("cat-1-5"), indexes("cat-1")), ([0], [1, 2]))
+        self.assertEqual(pack["locations"]["cat-1-5"], {"kind": "ZONE", "map": 5, "waypoints": [7]})
+        self.assertEqual(texts["fr"]["elements.ach-1.0.title"], "e0")
+
+    def test_members(self):
+        pack, _ = self.make(self.record(1, wiki={"members": [2, 3, 99]}), self.record(2), self.record(3, wiki={"members": [1]}),
+                            self.record(4, wiki={"members": [2]}, tiers=[{"count": 2}]))
+        self.assertEqual(pack["objectives"]["ach-1"]["members"], ["ach-2", "ach-3"])
+        for i in (3, 4):  # cycle ; palier plus grand que la composition
+            self.assertNotIn("members", pack["objectives"][f"ach-{i}"])
+            self.assertIn(f"cat-{i}", pack["actions"])
+        self.assertNotIn("cat-1", pack["actions"])
+
+    def test_prerequisite(self):
+        pack, _ = self.make(self.record(1), self.record(2, prerequisites=[1, 99]))
+        self.assertEqual(pack["actions"]["cat-2"]["conditions"], {"all": ["objective:ach-1"]})
 
 
 class Compile(unittest.TestCase):
