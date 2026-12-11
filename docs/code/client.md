@@ -43,7 +43,7 @@ Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `gesture(
 ### client/src/i18n/i18n.ts
 `t()` : texte, avec accord par `.one` et `.other` si `n` est donné ; clé ou valeur absente = erreur. `hour()`, `day()`.
 ### client/src/ui/Root.svelte
-Onglets, messages d'erreur, clé. `client/src/ui/style.css` : tous les styles.
+Onglets, messages d'erreur, clé. Apparence de tous les écrans : `look.md`.
 ### client/src/ui/Header.svelte
 Personnage, lieu, relecture.
 ### client/src/ui/KeyForm.svelte

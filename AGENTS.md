@@ -33,8 +33,8 @@ Aucune valeur GW2 codée en dur hors des référentiels.
 ## Travailler sur le code
 1. Lire `docs/code/INDEX.md`, puis **une seule** fiche de `docs/code/`.
 2. Lire le passage, pas le fichier : `tools/code-index.py show FICHIER NOM` (`list` pour les noms). Fichier entier : seulement s'il fait moins de 80 lignes.
-3. Afficher peu : extraits, totaux, erreurs. Jamais un fichier de `dist/`, `build/` ou `samples/` en entier ; une capture d'écran seulement pour juger le rendu.
-4. Contrôler par `tools/check.sh` (`ui` en plus si l'écran change), pas par des scripts jetables.
+3. Afficher peu : extraits, totaux, erreurs. Jamais un fichier de `dist/`, `build/` ou `samples/` en entier ; une capture d'écran seulement pour juger le rendu, limitée à la zone modifiée (`look.mjs`).
+4. Contrôler par `tools/check.sh` (`ui` en plus si l'écran change), une fois en fin de lot, pas par des scripts jetables.
 5. Mettre la fiche à jour dans la même modification ; `tools/check.sh index` échoue si elle ne suit pas.
 
 ## Sécurité

@@ -84,7 +84,13 @@ export async function open(root, preload) {
     /** Bouton, par son texte ou son nom accessible. */
     click: (label) => run(`const b=[...document.querySelectorAll("button")].find(b=>b.innerText===${q(label)}||b.ariaLabel===${q(label)});if(!b)throw Error("bouton absent : "+${q(label)});b.click()`),
     fill: (selector, value) => run(`const i=document.querySelector(${q(selector)});i.value=${q(value)};i.dispatchEvent(new Event(i.tagName==="SELECT"?"change":"input",{bubbles:true}))`),
-    shot: async (file) => writeFileSync(file, Buffer.from((await send("browsingContext.captureScreenshot", { context })).data, "base64")),
+    // Avec un sélecteur : cet élément seulement, même s'il dépasse de l'écran.
+    shot: async (file, selector) => {
+      const box = selector && (await run(`const r=document.querySelector(${q(selector)})?.getBoundingClientRect();if(!r)throw new Error("absent");return JSON.stringify([r.x+scrollX,r.y+scrollY,r.width,r.height])`));
+      const [x, y, width, height] = box ? JSON.parse(box) : [];
+      const clip = box ? { origin: "document", clip: { type: "box", x, y, width, height } } : {};
+      writeFileSync(file, Buffer.from((await send("browsingContext.captureScreenshot", { context, ...clip })).data, "base64"));
+    },
     close: async () => {
       await send("browser.close").catch(() => {});
       server.close();

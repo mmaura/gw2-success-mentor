@@ -55,5 +55,11 @@ Tous les contrôles. Un nouveau contrôle = une ligne `step`.
 Construit le site ; `--push` l'envoie sur `gh-pages` (accord du propriétaire requis).
 ### tools/ui-test/browser.mjs
 `open()` : pilote Firefox et sert `client/dist/`.
+### tools/ui-test/fake.mjs
+Le faux compte, commun aux essais et aux captures.
+### tools/ui-test/look.mjs
+Capture d'une zone de l'écran ; emploi : `look.md`.
+### tools/read-guard.py
+Crochet Claude Code (`.claude/settings.json`) : refuse les lectures en entier, règle 2 de `AGENTS.md`. `problem()` décide.
 ### tools/ui-test/run.mjs
 Les essais, sur un faux compte. Un essai = une ligne `expect`.

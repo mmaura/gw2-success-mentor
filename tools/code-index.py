@@ -3,6 +3,7 @@
 
   tools/code-index.py list FICHIER         fonctions et lignes
   tools/code-index.py show FICHIER NOM…    seulement ces passages
+      .css : sections « === nom === » ; .svelte : aussi « markup » et les {#snippet}
   tools/code-index.py check                les fiches de docs/code/ correspondent-elles au code ?
 """
 from __future__ import annotations
@@ -19,6 +20,7 @@ CODE = ("engine/src/*.ts", "engine/tools/*.ts", "builder/progression_builder/*.p
 BUDGETS = {"INDEX.md": 40}
 BUDGET = 80
 TOP = re.compile(r"^(?:  )?(?:export )?(?:async )?(?:function|const|let|class|interface|type) (\w+)|^  (?:private |readonly |static )*(?:async )?(\w+)(?:\(| = \()")
+SECTION = re.compile(r"/\* === (\w+) ===")
 NOT_NAMES = {"if", "for", "while", "switch", "return", "catch"}
 
 
@@ -34,6 +36,18 @@ def symbols(path: Path) -> list[tuple[str, int, int]]:
                 out.append((node.targets[0].id, node.lineno, node.end_lineno or node.lineno))
         return sorted(out, key=lambda x: x[1])
     lines = text.split("\n")
+    if path.suffix == ".css":
+        starts = [(m[1], n) for n, line in enumerate(lines, 1) if (m := SECTION.match(line))]
+        return [(name, a, b - 1) for (name, a), b in zip(starts, [n for _, n in starts[1:]] + [len(lines) + 1])]
+    if path.suffix == ".svelte" and (close := next((n for n, x in enumerate(lines, 1) if x == "</script>"), 0)):
+        script = symbols_of(lines[:close - 1], path)
+        snippets = [(m[1], n) for n, x in enumerate(lines, 1) if n > close and (m := re.match(r"\{#snippet (\w+)", x))]
+        ends = [next((n for n, x in enumerate(lines, 1) if n > a and x.startswith("{/snippet")), len(lines)) for _, a in snippets]
+        return script + [("markup", close + 1, len(lines))] + [(name, a, b) for (name, a), b in zip(snippets, ends)]
+    return symbols_of(lines, path)
+
+
+def symbols_of(lines: list[str], path: Path) -> list[tuple[str, int, int]]:
     found = []
     for n, line in enumerate(lines, 1):
         m = TOP.match(line)
@@ -73,6 +87,14 @@ def cited() -> tuple[dict[str, set[str]], list[str]]:
     return files, errors
 
 
+def look() -> list[str]:
+    """look.md cite chaque section de style.css, et aucune classe inconnue."""
+    css, sheet = ROOT / "client/src/ui/style.css", (SHEETS / "look.md").read_text()
+    known = set(re.findall(r"\.([a-z][\w-]*)", css.read_text()))
+    missing = [f"section absente de look.md : {n}" for n, _, _ in symbols(css) if f"`{n}`" not in sheet]
+    return missing + [f"classe de look.md absente de style.css : {c}" for c in re.findall(r"`\.([a-z][\w-]*)`", sheet) if c not in known]
+
+
 def check() -> int:
     files, errors = cited()
     real = {str(p.relative_to(ROOT)) for pattern in CODE for p in ROOT.glob(pattern) if p.is_file() and p.name != "__init__.py"}
@@ -84,6 +106,7 @@ def check() -> int:
         elif names:
             known = {n for n, _, _ in symbols(path)}
             errors += [f"fonction disparue de {x} : {n}" for n in sorted(names - known)]
+    errors += look()
     for e in errors:
         print(e)
     print(f"fiches : {len(files)} fichiers, {len(errors)} erreur(s)")

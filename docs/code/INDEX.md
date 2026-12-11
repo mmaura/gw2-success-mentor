@@ -9,6 +9,7 @@ Trouver la tâche, lire **une** fiche, puis seulement le passage utile. Règles 
 | Les accès déduits, les questions | `engine.md` | `accesses.ts`, `question.ts` | `choice.test.ts` |
 | L'achèvement d'un succès ou d'un méta | `engine.md` | `objectives.ts`, `logic.ts` | `state.test.ts` |
 | Les horaires d'événement | `engine.md` | `schedule.ts` | `state.test.ts` |
+| **L'apparence** (couleurs, tailles, disposition) | `look.md` | `ui/style.css`, une section | — |
 | L'écran « À faire » | `client.md` | `ui/Now.svelte`, `app/view.ts` | `client/test/state.test.ts` |
 | La carte | `client.md` | `app/map.ts`, `ui/MapView.svelte` | `client/test/map.test.ts` |
 | Le codex | `client.md` | `app/codex.ts`, `ui/Codex.svelte` | idem |
@@ -27,6 +28,7 @@ Trouver la tâche, lire **une** fiche, puis seulement le passage utile. Règles 
 |---|---|
 | Tout contrôler | `tools/check.sh` ; une partie : `engine`, `client`, `builder`, `index` |
 | Essayer dans Firefox (faux compte) | `tools/check.sh ui` ; captures : `node tools/ui-test/run.mjs DOSSIER` |
+| Voir une zone de l'écran | `node tools/ui-test/look.mjs ZONE [telephone]` |
 | Publier le site (accord requis) | `tools/publish.sh` contrôle et construit ; `--push` envoie |
 | Fonctions d'un fichier | `tools/code-index.py list FICHIER` |
 | Lire une fonction | `tools/code-index.py show FICHIER NOM…` |
