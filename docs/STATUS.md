@@ -3,7 +3,7 @@
 **Mise à jour :** 2026-12-11
 
 ## Phase
-Phase 4 — moteur de planification, écrit (D62). Les phases 2 et 3 restent ouvertes (`TODO.md`).
+Phase 5 — application web, conçue (D74). Moteur écrit (D62). Les phases 2 et 3 restent ouvertes (`TODO.md`).
 
 ## Acquis
 - Modèle conceptuel validé : `model/` (D40). Format des packs : D41, D43.
@@ -12,7 +12,7 @@ Phase 4 — moteur de planification, écrit (D62). Les phases 2 et 3 restent ouv
 - Modèle des sources : `exploration/sources.md` (D59).
 
 ## Prochaine étape
-Phase 5 : trancher Q11 (technologies de l'application web), puis la concevoir.
+Phase 5 : coder l'application selon `CLIENT.md` §10, en commençant par le lot 1 (catalogue et favoris).
 Moteur `engine/` (Node ≥ 22.18, `npm ci` puis `npm test`) : les trois lots sont faits (`recommend()` : état, choix, question, explications). Essai : `node tools/report.ts ach-5790`. Entrée : `dist/packs/<id>.json` (`python3 -m progression_builder.compile`).
 
 À savoir :

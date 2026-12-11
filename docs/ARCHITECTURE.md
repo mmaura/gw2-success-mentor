@@ -1,6 +1,6 @@
 # Architecture
 
-Statut : `[P]` sauf les invariants I1–I5 (`AGENTS.md`). Technos adoptées : Python pour le Data Builder (D52), TypeScript pour le moteur (D66) ; le reste relève de Q11.
+Statut : `[P]` sauf les invariants I1–I5 (`AGENTS.md`). Technos adoptées : Python pour le Data Builder (D52), TypeScript pour le moteur (D66), Svelte et IndexedDB pour l'application (D70) ; l'hébergement relève de Q11.
 
 ## Composants
 - **A. Data Builder** (CLI Linux, `builder/`, en Python : D52).
@@ -74,8 +74,8 @@ Décomposition logique, qui n'impose pas un package par ligne.
 |---|---|
 | Data Builder | Python sans dépendance : adopté (D52) |
 | Moteur | TypeScript sans dépendance à l'exécution : adopté (D66) |
-| Client | TypeScript |
-| Stockage local | IndexedDB |
+| Client | TypeScript et Svelte : adoptés (D70) |
+| Stockage local | IndexedDB : adopté (D70) |
 | Référentiels | JSON |
 | Hébergement | Nginx ou serveur statique ; compilation planifiée sur le serveur ou en intégration continue |
 

@@ -75,12 +75,17 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D67 | 2026-12-11 | Écartée : déduire d'une étape d'histoire accessible que les précédentes le sont. Plusieurs extensions permettent de commencer par une étape avancée. L'ordre des étapes ne prouve donc rien sur les précédentes. | `ENGINE.md` §4, D64 |
 | D68 | 2026-12-11 | Étapes d'histoire : lues dans l'API du personnage quand elle les liste ; sinon une seule question par épisode (toutes, certaines, aucune, plus tard). Une étape non listée reste `UNKNOWN`. | `ENGINE.md` §4, R15, `exploration/seasons-of-the-dragons.md` §1 |
 | D69 | 2026-12-11 | Précise D63 : un événement n'est prioritaire que s'il fait avancer un objectif, ou un élément d'objectif, qu'aucune action faisable sans horaire ne fait avancer. | `ENGINE.md` §5 |
+| D70 | 2026-12-11 | Tranche Q11 pour l'application web : TypeScript, Svelte, données locales dans IndexedDB. | `ARCHITECTURE.md`, `CLIENT.md` |
+| D71 | 2026-12-11 | Confirme D26 et assouplit D25 : la clé principale reste dans le navigateur, saisie une seule fois, jusqu'à ce que le joueur l'oublie ; elle figure dans une URL pour le seul appel qui émet ou renouvelle le subtoken. | I2, `CLIENT.md` §7 |
+| D72 | 2026-12-11 | Favoris : le joueur choisit les succès à réaliser d'abord. Le moteur propose parmi tous les succès, avec priorité aux favoris. L'application aide aussi à trouver les succès presque finis. | `CLIENT.md` §4–5 |
+| D73 | 2026-12-11 | La première version couvre tous les succès, et non le seul pack *Saisons des dragons*. | D47, `CLIENT.md` §2 |
+| D74 | 2026-12-11 | Précise D72, tranche Q42. Un favori est un succès ou un objet légendaire ; lui seul est marqué. Ses sous-étapes héritent de la priorité par calcul, et la perdent avec lui, sauf si un autre favori la leur donne. Un favori faisable passe avant le lieu courant. | `CLIENT.md` §4, D63 |
 
 ## Questions ouvertes
 
 | ID | Nature | Question | Contexte |
 |---|---|---|---|
-| Q11 | A | Pistes technologiques restantes : client, stockage local, hébergement (moteur : D66). | `ARCHITECTURE.md` |
+| Q11 | A | Choix de l'hébergeur (moteur : D66 ; application : D70). | `CLIENT.md` §10 |
 | Q12 | F | Permissions API GW2 nécessaires : liste à confirmer à chaque nouveau périmètre ; `account` requis par tout `/v2/account/*`. Constats : `exploration/api-access.md` §3. | `ARCHITECTURE.md` |
 | Q16 | A | Créer un `README.md` de présentation (absent du dépôt) ? | — |
 | Q25 | F, M | Reportée (D36). Objectifs périodiques (quotidien, hebdomadaire, annuel, répétable) : `RepeatPolicy` sur `Objective`, et `ObjectiveState` par période ? | `exploration/wintersday.md` |

@@ -1,0 +1,148 @@
+# Application web — conception
+
+Statut : `[V]` (D70–D74). Le moteur est décrit dans `ENGINE.md`.
+
+## 1. Principe
+Une page statique ouverte à côté du jeu, sur un second écran ou un téléphone. Elle lit le pack, lit le compte, appelle `recommend()` et affiche le résultat. Elle ne décide rien elle-même : tout choix vient du moteur (I5).
+
+Elle recalcule à chaque lecture du compte, à chaque geste du joueur et chaque minute (événements).
+
+## 2. Première version (D73)
+Tous les succès du jeu, sur deux niveaux (D47) :
+
+| | Avec guide | Sans guide |
+|---|---|---|
+| Lesquels | *Saisons des dragons* et Maîtrise « Hors des ombres » : 294 objectifs | Les autres, environ 7 000 |
+| Progression, recherche, favoris | Oui | Oui |
+| Action proposée | Précise : lieu, horaire, accès | Le texte du jeu et les éléments manquants ; lieu si le wiki le donne. Signalée « pas encore de guide » |
+
+Français et anglais ; un compte par navigateur ; utilisable hors ligne après une première visite.
+Les succès quotidiens, hebdomadaires et répétables sont consultables, mais pas proposés (D36).
+
+Plus tard : historique, sauvegarde, notifications d'événement.
+
+## 3. Écran Maintenant
+```text
+┌──────────────────────────────────────────────────────┐
+│ ★ Saisons 0/24  ★ Gobeurs 3/23  Lu à 18:41 [Relire]  │
+│ Personnage [ Alpha ▾ ]   Je suis à [ Front. Bjora ▾ ]│
+├──────────────────────────────────────────────────────┤
+│ MAINTENANT                                           │
+│ Vaincre Drakkar                                      │
+│ Frontière de Bjora · [&BPkL…] [Copier]               │
+│ Ouvre dans 7 min (19:05)                             │
+│  + Tu es déjà sur place                              │
+│  + Achève « Vengeance de Drakkar »                   │
+│  ? Horaire probable                                  │
+│ [C'est fait]  [Pas maintenant]                       │
+├──────────────────────────────────────────────────────┤
+│ Ici aussi ★ Plantes (reste 14) · Bois (reste 27)     │
+│ Sinon       Fosse à limons, Grothmar — dans 7 min    │
+├──────────────────────────────────────────────────────┤
+│ Saison 4, ép. 2 : as-tu cet épisode ?                │
+│ [Oui] [Non] [Plus tard]                              │
+└──────────────────────────────────────────────────────┘
+```
+
+| Geste | Effet |
+|---|---|
+| **C'est fait** | Enregistre la réalisation. L'action disparaît jusqu'à la prochaine lecture (`ENGINE.md` §8). Annulable. |
+| **Pas maintenant** | Refus jusqu'à la fin de la session, ou de l'occurrence d'un événement. Annulable. |
+| **Choisir une alternative** ou une action d'« Ici aussi » | Devient l'action en cours ; son lieu devient le lieu courant. |
+| **Copier** | Code du point de passage, à coller dans le chat du jeu. Le plus proche de la cible, à vol d'oiseau, si ses coordonnées sont connues. |
+
+Heures affichées dans le fuseau du joueur (D44).
+
+## 4. Favoris (D72)
+Une étoile marque un succès ou un objet légendaire, et lui seul (D74). Exemple : *Saisons des dragons* et *Collectionneur de gobeurs et d'échanges*.
+
+Ses sous-étapes deviennent prioritaires sans être marquées. Cette priorité est recalculée à chaque fois, jamais enregistrée : retirer l'étoile la supprime, sauf pour les étapes utiles à un autre favori.
+
+Les objets légendaires attendent l'extension du modèle (Q30–Q33).
+
+Le moteur propose toujours parmi **tous** les succès, les favoris d'abord. Un critère s'ajoute en tête de `ENGINE.md` §5 :
+
+| Ordre | Critère |
+|---|---|
+| 0 | L'action fait avancer un favori, ou un prérequis d'un favori |
+| 1–5 | Critères actuels, inchangés |
+| puis | À égalité : succès avec guide avant succès sans guide |
+
+- **Prochaine action** : un favori, tant qu'il en reste un de faisable, quitte à changer de carte. Sans favori faisable, n'importe quel succès.
+- **Ici aussi** : tous les succès du lieu, favoris d'abord.
+- **Sinon** : un favori d'un autre lieu, puis un non-favori.
+- Les favoris sont à égalité entre eux.
+
+## 5. Autres écrans
+**Succès** : recherche, et listes toutes prêtes.
+
+| Liste | Contenu |
+|---|---|
+| ★ Favoris | Progression et ce qui reste |
+| Presque finis | Succès commencés, du moins d'étapes restantes au plus ; puis ceux qui n'ont qu'une étape |
+| Sur ma carte | Ce qui se fait au lieu courant, quand le lieu est connu |
+| Par récompense | Points de maîtrise, titres, objets |
+| Tous | Par groupe et catégorie du jeu |
+
+« Presque fini » compte les étapes, pas la difficulté : une seule étape peut être un raid. La liste le dit, et un succès peut y être masqué.
+
+**Réglages** : clé, personnage, langue, avance des événements, accès confirmés ou déduits (corrigeables), **tout effacer**.
+
+**Accueil**, sans clé : ce que fait l'application et quelle clé créer. Sans clé, on peut parcourir les succès.
+
+## 6. Lecture du compte
+| Donnée | Point d'API | Permission |
+|---|---|---|
+| Succès | `/v2/account/achievements` | `account`, `progression` |
+| Maîtrises (accès `mastery`) | `/v2/account/masteries` | `account`, `progression` |
+| Personnages, étapes d'histoire (D68) | `/v2/characters`, `/v2/characters/:id/quests` | `account`, `characters` |
+| Extensions | `/v2/account` (`access`) | `account` |
+
+- Une extension ou une étape absente de l'API reste inconnue (R15, D68).
+- Lecture à l'ouverture, sur demande, et quelques minutes après « C'est fait ». L'API servant des données différées, une lecture trop proche serait prise pour un démenti : **délai à mesurer**.
+- Une lecture incomplète (panne, 429) est rejetée en bloc : l'ancienne reste, avec sa date. `[À vérifier]` permissions exactes (Q12) et sens du niveau des maîtrises.
+
+## 7. Clé et sécurité (D71)
+Le joueur saisit sa clé **une seule fois**. Elle reste dans son navigateur jusqu'à ce qu'il choisisse « Oublier ma clé ».
+
+1. Il crée une clé dédiée, limitée à `account`, `progression`, `characters` : lecture seule, elle ne permet ni achat ni échange.
+2. L'application en tire un subtoken (30 jours), seul appel où la clé figure dans une URL.
+3. Elle renouvelle le subtoken d'elle-même avant l'expiration.
+4. Si l'API refuse la clé (supprimée chez ArenaNet), elle le dit et en demande une autre.
+
+L'application demande au navigateur un stockage **persistant**. Il peut néanmoins être perdu si le joueur efface les données du site, ou sur Safari après quelques jours sans visite si la page n'est pas installée sur l'écran d'accueil.
+
+| Protection | Mesure |
+|---|---|
+| Scripts | Aucun tiers. CSP : tout interdit, sauf l'application elle-même et `api.guildwars2.com` |
+| Clé et subtoken | `no-referrer`, `no-store`, jamais journalisés ni affichés ; URL exclues du cache hors ligne |
+| Clé trop large | Signalée à la saisie, avec les droits en trop |
+| Affichage | Échappement par Svelte ; HTML brut (`{@html}`) interdit |
+| Dépendances | Versions exactes, installées sans script (`--ignore-scripts`) |
+| Pack | Empreinte du manifeste vérifiée avant usage |
+
+## 8. Stockage local
+IndexedDB, effaçable d'un geste : clé, subtoken et son expiration, favoris, dernière lecture, accès déclarés, réalisations, préférences. Les refus ne durent que la session. Si le navigateur refuse le stockage, l'application le dit et fonctionne le temps de la visite.
+
+## 9. Technique
+```text
+client/src/
+  api/      lecture de l'API GW2 → faits du moteur
+  store/    IndexedDB
+  app/      état de l'application, appel de engine/
+  ui/       composants Svelte
+  i18n/     fr.json, en.json : interface et codes de raison (D43)
+```
+- **Vite** pour assembler (fichiers statiques dans `client/dist/`). Outil de développement, comme Svelte : rien n'est chargé d'ailleurs.
+- `client/` utilise TypeScript 6 : l'outil de contrôle de Svelte n'accepte pas encore la version 7 du moteur.
+- Tests : lecture de l'API et état de l'application par Node, sans réseau ; essais d'interface à la main dans un premier temps.
+
+## 10. Lots
+| Lot | Contenu | Vérifiable par le propriétaire |
+|---|---|---|
+| 1 | Catalogue : publication de tous les succès par le Data Builder ; favoris et succès sans guide dans le moteur | Le bilan en ligne de commande propose aussi les gobeurs |
+| 2 | Page, clé, lecture du compte, écran Maintenant, favoris | Jouer en suivant les propositions |
+| 3 | Écran Succès, Réglages, anglais | Chercher, trouver un succès presque fini, tout effacer |
+| 4 | Hors ligne, mise en ligne | Adresse publique ; hébergeur (Q11) et accord du wiki (D57) requis |
+
+Catalogue : environ 0,4 Mo compressé par langue, chargé une fois.
