@@ -15,6 +15,7 @@ Trouver la tâche, lire **une** fiche, puis seulement le passage utile. Règles 
 | Le journal des changements | `client.md` | `app/journal.ts` | `client/test/journal.test.ts` |
 | Un geste du joueur | `client.md` | `app/state.ts` | idem |
 | La clé, la lecture du compte | `client.md` | `api/gw2.ts`, `app/app.svelte.ts` | `client/test/gw2.test.ts` |
+| Le but du joueur (points, or) | `engine.md` | `goal.ts`, `ui/Goal.svelte` | `goal.test.ts` |
 | Un texte affiché | `client.md` | `i18n/fr.json` | idem |
 | Un nom ou une suite d'événement | `builder.md` | `events.py` | `test_builder.py` |
 | Les données de tous les succès | `builder.md` | `catalogue.py` | `test_builder.py` |
@@ -26,7 +27,9 @@ Trouver la tâche, lire **une** fiche, puis seulement le passage utile. Règles 
 |---|---|
 | Tout contrôler | `tools/check.sh` ; une partie : `engine`, `client`, `builder`, `index` |
 | Essayer dans Firefox (faux compte) | `tools/check.sh ui` ; captures : `node tools/ui-test/run.mjs DOSSIER` |
+| Publier le site (accord requis) | `tools/publish.sh` contrôle et construit ; `--push` envoie |
 | Fonctions d'un fichier | `tools/code-index.py list FICHIER` |
 | Lire une fonction | `tools/code-index.py show FICHIER NOM…` |
 | Recompiler les données | `cd builder && python3 -m progression_builder.compile --offline` |
+| Relever les prix du jour | `cd builder && python3 -m progression_builder.compile --prices` |
 | Bilan du moteur | `node engine/tools/report.ts ach-5790 2026-12-11T20:00 map:1343` |

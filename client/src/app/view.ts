@@ -1,6 +1,6 @@
 /** Ce que l'écran affiche, à partir de ce que le moteur a choisi. Aucune décision ici (I5). */
-import type { ActionState, ObjectiveStates, Proposal } from "../../../engine/src/index.ts";
-import { t } from "../i18n/i18n.ts";
+import type { ActionState, ObjectiveStates, Proposal, Worth } from "../../../engine/src/index.ts";
+import { amount, t } from "../i18n/i18n.ts";
 import type { Content } from "./content.ts";
 import type { Change } from "./journal.ts";
 import type { Point } from "./map.ts";
@@ -154,8 +154,8 @@ export function waypointsOf(content: Content, action: string): Waypoints {
 
 export function whyTexts(content: Content, p: Proposal): string[] {
   const quote = (id: string): string => `« ${name(content, `objectives.${id}`)} »`;
-  // Favoris et horaires ont leur propre place à l'écran.
-  return p.why.filter((x) => x.code !== "FOR_FAVORITES" && x.code !== "EVENT_OPEN" && x.code !== "EVENT_SOON").map((x) => {
+  // Favoris, but et horaires ont leur propre place à l'écran.
+  return p.why.filter((x) => x.code !== "FOR_FAVORITES" && x.code !== "FOR_GOAL" && x.code !== "EVENT_OPEN" && x.code !== "EVENT_SOON").map((x) => {
     const key = `why.${x.code}`;
     switch (x.code) {
       case "COMPLETES_OBJECTIVES": return t(key, { objectives: x.objectives.map(quote).join(", ") });
@@ -166,6 +166,18 @@ export function whyTexts(content: Content, p: Proposal): string[] {
       default: return t(key);
     }
   });
+}
+
+/** Or et argent, arrondis : « 8,9 po », « 25 pa ». */
+export const money = (copper: number): string =>
+  copper >= 10_000 ? t("money.gold", { amount: amount(copper / 10_000) }) : t("money.silver", { amount: amount(copper / 100) });
+
+/** Ce que l'action rapporte selon le but ; « à la clé » si elle ne suffit pas à l'obtenir. */
+export function worthText(goal: string, { now, next }: Worth): string {
+  const sure = goal === "points" ? now > 0 : now >= next;
+  const value = sure ? now : next;
+  const gain = goal === "points" ? t("goal.gain.points", { n: value }) : t("goal.gain.coins", { amount: money(value) });
+  return t(sure ? "goal.sure" : "goal.ahead", { gain });
 }
 
 export const doubtTexts = (content: Content, p: Proposal): string[] =>

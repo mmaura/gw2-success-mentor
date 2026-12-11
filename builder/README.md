@@ -13,7 +13,7 @@ python3 -m unittest discover -s tests
 
 `wrappers/` : un module par source, sans connaissance d'un contenu particulier. `base.py` : base commune. `generate.py` : règles du pack.
 
-Les sources restent en cache dans `samples/builder/` (D58). `--max-age 7` revérifie les données de plus de 7 jours ; `--budget` plafonne les requêtes (200 par défaut) ; `--offline` n'en fait aucune.
+Les sources restent en cache dans `samples/builder/` (D58). `--max-age 7` revérifie les données de plus de 7 jours ; `--budget` plafonne les requêtes (200 par défaut) ; `--offline` n'en fait aucune ; `--prices` relève les prix du jour (D78).
 Une donnée connue qui disparaît de sa source (404) arrête l'exécution : l'ancienne est conservée, jamais effacée.
 Les dates `checked` du contenu généré sont celles du cache. `gameBuild` (`pack.json`) se change à la main, après relecture du contenu manuel ; avec `--max-age`, le générateur signale un écart.
 Un pack en erreur n'est jamais écrit. Après un arrêt sur le plafond, relancer reprend où la collecte s'est arrêtée.

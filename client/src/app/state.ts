@@ -1,7 +1,12 @@
 /** État du joueur et gestes : fonctions pures, chaque geste rend un nouvel état. */
-import type { AccessFact, ActionState, Context, Execution, Facts, Proposal, Question, Refusal } from "../../../engine/src/index.ts";
+import type { AccessFact, ActionState, Context, Execution, Facts, Goal, Proposal, Question, Refusal } from "../../../engine/src/index.ts";
 import type { Reading } from "../api/gw2.ts";
 import type { Content } from "./content.ts";
+
+/** Buts du joueur (D78). */
+export const GOALS = ["points", "coins"] as const;
+export type GoalName = (typeof GOALS)[number];
+const PREFER: Record<GoalName, Goal["prefer"]> = { points: "NOW", coins: "MOST" };
 
 /** Conservé dans le navigateur. */
 export interface Saved {
@@ -10,6 +15,8 @@ export interface Saved {
   executions: Execution[];
   character?: string;
   place?: string;
+  /** Absent : tout. */
+  goal?: GoalName;
 }
 
 /** Oublié à la fermeture. */
@@ -73,6 +80,7 @@ export function contextOf(content: Content, { saved, session }: State, now: numb
     now, active: content.active, refusals: session.refusals, postponed: session.postponed,
     // Un favori retiré du jeu ne doit pas bloquer l'application.
     favorites: saved.favorites.filter((id) => content.pack.objectives[id]),
+    ...(saved.goal === undefined ? {} : { goal: { value: saved.goal, prefer: PREFER[saved.goal] } }),
     ...(saved.character === undefined ? {} : { character: saved.character }),
     ...(saved.place === undefined ? {} : { place: saved.place }),
     ...(session.chosen === undefined ? {} : { chosen: session.chosen }),
@@ -108,6 +116,11 @@ export function moveTo(s: State, place: string | undefined): State {
   return { saved: place === undefined ? rest : { ...rest, place }, session: unchosen(s.session) };
 }
 
+export function playFor(s: State, goal: GoalName | undefined): State {
+  const { goal: _, ...rest } = s.saved;
+  return { saved: goal === undefined ? rest : { ...rest, goal }, session: unchosen(s.session) };
+}
+
 export function playAs(s: State, character: string | undefined): State {
   const { character: _, ...rest } = s.saved;
   return { ...s, saved: character === undefined ? rest : { ...rest, character } };
@@ -133,10 +146,10 @@ export function withdraw(s: State, action: string): State {
   return { ...s, saved: { ...s.saved, executions: s.saved.executions.filter((x) => x.action !== action) } };
 }
 
-/** Après une lecture : un autre compte ne reçoit pas les faits du précédent ; les favoris restent. */
+/** Après une lecture : un autre compte ne reçoit pas les faits du précédent ; les favoris et le but restent. */
 export function reconcile(s: State, previous: Reading | undefined, reading: Reading): State {
   const { character, ...rest } = s.saved;
-  if (previous && previous.account !== reading.account) return initial({ ...emptySaved(), favorites: rest.favorites });
+  if (previous && previous.account !== reading.account) return initial({ ...emptySaved(), favorites: rest.favorites, ...(rest.goal === undefined ? {} : { goal: rest.goal }) });
   return character === undefined || reading.characters.includes(character) ? s : { ...s, saved: rest };
 }
 

@@ -1,5 +1,5 @@
 /**
- * Bilan d'un compte, en local : node tools/report.ts <favoris, séparés par des virgules, ou -> [AAAA-MM-JJTHH:MM UTC] [lieu, ex. map:1343] [personnage : 0, 1…]
+ * Bilan d'un compte, en local : node tools/report.ts <favoris, séparés par des virgules, ou -> [AAAA-MM-JJTHH:MM UTC] [lieu, ex. map:1343] [personnage : 0, 1…] [but : points ou coins]
  * Propose parmi tous les succès du jeu, les favoris d'abord. Lit `dist/` et `samples/account/` ; affiche seulement, n'écrit rien et ne fait aucune requête.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -7,7 +7,7 @@ import { asPack, merge, recommend, type ActionState, type Facts, type Proposal, 
 
 interface Row { id: number; current?: number; done?: boolean; bits?: number[] }
 
-const [stars, when, place, who = "0"] = process.argv.slice(2);
+const [stars, when, place, who = "0", goal] = process.argv.slice(2);
 if (!stars) throw new Error("usage : report.ts <favoris ou -> [heure UTC] [lieu] [personnage]");
 const ROOT = new URL("../../", import.meta.url);
 const json = (path: string) => JSON.parse(readFileSync(new URL(path, ROOT), "utf8"));
@@ -37,7 +37,7 @@ const executions: Facts["executions"] = Object.entries(raw.actions as Record<str
 
 const now = when ? Date.parse(`${when}Z`) : Date.now();
 const start = performance.now();
-const r = recommend(pack, { reading: { at: read, progress }, accesses: [], executions }, { now, active, favorites, character: who, ...(place ? { place } : {}) });
+const r = recommend(pack, { reading: { at: read, progress }, accesses: [], executions }, { now, active, favorites, character: who, ...(place ? { place } : {}), ...(goal ? { goal: { value: goal, prefer: goal === "coins" ? "MOST" as const : "NOW" as const } } : {}) });
 const s = r.situation;
 const spent = Math.round(performance.now() - start);
 
@@ -46,6 +46,8 @@ const where = (p: string): string => title(p.replace(/^(map|objective):/, (_, k)
 function say(x: Why | WhyNot | Reason | { code: "PLACE_UNKNOWN" }): string {
   switch (x.code) {
     case "FOR_FAVORITES": return `★ ${x.objectives.map((o) => title(`objectives.${o}`)).join(", ")}`;
+    case "FOR_GOAL": return `${x.value} : ${x.worth.now} tout de suite, ${x.worth.next} à la clé`;
+    case "NOT_GOAL": return "ne sert pas le but";
     case "NOT_FAVORITE": return "pas un favori";
     case "NO_GUIDE": return "pas encore de guide : accès et lieu à vérifier";
     case "CHOSEN": return "choisie par toi";

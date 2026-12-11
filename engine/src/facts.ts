@@ -1,5 +1,7 @@
 /** Faits du joueur. Les heures sont en millisecondes UTC ; le moteur ne lit jamais l'horloge (I5). */
 
+import type { Goal } from "./goal.ts";
+
 /** Progression lue pour un objectif. `elements` : éléments obtenus (D50). */
 export interface Progress {
   current: number;
@@ -38,6 +40,8 @@ export interface Context {
   active: string[];
   /** Objectifs à réaliser d'abord (D74). Leurs sous-étapes en héritent par calcul. */
   favorites?: string[];
+  /** But du joueur (D78) ; absent : tout se vaut. */
+  goal?: Goal;
   character?: string;
   /** Lieu courant (docs/ENGINE.md §5) : celui de la dernière action choisie. */
   place?: string;

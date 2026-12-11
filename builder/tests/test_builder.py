@@ -359,6 +359,21 @@ class Catalogue(unittest.TestCase):
         pack, _ = self.make(self.record(1), self.record(2, prerequisites=[1, 99]))
         self.assertEqual(pack["actions"]["cat-2"]["conditions"], {"all": ["objective:ach-1"]})
 
+    def test_values(self):
+        pack, _ = self.make(self.record(1, tiers=[{"count": 1, "points": 2}, {"count": 5, "points": 3}],
+                                        rewards=[{"type": "Coins", "count": 100}, {"type": "Item", "id": 7, "count": 3}, {"type": "Item", "id": 8, "count": 1}, {"type": "Mastery", "id": 7}]),
+                            self.record(2))
+        catalogue.coins(pack, {7: 101}, 15)
+        self.assertEqual(pack["objectives"]["ach-1"]["values"], {"points": [2, 3], "coins": [0, 357]})
+        self.assertNotIn("values", pack["objectives"]["ach-2"])
+
+    def test_market(self):
+        class Fake:
+            def api(self, path): return [1, 2, 3]
+            def api_ids(self, path, ids): return {i: {"buys": {"unit_price": 10 * (i - 1)}} for i in ids}
+        flags = {1: [], 2: [], 3: ["AccountBound"], 4: []}  # 1 : sans offre ; 4 : hors hôtel des ventes
+        self.assertEqual(catalogue.market(Fake(), {i: {"flags": f} for i, f in flags.items()}), {2: 10})
+
 
 class EventNames(unittest.TestCase):
     PAGES = {

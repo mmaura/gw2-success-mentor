@@ -219,6 +219,7 @@ export class App {
   restore = (): void => this.gesture(S.restoreRefusals(this.state));
   choose = (action: string, place: string): void => this.gesture(S.choose(this.state, action, place));
   moveTo = (place: string | undefined): void => this.gesture(S.moveTo(this.state, place));
+  playFor = (goal: S.GoalName | undefined): void => this.gesture(S.playFor(this.state, goal));
   postpone = (q: Question): void => this.gesture(S.postpone(this.state, q));
   answer = (answers: Record<string, boolean>): void => this.gesture(S.answer(this.state, this.content!, answers, Date.now()), t("undo.answered"));
   withdraw = (action: string): void => this.gesture(S.withdraw(this.state, action));

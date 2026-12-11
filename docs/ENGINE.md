@@ -52,6 +52,8 @@ Sur le compte d'essai, en partie avancé, la déduction seule en donne 73 sur 21
 ## 5. Choix de la prochaine action
 **Sans durée ni distance sourcées, la fonction `C = αT + βD + γW + δR` n'est pas calculable** (I4). À la place, des critères appliqués dans l'ordre, chacun ne départageant que les ex æquo du précédent. Les favoris forment le critère 0 (`CLIENT.md` §4). Une action choisie par le joueur passe avant tout, tant qu'elle reste faisable.
 
+**But du joueur (D78)**, critère 0 bis, après les favoris. Le contenu donne à chaque palier des valeurs nommées (`values`) ; le but en désigne une. Tant qu'une action faisable sert le but, la prochaine le sert, quitte à changer de lieu ; sinon, choix habituel, signalé. Dans un lieu et entre lieux, le gain départage avant les autres critères : d'abord le gain immédiat (points), ou le plus gros gain à la clé (or). Sans guide, seule la prochaine étape compte comme immédiate. Le dernier membre d'un méta rapporte aussi le gain du méta. Un événement qui ouvre ailleurs ne l'emporte qu'à gain égal.
+
 **Lieu** = carte de l'action ; à défaut (77 étapes d'histoire), son méta. Le lieu courant est celui de la dernière action choisie, modifiable par le joueur : l'API ne donne pas sa position.
 
 | Ordre | Critère |
@@ -71,9 +73,9 @@ Codes de raison (D43), jamais de phrase dans le moteur. Chacun porte les donnée
 
 | Famille | Codes |
 |---|---|
-| Pourquoi celle-ci | `FOR_FAVORITES`, `CHOSEN`, `SAME_PLACE`, `EVENT_SOON`, `EVENT_OPEN`, `COMPLETES_OBJECTIVES`, `ADVANCES_OBJECTIVES`, `UNLOCKS_ACTIONS`, `NEAREST_META` |
+| Pourquoi celle-ci | `FOR_FAVORITES`, `FOR_GOAL`, `CHOSEN`, `SAME_PLACE`, `EVENT_SOON`, `EVENT_OPEN`, `COMPLETES_OBJECTIVES`, `ADVANCES_OBJECTIVES`, `UNLOCKS_ACTIONS`, `NEAREST_META` |
 | Réserves | `NO_GUIDE`, `EVENT_VARIABLE`, `LIMIT_UNKNOWN`, `SCHEDULE_PROBABLE`, `ACCESS_DEDUCED`, `PLACE_UNKNOWN` |
-| Pourquoi pas celle-là | `ACCESS_UNKNOWN`, `ACCESS_MISSING`, `OBJECTIVE_REQUIRED`, `OBJECTIVE_UNKNOWN`, `AWAITING_CONFIRMATION`, `EVENT_CLOSED`, `LIMIT_REACHED`, `REFUSED`, `NOT_FAVORITE`, `OTHER_PLACE`, `RANKED_AFTER` (avec le critère qui départage) |
+| Pourquoi pas celle-là | `ACCESS_UNKNOWN`, `ACCESS_MISSING`, `OBJECTIVE_REQUIRED`, `OBJECTIVE_UNKNOWN`, `AWAITING_CONFIRMATION`, `EVENT_CLOSED`, `LIMIT_REACHED`, `REFUSED`, `NOT_FAVORITE`, `NOT_GOAL`, `OTHER_PLACE`, `RANKED_AFTER` (avec le critère qui départage) |
 
 Aucune durée affichée, sauf les fenêtres d'événement.
 

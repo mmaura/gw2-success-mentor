@@ -83,6 +83,8 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D75 | 2026-12-11 | Révise D48 pour les liens vers Le Bus Magique : permis sans accord préalable, pour montrer à l'éditeur une maquette finie. Son formulaire de contact étant cassé, le propriétaire le contactera par Discord. L'interdiction d'extraire ou d'adapter son contenu demeure. | D48, `TODO.md` |
 | D76 | 2026-12-11 | Carte du lieu dans l'application, en tuiles officielles de `tiles.guildwars2.com` (domaine ajouté à la CSP), agrandissable, sans bibliothèque. | `CLIENT.md` §3 et §7 |
 | D77 | 2026-12-11 | Tranche Q11 : maquette hébergée gratuitement sur GitHub Pages (`mmaura.github.io`), sans domaine dédié ; mise en ligne possible avant l'accord du wiki, la collecte restant locale (D57). Risque admis pour la maquette : les sites de la même adresse partagent le stockage du navigateur, clé comprise. | `CLIENT.md` §10, D57, D71 |
+| D78 | 2026-12-11 | But du joueur, « Je joue pour » : tout, points de succès ou or. Il classe les actions après les favoris. L'or se limite aux succès qui en rapportent (pièces, objets vendables à l'hôtel des ventes) ; les activités répétables restent écartées (D36). Prix relevés à heures fixes (I1). | `ENGINE.md` §5, `CLIENT.md` §3 |
+| D79 | 2026-12-11 | La catégorie « Monuments : Guild Wars » (11), qui se gagne dans le premier jeu, n'est plus proposée d'office ; elle reste dans le codex et proposée en favori. | `builder/config/catalogue.json` |
 
 ## Questions ouvertes
 

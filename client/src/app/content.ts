@@ -15,7 +15,7 @@ export interface Reward {
 }
 
 interface Extra {
-  objectives: Record<string, { api: number; dormant?: boolean; category?: number; rank?: number; wiki?: Record<string, string>; points?: number; icon?: string; rewards?: Reward[] }>;
+  objectives: Record<string, { api: number; dormant?: boolean; category?: number; rank?: number; wiki?: Record<string, string>; values?: Record<string, number[]>; icon?: string; rewards?: Reward[] }>;
   actions: Record<string, { quest?: number }>;
   unlocks: Record<string, { mastery?: [number, number] }>;
   locations: Record<string, Place>;
@@ -27,7 +27,7 @@ interface Extra {
 }
 
 export type Texts = Record<string, string>;
-export type RawCatalogue = Pack & Extra;
+export type RawCatalogue = Pack & Extra & { pricedAt?: string };
 export type RawPack = RawCatalogue & { texts: Record<string, Texts> };
 
 export interface Content extends Extra {
@@ -35,6 +35,8 @@ export interface Content extends Extra {
   texts: Texts;
   /** Objectifs proposés d'office. */
   active: string[];
+  /** Jour du relevé des prix, AAAA-MM-JJ. */
+  pricedAt?: string;
 }
 
 /** Les guides l'emportent sur le catalogue. */
@@ -49,6 +51,7 @@ export function contentOf(guides: RawPack[], catalogue: RawCatalogue, catalogueT
     categories: pick("categories"), groups: pick("groups"), items: pick("items"), icons: pick("icons"),
     texts: Object.assign({}, catalogueTexts, ...guides.map((g) => g.texts[language])) as Texts,
     active: Object.keys(objectives).filter((id) => !objectives[id]!.dormant),
+    ...(catalogue.pricedAt === undefined ? {} : { pricedAt: catalogue.pricedAt }),
   };
 }
 

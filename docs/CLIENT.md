@@ -19,10 +19,12 @@ Tous les succès du jeu, sur deux niveaux (D47) :
 Français et anglais ; un compte par navigateur ; utilisable hors ligne après une première visite.
 Les succès quotidiens, hebdomadaires et répétables sont consultables, mais pas proposés (D36).
 
-Plus tard : historique, sauvegarde, notifications d'événement.
+Plus tard : historique au-delà du journal (§5), sauvegarde, notifications d'événement.
 
 ## 3. Écran Maintenant
 Mise en avant, dans l'ordre : nom exact du succès et son icône ; favori servi ; ce qu'il faut faire ; événement du jeu (nom exact, horaire, suite) ; éléments manquants  ; carte (D76) ; point de passage. Puis : métas dont il fait partie, pourquoi cette proposition, ce qui reste à vérifier.
+
+« Je joue pour » (D78), en haut : *Tout*, *Points de succès*, *Or* ; gain affiché sur chaque proposition, date des prix pour l'or. Le choix est conservé.
 
 Sections : « À faire maintenant », « À faire ici » (une ligne par succès), « À faire ailleurs », question, favoris. À droite de chaque succès, deux icônes : sa page du wiki (en français si elle existe) et la recherche du Bus Magique (D75). Aucun autre symbole sans texte, hormis l'étoile des favoris et les boutons de la carte.
 

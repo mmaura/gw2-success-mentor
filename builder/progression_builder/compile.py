@@ -1,4 +1,4 @@
-"""Compilation des packs (D41) : python3 -m progression_builder.compile [--offline]
+"""Compilation des packs (D41) : python3 -m progression_builder.compile [--offline] [--prices]
 
 Écrit aussi le catalogue de tous les succès (`dist/catalogue/`).
 Réunit manuel et généré, contrôle, ajoute les noms du jeu (D43), écrit `dist/packs/<id>.json` et `dist/manifest.json`.
@@ -106,18 +106,20 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--max-age", type=int, help="revérifier les données plus vieilles que ce nombre de jours")
     parser.add_argument("--budget", type=int, default=200, help="nombre maximal de requêtes")
     parser.add_argument("--offline", action="store_true", help="n'utiliser que le cache")
+    parser.add_argument("--prices", action="store_true", help="relever les prix du jour, sans revérifier le reste")
     args = parser.parse_args(argv)
     roots = sorted(p.parent for p in (ROOT / "packs").glob("*/*/pack.json"))
     made: list[tuple[dict[str, Any], bytes]] = []
     current: Path | None = None
     try:
         src = Sources(args.cache, args.max_age, args.offline, args.budget)
+        prices = Sources(args.cache, 0 if args.prices else args.max_age, args.offline, args.budget)
         maps = Maps(src)
         for current in roots:
             pack = compile_pack(current.resolve(), src, maps, load(ROOT / "builder/config/events.json"))
             made.append((pack, encode(pack)))
         current = ROOT / "catalogue"
-        data, texts = catalogue.build(src, base.build(src)[0], load(ROOT / "builder/config/catalogue.json"), maps)
+        data, texts = catalogue.build(src, base.build(src)[0], load(ROOT / "builder/config/catalogue.json"), maps, prices)
         files = {"catalogue/data.json": encode(data), **{f"catalogue/{l}.json": encode(t) for l, t in texts.items()}}
         entries = sorted((entry(p, b) for p, b in made), key=lambda e: e["id"])
         if len({e["id"] for e in entries}) != len(entries):

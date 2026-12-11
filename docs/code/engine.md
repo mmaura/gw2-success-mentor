@@ -39,6 +39,9 @@ Vrai, faux, inconnu : `all()`, `any()`, `atLeast()`.
 - Performance : 5 000 actions en 90 ms ; pas de recherche linéaire par action (utiliser des `Map`).
 - Nouveau code `Why` : mêmes suites que `Reason`.
 
+### engine/src/goal.ts
+`worthOf()` : gain d'une action selon le but (D78), métas compris ; `ranks()` : ordre de préférence.
+
 ### engine/src/question.ts
 `questionFor()` : une question au plus. `access()` cherche celle qui libère le plus d'actions.
 

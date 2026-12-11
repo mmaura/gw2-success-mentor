@@ -65,6 +65,8 @@ button.icon { display: inline-flex; gap: .5rem; align-items: center; text-align:
 .choices + details, details > .choices { width: 100%; }
 small.gold { color: var(--gold); }
 .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.goal { display: grid; gap: .5rem; }
+.goal .row { align-items: center; }
 .tabs { display: flex; gap: .5rem; }
 [aria-pressed="true"]:not(.star) { border-color: var(--gold); color: var(--gold); }
 .codex { display: grid; gap: 1rem; grid-template-columns: 19rem minmax(0, 1fr); align-items: start; }

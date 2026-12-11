@@ -5,6 +5,7 @@
   "AACBCEF3-BFEE-405B-967D-30A989589AD7": "Bonus Events"
  },
  "dormantCategories": {
+  "11": "Monuments: Guild Wars",
   "126": "Year of the Ascension Part I",
   "127": "Year of the Ascension Part IV",
   "129": "Year of the Ascension Part II",
@@ -12,5 +13,6 @@
   "237": "Festival Collections",
   "248": "Legacy PvP Seasons"
  },
+ "saleFeePercent": 15,
  "periodicFlags": ["Daily", "Weekly", "Monthly", "Repeatable"]
 }

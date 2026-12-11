@@ -9,6 +9,8 @@ export interface Objective {
   validation: string;
   members?: string[];
   completion?: "ALL" | "ANY" | "EQUIVALENT";
+  /** Ce que rapporte chaque palier, par nom de valeur (D78). */
+  values?: Record<string, number[]>;
 }
 
 export interface Validation {
@@ -84,7 +86,7 @@ export function asPack(data: unknown): Pack {
 
 /**
  * Réunit des packs, du plus détaillé au moins détaillé : à identifiant égal, le premier l'emporte.
- * Une action ne sert plus un objectif qu'un pack précédent décrit déjà.
+ * Une action ne sert plus un objectif qu'un pack précédent décrit déjà. Les valeurs absentes d'un objectif sont prises au suivant.
  */
 export function merge(packs: readonly Pack[]): Pack {
   const out: Pack = { format: FORMAT, validations: {}, unlocks: {}, locations: {}, events: {}, objectives: {}, actions: {} };
@@ -98,7 +100,12 @@ export function merge(packs: readonly Pack[]): Pack {
     out.unlocks = { ...pack.unlocks, ...out.unlocks };
     out.locations = { ...pack.locations, ...out.locations };
     out.events = { ...pack.events, ...out.events };
-    out.objectives = { ...pack.objectives, ...out.objectives };
+    const objectives = { ...pack.objectives, ...out.objectives };
+    for (const id of known) {
+      const values = pack.objectives[id]?.values;
+      if (values && !objectives[id]!.values) objectives[id] = { ...objectives[id]!, values };
+    }
+    out.objectives = objectives;
   }
   return out;
 }

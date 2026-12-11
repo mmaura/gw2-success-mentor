@@ -12,6 +12,12 @@ Ce que chaque source contient, ce qu'on en lit et ses pièges. Code : `builder/p
 | Cartes | `region_id` de `/v2/maps` parfois faux (Ember Bay) ; certaines cartes publiques n'ont pas de `continent_id`. |
 | Étapes d'histoire | Noms parfois en double entre saisons. |
 | Recettes | 13 431, artisanat seulement ; 18 légendaires sur 206. Pas de forge mystique. |
+| Prix | `/v2/commerce/prices` : seuls 29 des 1 004 objets donnés par des succès proposables se vendent ; le contenu des 322 coffres n'est pas connu. Demander seulement des objets non vendables : 404. |
+| Points de passage | Deux à quatre sur beaucoup de cartes récentes. `sectors` donne le centre d'un secteur, utile quand le wiki n'a que son nom. |
+| Tuiles | `tiles.guildwars2.com/1/1/{z}/{x}/{y}.jpg` ; `z` = 7 : un pixel par unité du continent. L'étage 1 couvre les cartes essayées ; l'étage 49 répond 404. |
+
+## Le Bus Magique
+Seule la recherche `lebusmagique.fr/search/site/?q=` sert, en lien (D75) : précise pour un nom propre, faible pour des mots courants.
 
 ## Wiki (`wiki.guildwars2.com`)
 Accès : D57, D58. Adresse limitée à environ 2 000 caractères (403 au-delà). Contenu sous GFDL : on ne reprend que des faits.

@@ -2,7 +2,7 @@
   import type { Recommendation } from "../../../engine/src/index.ts";
   import type { App } from "../app/app.svelte.ts";
   import type { Content } from "../app/content.ts";
-  import { cardOf, doubtTexts, eventOf, iconUrl, isMap, labelOf, lineagesOf, name, placeName, waypointsOf, whyTexts, type Waypoint } from "../app/view.ts";
+  import { cardOf, doubtTexts, eventOf, iconUrl, isMap, labelOf, lineagesOf, name, placeName, waypointsOf, whyTexts, worthText, type Waypoint } from "../app/view.ts";
   import { hour, t } from "../i18n/i18n.ts";
   import Choice from "./Choice.svelte";
   import Icon from "./Icon.svelte";
@@ -28,6 +28,7 @@
   const pin = $derived(content.icons.waypoint && iconUrl(content.icons.waypoint));
   // Un même chemin peut venir de plusieurs succès.
   const lineages = $derived([...new Map((label?.achievements ?? []).flatMap((id) => lineagesOf(content, id)).map((p) => [p.join(), p])).values()]);
+  const worth = $derived(next && result.goal?.worth.get(next.state.action));
   let copied = $state("");
 
   const title = (id: string): string => name(content, `objectives.${id}`);
@@ -63,6 +64,8 @@
     {#if next.state.favorites.length > 0}
       <p class="gold">★ {t("now.forFavorite", { objectives: next.state.favorites.map(title).join(", ") })}</p>
     {/if}
+
+    {#if result.goal && worth}<p class="gold">{worthText(result.goal.value, worth)}</p>{/if}
 
     {#if label.task}
       <div><h3>{t("now.task")}</h3><p class="task">{label.task}</p></div>
@@ -157,12 +160,12 @@
   <section class="card">
     <h2>{t("nearby")}{isMap(next.place) ? ` : ${placeName(content, next.place)}` : ""}</h2>
     <ul class="choices">
-      {#each nearby.slice(0, 5) as a (a.first.action)}<Choice {app} {content} state={a.first} steps={a.steps} place={next.place} />{/each}
+      {#each nearby.slice(0, 5) as a (a.first.action)}<Choice {app} {content} goal={result.goal} state={a.first} steps={a.steps} place={next.place} />{/each}
     </ul>
     {#if nearby.length > 5}
       <details>
         <summary>{t("now.more", { n: nearby.length - 5 })}</summary>
-        <ul class="choices">{#each nearby.slice(5) as a (a.first.action)}<Choice {app} {content} state={a.first} steps={a.steps} place={next.place} />{/each}</ul>
+        <ul class="choices">{#each nearby.slice(5) as a (a.first.action)}<Choice {app} {content} goal={result.goal} state={a.first} steps={a.steps} place={next.place} />{/each}</ul>
       </details>
     {/if}
   </section>
@@ -171,7 +174,7 @@
   <section class="card">
     <h2>{t("otherwise")}</h2>
     <ul class="choices">
-      {#each result.alternatives as p (p.state.action)}<Choice {app} {content} state={p.state} place={p.place} proposal={p} />{/each}
+      {#each result.alternatives as p (p.state.action)}<Choice {app} {content} goal={result.goal} state={p.state} place={p.place} proposal={p} />{/each}
     </ul>
   </section>
 {/if}

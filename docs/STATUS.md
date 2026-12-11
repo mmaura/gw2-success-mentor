@@ -12,7 +12,8 @@ Phase 5 — application web (`CLIENT.md`). Moteur écrit (D62). Les phases 2 et 
 - Modèle des sources : `exploration/sources.md` (D59).
 
 ## Prochaine étape
-Phase 5 : coder l'application selon `CLIENT.md` §10. Lots 1 et 2 faits, codex du lot 3 compris, puis journal, guides liés et carte ; suite : essai en jeu par le propriétaire, puis reste du lot 3 (Réglages, anglais).
+Phase 5 : coder l'application selon `CLIENT.md` §10. Lots 1 et 2 faits, codex du lot 3 compris, puis journal, guides liés, carte et but du joueur (D78, D79) ; suite : essai en jeu par le propriétaire, puis reste du lot 3 (Réglages, anglais).
+Maquette en ligne : `https://mmaura.github.io/gw2-success-mentor/` (D77) ; mise à jour par `tools/publish.sh --push`, sur accord du propriétaire.
 Lancer : `dist/` compilé, puis dans `client/` `npm ci`, `npm run build`, `npm run preview` (`http://localhost:4173`). Contrôle : `tools/check.sh`.
 Moteur `engine/` (Node ≥ 22.18, `npm ci` puis `npm test`) : les trois lots sont faits (`recommend()` : état, choix, question, explications). Essai : `node tools/report.ts ach-5790,ach-8780` (favoris). Entrée : `dist/` (`python3 -m progression_builder.compile`).
 
@@ -20,4 +21,6 @@ Moteur `engine/` (Node ≥ 22.18, `npm ci` puis `npm test`) : les trois lots son
 - **Aucune durée estimée** dans le pack ; une estimation non sourcée relève de I4.
 - **Nombreux accès `MANUAL`** : 77 étapes d'histoire, dont 44 ouvertes par une autre action du pack (`unlocks`) ; les autres à confirmer par le joueur  ou lues dans l'API (D68).
 - **54 actions incomplètes** (`generated/REVIEW.md`) ; certaines n'ont pas de lieu.
+- **Points de passage** classés à vol d'oiseau, sans le relief ; certains lieux sont inconnus ou à vérifier en jeu (`TODO.md`).
+- **Prix** de l'or (D78) relevés à la main ; aucun gain rapporté à la difficulté.
 - Objets légendaires : bases prêtes, mais modèle non étendu (Q30–Q33).

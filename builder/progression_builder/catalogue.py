@@ -1,7 +1,7 @@
 """Catalogue de tous les succès visibles (D47, D73), au format des packs, sans guide.
 
 Une action par succès, ou par carte quand le wiki situe ses éléments. Rien n'y dit si l'action est accessible :
-chaque action porte `guide: false` et n'a pas de texte : celui du jeu est sous `objectives.<id>.requirement`. Un succès `dormant` (historique, festival, saison passée) n'est pas proposé
+chaque action porte `guide: false` et n'a pas de texte : celui du jeu est sous `objectives.<id>.requirement`. Un succès `dormant` (historique, festival, saison passée, premier Guild Wars) n'est pas proposé
 d'office ; un succès périodique n'a pas d'action (D36).
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ from typing import Any
 
 from .events import FRENCH
 from .generate import fill_count
-from .sources import Sources
+from .sources import API, Sources
 from .wrappers.achievements import Achievements
 from .wrappers.maps import Maps
 from .wrappers.wiki_pages import WikiPages
@@ -82,7 +82,7 @@ def assemble(records: list[dict[str, Any]], config: dict[str, Any], places: dict
         pack["objectives"][key] = {
             "api": i, "name": r["name"]["en"], "scope": "ACCOUNT", "tiers": [t["count"] for t in r["tiers"]], "validation": "api-counter", "category": r["category"],
             **({"members": members[key], "completion": "EQUIVALENT"} if key in members else {}),
-            **({"points": points} if (points := sum(t.get("points", 0) for t in r["tiers"])) else {}),
+            **({"values": {"points": points}} if any(points := [t.get("points", 0) for t in r["tiers"]]) else {}),
             **({"rewards": r["rewards"]} if "rewards" in r else {}), **({"dormant": True} if dormant else {})}
         for l in LANGS:
             texts[l][f"objectives.{key}.title"] = r["name"][l] or r["name"]["en"]
@@ -132,8 +132,9 @@ def icon(url: str) -> str:
     return m[1]
 
 
-def rewards(src: Sources, pack: dict[str, Any], texts: dict[str, dict[str, str]]) -> None:
-    """Noms des récompenses, et icônes des objets. Une récompense absente de l'API reste sans nom."""
+def rewards(src: Sources, pack: dict[str, Any], texts: dict[str, dict[str, str]]) -> dict[int, dict]:
+    """Noms des récompenses, et icônes des objets, qui sont renvoyés. Une récompense absente de l'API reste sans nom."""
+    items: dict[int, dict] = {}
     given = [x for o in pack["objectives"].values() for x in o.get("rewards", [])]
     for kind, table, path in (("Item", "items", "/v2/items"), ("Title", "titles", "/v2/titles")):
         ids = sorted({x["id"] for x in given if x["type"] == kind} & set(src.api(path)))
@@ -141,7 +142,26 @@ def rewards(src: Sources, pack: dict[str, Any], texts: dict[str, dict[str, str]]
             found = src.api_ids(path, ids, l)
             texts[l] |= {f"{table}.{i}.title": n for i, x in found.items() if (n := clean(x["name"]))}
             if kind == "Item":
+                items = found
                 pack[table] = {str(i): {"icon": icon(x["icon"])} for i, x in found.items() if x.get("icon")}
+    return items
+
+
+def coins(pack: dict[str, Any], prices: dict[int, int], fee: int) -> None:
+    """Valeur en cuivre du dernier palier (D78) : pièces données, et objets au prix d'achat immédiat, taxe de `fee` % déduite."""
+    for o in pack["objectives"].values():
+        given = o.get("rewards", [])
+        total = sum(x["count"] for x in given if x["type"] == "Coins")
+        total += sum(prices.get(x["id"], 0) * x.get("count", 1) for x in given if x["type"] == "Item") * (100 - fee) // 100
+        if total:
+            o.setdefault("values", {})["coins"] = [0] * (len(o["tiers"]) - 1) + [total]
+
+
+def market(src: Sources, items: dict[int, dict]) -> dict[int, int]:
+    """Meilleure offre d'achat des objets que le joueur peut vendre ; un objet sans offre est absent."""
+    free = {i for i, x in items.items() if not {"AccountBound", "SoulbindOnAcquire"} & set(x["flags"])}
+    found = src.api_ids("/v2/commerce/prices", sorted(free & set(src.api("/v2/commerce/prices"))))
+    return {i: x["buys"]["unit_price"] for i, x in found.items() if x["buys"]["unit_price"]}
 
 
 def wiki_links(records: list[dict[str, Any]], pages: WikiPages) -> dict[str, dict[str, str]]:
@@ -157,7 +177,8 @@ def wiki_links(records: list[dict[str, Any]], pages: WikiPages) -> dict[str, dic
     return out
 
 
-def build(src: Sources, records: list[dict[str, Any]], config: dict[str, Any], maps: Maps) -> tuple[dict[str, Any], dict[str, dict[str, str]]]:
+def build(src: Sources, records: list[dict[str, Any]], config: dict[str, Any], maps: Maps, prices: Sources) -> tuple[dict[str, Any], dict[str, dict[str, str]]]:
+    """`prices` : source des prix, à l'âge maximal propre."""
     places = {l: waypoints(src, maps, l) for l in LANGS}
     ids = sorted({m for m, _ in places[LANGS[0]].values()})
     map_names = {l: {i: m["name"] for i, m in src.api_ids("/v2/maps", ids, l).items()} for l in LANGS}
@@ -176,7 +197,8 @@ def build(src: Sources, records: list[dict[str, Any]], config: dict[str, Any], m
             o["icon"] = icon(url)
     files = {f["id"]: f["icon"] for f in src.api("/v2/files?ids=all")}
     pack["icons"] = {k: icon(files[f"map_{k}"]) for k in ("waypoint", "special_event", "story")}
-    rewards(src, pack, texts)
+    coins(pack, market(prices, rewards(src, pack, texts)), config["saleFeePercent"])
+    pack["pricedAt"] = prices.oldest(f"{API}/v2/commerce/")
     for key, titles in wiki_links(records, WikiPages(src)).items():
         if key in pack["objectives"]:
             pack["objectives"][key]["wiki"] = titles

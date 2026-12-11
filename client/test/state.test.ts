@@ -5,7 +5,7 @@ import type { Reading } from "../src/api/gw2.ts";
 import { contentOf, type RawCatalogue, type RawPack } from "../src/app/content.ts";
 import * as S from "../src/app/state.ts";
 import { elementsOf, entriesOf, search, treeOf, type Filter } from "../src/app/codex.ts";
-import { cardOf, doubtTexts, eventOf, iconOf, lineagesOf, labelOf, maps, searchIn, waypointsOf, whyTexts, wikiOf, busOf } from "../src/app/view.ts";
+import { cardOf, doubtTexts, eventOf, iconOf, lineagesOf, labelOf, maps, searchIn, waypointsOf, whyTexts, worthText, wikiOf, busOf } from "../src/app/view.ts";
 import fr from "../src/i18n/fr.json" with { type: "json" };
 import { t } from "../src/i18n/i18n.ts";
 
@@ -27,7 +27,7 @@ const guide = {
 } as unknown as RawPack;
 const catalogue = {
   ...base,
-  objectives: { "ach-1": objective(1, { category: 4 }), "ach-3": objective(3, { tiers: [2], category: 5, rank: 1, icon: "AB/1", points: 5, rewards: [{ type: "Item", id: 9, count: 2 }, { type: "Title", id: 7 }, { type: "Mastery" }] }), "ach-4": objective(4, { dormant: true, category: 5, rank: 0 }), "ach-5": objective(5, { dormant: true, category: 4, members: ["ach-1"], completion: "EQUIVALENT" }) },
+  objectives: { "ach-1": objective(1, { category: 4 }), "ach-3": objective(3, { tiers: [2], category: 5, rank: 1, icon: "AB/1", values: { points: [5] }, rewards: [{ type: "Item", id: 9, count: 2 }, { type: "Title", id: 7 }, { type: "Mastery" }] }), "ach-4": objective(4, { dormant: true, category: 5, rank: 0 }), "ach-5": objective(5, { dormant: true, category: 4, members: ["ach-1"], completion: "EQUIVALENT" }) },
   actions: { "cat-1": action("ach-1", { guide: false }), "cat-3": action("ach-3", { guide: false, contributes: [0, 1].map((index) => ({ objective: "ach-3", amount: 1, element: { index } })) }), "cat-4": action("ach-4", { guide: false }) },
   categories: { 4: { group: "g", order: 2, icon: "CD/4" }, 5: { group: "g", order: 1, icon: "CD/5" } }, groups: { g: { order: 0 } }, items: { 9: { icon: "EF/9" } }, icons: {},
 } as unknown as RawCatalogue;
@@ -172,6 +172,25 @@ describe("affichage", () => {
     for (const c of ["CHOSEN", "SAME_PLACE", "NEAREST_META.other", "COMPLETES_OBJECTIVES", "ADVANCES_OBJECTIVES", "UNLOCKS_ACTIONS.other"]) assert.ok(`why.${c}` in fr, c);
     for (const c of ["NO_GUIDE", "EVENT_VARIABLE", "LIMIT_UNKNOWN", "SCHEDULE_PROBABLE", "ACCESS_DEDUCED", "PLACE_UNKNOWN"]) assert.ok(`doubt.${c}` in fr, c);
     for (const c of ["ACCESS", "ACCESS_GROUP", "CHARACTER", "NOT_CONFIRMED"]) assert.ok(`ask.${c}` in fr, c);
+  });
+});
+
+describe("but du joueur", () => {
+  test("transmis au moteur, gardé avec le compte, retiré par « Tout »", () => {
+    const s = S.playFor(S.choose(start, "near", "map:5"), "points");
+    assert.equal(s.session.chosen, undefined);
+    assert.deepEqual(S.contextOf(content, s, NOW).goal, { value: "points", prefer: "NOW" });
+    assert.equal(decide(s).next?.state.action, "cat-3");
+    assert.equal(S.reconcile(s, reading(), reading({ account: "autre" })).saved.goal, "points");
+    assert.equal("goal" in S.playFor(s, undefined).saved, false);
+  });
+  test("gain affiché", () => {
+    const show = (goal: string, now: number, next: number) => worthText(goal, { now, next }).replace(/\s/gu, " ");
+    assert.deepEqual([show("points", 10, 25), show("points", 0, 1), show("coins", 2500, 2500), show("coins", 0, 89321), show("coins", 2500, 4335002)],
+      ["Rapporte 10 points de succès", "À la clé : 1 point de succès", "Rapporte environ 25 pa", "À la clé : environ 8,9 po", "À la clé : environ 434 po"]);
+  });
+  test("chaque but a ses textes", () => {
+    for (const g of S.GOALS) for (const k of [`goal.${g}`, `goal.none.${g}`]) assert.ok(k in fr, k);
   });
 });
 

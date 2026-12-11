@@ -19,7 +19,7 @@ Attributs :
 
 ## ObjectiveTier
 Seuil quantifié d'un objectif : quantité cible, unité ou fait compté, règle de progression.
-Expressions d'achèvement comme pour `Objective` (R10). Porte la quantité cible (R07).
+Expressions d'achèvement comme pour `Objective` (R10). Porte la quantité cible (R07). Gains éventuels, par nom : points, or (D78).
 
 ## Action
 Activité réalisable : participer à un événement, récolter, fabriquer, explorer, acheter, terminer une instance…

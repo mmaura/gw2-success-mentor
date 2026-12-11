@@ -15,6 +15,9 @@ export function t(key: string, values: Values = {}): string {
   });
 }
 
+/** Nombre arrondi : une décimale sous 10. */
+export const amount = (n: number): string => new Intl.NumberFormat(LANGUAGE, { maximumFractionDigits: n < 10 ? 1 : 0 }).format(n);
+
 /** Heure dans le fuseau du joueur (D44). */
 export const hour = (at: number): string => new Intl.DateTimeFormat(LANGUAGE, { hour: "2-digit", minute: "2-digit" }).format(at);
 export const day = (at: number): string => new Intl.DateTimeFormat(LANGUAGE, { day: "numeric", month: "long" }).format(at);

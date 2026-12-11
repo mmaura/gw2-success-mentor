@@ -10,7 +10,6 @@ Sert et copie `dist/` (données) sous `data/` ; écrit la CSP, seulement à la c
 
 ### client/src/main.ts
 Monte `Root.svelte`.
-
 ### client/src/api/gw2.ts
 `issue()` : seul appel avec la clé principale (D71). `read()` : lecture complète ou erreur. `excess()` : droits en trop. `call()` : tous les appels ; erreurs sans clé ni jeton.
 - L'API répond 400 « invalid key » à une clé inexistante, 401 à un jeton refusé, et n'accepte que `?access_token=` (pas d'en-tête).
@@ -31,8 +30,7 @@ Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `gesture(
 - Gros objets en `$state.raw`.
 
 ### client/src/app/view.ts
-`labelOf()` : succès, tâche, éléments manquants. `eventOf()` : événement et suite. `lineagesOf()` : métas parents. `cardOf()` : progression. `whyTexts()`, `doubtTexts()` : raisons en français. `iconOf()`, `waypointsOf()`, `searchIn()`, `plain()` (sans accents).
-
+`labelOf()` : succès, tâche, éléments manquants. `eventOf()` : événement et suite. `lineagesOf()` : métas parents. `cardOf()` : progression. `whyTexts()`, `doubtTexts()` : raisons en français ; `worthText()` : gain (D78). `iconOf()`, `waypointsOf()`, `searchIn()`, `plain()` (sans accents).
 `wikiOf()`, `busOf()` : guides. `waypointsOf()` : `sorted` faux = position inconnue, aucun point mis en avant. `changeLine()` : ligne du journal.
 
 ### client/src/app/journal.ts
@@ -55,6 +53,8 @@ Personnage, lieu, relecture.
 Saisie de la clé.
 ### client/src/ui/Now.svelte
 « À faire maintenant », « ici », « ailleurs ».
+### client/src/ui/Goal.svelte
+« Je joue pour » (D78).
 ### client/src/ui/Choice.svelte
 Une ligne de proposition.
 ### client/src/ui/Ask.svelte

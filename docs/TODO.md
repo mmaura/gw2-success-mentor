@@ -12,4 +12,8 @@
 - [ ] Origine des composants de 28 légendaires (`build/base/OBJECTS.md`, à régénérer).
 - [ ] Collections dont le wiki remplit le tableau depuis les pages d'objets, environ 445 (`exploration/sources.md`).
 - [ ] Horaires « probables » (D32) : à constater en jeu.
+- [ ] Lieu de cinq événements, sans coordonnées ni secteur sourcés : `gen-5962`, `gen-6003`, `gen-6020`, `oots-bloodstone-maw`, `oots-night-spirits`.
+- [ ] Point de passage du Gardien délié, à vérifier en jeu : le plus proche à vol d'oiseau (2379) a remplacé celui choisi à la main (2367).
+- [ ] Planifier le relevé des prix à heures fixes (D78) : `compile --prices` est lancé à la main pour l'instant.
 - [ ] Liste complète des événements de carte (Q35).
+- [ ] Les succès a faire dans les épisodes doivent avoir une icone de chronique

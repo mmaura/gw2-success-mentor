@@ -3,6 +3,7 @@
   import { t } from "../i18n/i18n.ts";
   import Codex from "./Codex.svelte";
   import Favorites from "./Favorites.svelte";
+  import Goal from "./Goal.svelte";
   import Header from "./Header.svelte";
   import Journal from "./Journal.svelte";
   import KeyForm from "./KeyForm.svelte";
@@ -39,6 +40,7 @@
       {:else if app.content && tab === "journal"}
         <Journal {app} content={app.content} />
       {:else if app.result && app.content}
+        <Goal {app} goal={app.result.goal} />
         <Now {app} content={app.content} result={app.result} />
         {#if app.result.question}
           {#key app.result.question.id}<Ask {app} content={app.content} question={app.result.question} />{/key}

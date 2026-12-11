@@ -1,6 +1,6 @@
 # Architecture
 
-Statut : `[P]` sauf les invariants I1–I5 (`AGENTS.md`). Technos adoptées : Python pour le Data Builder (D52), TypeScript pour le moteur (D66), Svelte et IndexedDB pour l'application (D70) ; l'hébergement relève de Q11.
+Statut : `[P]` sauf les invariants I1–I5 (`AGENTS.md`). Technos adoptées : Python pour le Data Builder (D52), TypeScript pour le moteur (D66), Svelte et IndexedDB pour l'application (D70) ; GitHub Pages pour l'hébergement de la maquette (D77).
 
 ## Composants
 - **A. Data Builder** (CLI Linux, `builder/`, en Python : D52).
@@ -8,7 +8,7 @@ Statut : `[P]` sauf les invariants I1–I5 (`AGENTS.md`). Technos adoptées : Py
   - Détections attendues : cycles, succès API introuvables, actions sans localisation, cooldowns incohérents, objectifs sans méthode de validation, actions orphelines, horaires manquants ou non vérifiés.
   - Builds reproductibles. Exécutable à la main ou en traitement planifié (D22) ; publication selon D24.
   - Commandes existantes : `builder/README.md`. Envisagées : `init`, `fetch gw2`, `validate <pack>`, `inspect achievement <id>`, `graph <pack>`, `build <pack>`, `export --output`, `diff v1 v2`.
-- **B. Static Data Server** : distribue HTML/CSS/JS, images, référentiels JSON, données pré-calculées et versions, mis à jour par les traitements planifiés (D22). Aucun traitement personnel. La compilation peut s'exécuter hors du serveur (tâche planifiée d'intégration continue) pour que l'hébergement reste purement statique (Q11).
+- **B. Static Data Server** : distribue HTML/CSS/JS, images, référentiels JSON, données pré-calculées et versions, mis à jour par les traitements planifiés (D22). Aucun traitement personnel. La compilation peut s'exécuter hors du serveur (tâche planifiée d'intégration continue) pour que l'hébergement reste purement statique (D77).
 - **C. Client web** : saisie de la clé, synchronisation API, progression, stockage local, cooldowns, choix du succès, calcul du parcours, affichage. Utilisable hors ligne avec les dernières données locales ; les données obsolètes ou indisponibles sont signalées.
 
 ## Arborescence envisagée
@@ -69,7 +69,7 @@ Décomposition logique, qui n'impose pas un package par ligne.
 - Chaque recommandation est traçable jusqu'aux données et règles qui l'ont produite.
 - Trois niveaux d'observabilité : utilisateur, diagnostic, développement.
 
-## Pistes technologiques (Q11)
+## Pistes technologiques
 | Composant | Piste |
 |---|---|
 | Data Builder | Python sans dépendance : adopté (D52) |
@@ -77,7 +77,7 @@ Décomposition logique, qui n'impose pas un package par ligne.
 | Client | TypeScript et Svelte : adoptés (D70) |
 | Stockage local | IndexedDB : adopté (D70) |
 | Référentiels | JSON |
-| Hébergement | Nginx ou serveur statique ; compilation planifiée sur le serveur ou en intégration continue |
+| Hébergement | GitHub Pages, données compilées en local : adopté pour la maquette (D77) |
 
 Le problème relève de la recherche opérationnelle, pas de l'apprentissage automatique.
 

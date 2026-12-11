@@ -13,7 +13,7 @@ Produites par le générateur, lues par le moteur et l'application. Ne jamais af
 | Table | Champs | Seulement |
 |---|---|---|
 | `objectives` `ach-<id>` | `api`, `tiers`, `validation`, `members`, `completion` | |
-| | `category`, `rank`, `icon`, `points`, `rewards`, `dormant`, `wiki` (titre de page par langue) | catalogue |
+| | `category`, `rank`, `icon`, `values` (`points`, `coins` : une valeur par palier), `rewards`, `dormant`, `wiki` (titre de page par langue) | catalogue |
 | `actions` | `contributes` (`objective`, `amount`, `element.index`), `conditions`, `repeat`, `scope`, `location`, `event` | |
 | `actions` `gen-<id>`, `oots-…`, `sii-…` | `quest` (étape lue dans l'API), `unlocks` (accès ouverts) | guide |
 | `actions` `cat-<id>`, `cat-<id>-<carte>` | `guide: false`, sans texte | catalogue |
@@ -25,7 +25,7 @@ Produites par le générateur, lues par le moteur et l'application. Ne jamais af
 
 - `conditions` : `unlock:<id>` ou `objective:<id>`, combinés par `all` ou `any`.
 - `icon` : partie variable de `https://render.guildwars2.com/file/<icon>.png`.
-- `rewards` : `Item` (id, count), `Title` (id), `Mastery` (region), `Coins` (count, en cuivre).
+- `rewards` : `Item` (id, count), `Title` (id), `Mastery` (region), `Coins` (count, en cuivre). `values.coins` aussi, prix et taxe compris ; `pricedAt` : jour du relevé.
 - Lieu dans le moteur : `map:<id>`, ou `objective:<id>` quand l'action n'a pas de carte.
 
 ## Textes

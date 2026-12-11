@@ -53,6 +53,20 @@ try {
   expect("droits en trop signalés", (await b.text("main")).includes("wallet"));
   await b.click("Compris");
 
+  await b.click("Points de succès");
+  await pause(300);
+  expect("but : points, gain affiché", /(Rapporte|À la clé) ?:? \d+ points? de succès/.test(await b.text(".now")), await b.text(".now"));
+  await shot("but");
+  await b.click("Or");
+  await pause(300);
+  expect("but : or, gain et date des prix", (await b.text(".now")).includes("environ") && (await b.text(".goal")).includes("Prix de l'hôtel des ventes relevés le"), await b.text("main"));
+  await b.load();
+  await b.until(`document.querySelector(".now")`);
+  expect("but gardé après rechargement", (await b.run(`return document.querySelector('.goal [aria-pressed="true"]').textContent`)) === "Or");
+  await b.until(`!document.querySelector(".read button").disabled`);
+  await b.click("Tout");
+  await pause(300);
+
   await star("gobeurs", "Collectionneur de gobeurs et d'échanges");
   let now = await b.text(".now");
   expect("le favori devient la prochaine action", now.includes("Collectionneur de gobeurs et d'échanges") && now.includes("Pour ton favori"), now);

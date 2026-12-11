@@ -6,7 +6,7 @@
 | 2 — Premier pack GW2 | Référentiel complet *Saisons des dragons* : 24 méta-succès, sous-succès, IDs API, actions concrètes, prérequis, waypoints, horaires, cooldowns, durées estimées. Données sourcées (I4). | Structure complète ; détails à compléter (`TODO.md`) |
 | 3 — Data Builder (CLI) | Extracteurs, validateurs, compilateurs JSON. Catalogue complet automatique (D47). | Wrappers, bases, générateur (D52, D56) et compilation faits ; publication à venir |
 | 4 — Moteur de planification | Algorithmes d'optimisation et d'explicabilité, tests. | Terminée |
-| 5 — Application web | Tableau de bord, connexion API, stockage local, recherche (D47), recommandations. | **En cours** : conception validée (D74) |
+| 5 — Application web | Tableau de bord, connexion API, stockage local, recherche (D47), recommandations. | **En cours** : conception validée (D74), maquette en ligne (D77) |
 
 Après le premier pack : étendre le modèle aux objectifs périodiques (Q25–Q29) et aux objets légendaires (Q30–Q33).
 

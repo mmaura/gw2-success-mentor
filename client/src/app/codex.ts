@@ -75,7 +75,7 @@ export function entriesOf(content: Content): Entry[] {
       const rewards = (o.rewards ?? []).flatMap((r) => rewardView(content, r));
       const reward = plain(rewards.map((r) => r.name).join(" "));
       const all = plain(`${title} ${requirementOf(content, id) ?? ""} ${name(content, `categories.${category}`)} ${events.get(id) ?? ""} ${(elements.get(id) ?? []).join(" ")}`);
-      return [{ id, name: title, ...(icon ? { icon } : {}), category, group, points: o.points ?? 0, rewards, find: { name: plain(title), reward, all: `${all} ${reward}` } }];
+      return [{ id, name: title, ...(icon ? { icon } : {}), category, group, points: (o.values?.points ?? []).reduce((a, b) => a + b, 0), rewards, find: { name: plain(title), reward, all: `${all} ${reward}` } }];
     })
     .map((e) => ({ e, o: order(e) }))
     .sort((a, b) => a.o[0] - b.o[0] || a.o[1] - b.o[1] || Number(a.e.category) - Number(b.e.category) || a.o[2] - b.o[2])
