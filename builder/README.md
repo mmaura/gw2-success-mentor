@@ -6,10 +6,11 @@ Python ≥ 3.11, bibliothèque standard. Depuis `builder/` :
 python3 -m progression_builder config/seasons-of-the-dragons.json            # contrôle, sans écrire
 python3 -m progression_builder config/seasons-of-the-dragons.json --write    # écrit <pack>/generated/
 python3 -m progression_builder.base                                          # base de tous les succès, dans build/base/
+python3 -m progression_builder.objects                                       # objets légendaires et composants, dans build/base/
 python3 -m unittest discover -s tests
 ```
 
 `wrappers/` : un module par source, sans connaissance d'un contenu particulier. `base.py` : base commune. `generate.py` : règles du pack.
 
-`--refresh` retélécharge les sources (API publique et wiki) ; `--offline` n'utilise que le cache `samples/builder/`.
+Les sources restent en cache dans `samples/builder/` (D58). `--max-age 7` revérifie les données de plus de 7 jours ; `--budget` plafonne les requêtes (200 par défaut) ; `--offline` n'en fait aucune.
 Un pack en erreur n'est jamais écrit.

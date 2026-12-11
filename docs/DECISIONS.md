@@ -62,6 +62,8 @@ Source unique des décisions `[V]` et des questions `[O]`. Une décision révis�
 | D54 | 2026-12-10 | Modèles du générateur validés (D53) : histoire, récolte, événements et boss, puzzles et divers, missions instanciées, coffres, courses et aventures, cœurs et primes. | `builder/`, D52 |
 | D55 | 2026-12-10 | Écart D35 tranché pour le méta final 5790 : les 23 métas « Return » et *End Conjecture* (5960) ; l'ID 9991 cité par le wiki est 5748. | D35, `packs/gw2/seasons-of-the-dragons/` |
 | D56 | 2026-12-10 | L'unité de travail est la source : un wrapper générique par source alimente une base commune de tous les succès, d'où des règles tirent les packs. Le propriétaire valide le modèle de chaque source, et non le contenu ligne par ligne (remplace D24 et D53 sur ce point). Ordre : succès, puis coffres, puzzles et collections, puis objets légendaires. | `builder/`, D47, D52 |
+| D57 | 2026-12-11 | Le wiki reste utilisé à faible volume, bien que son `robots.txt` (lu le 2026-12-11) demande aux robots d'éviter `/api.php`, `/index.php` et les requêtes sémantiques. Provisoire, en attendant l'accord du wiki (`TODO.md`). | D52, D56 |
+| D58 | 2026-12-11 | Sobriété : les wrappers limitent au maximum la charge imposée aux services externes. Cache sans expiration par défaut, revérification avant retéléchargement, requêtes groupées, successives, espacées et plafonnées, arrêt au premier refus. | D57, `builder/` |
 
 ## Questions ouvertes
 

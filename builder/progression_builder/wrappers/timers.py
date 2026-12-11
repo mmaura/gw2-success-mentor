@@ -24,7 +24,7 @@ def cycle_of(sequences: dict[str, list[dict]], wanted: set[int]) -> dict[str, li
 
 class Timers:
     def __init__(self, src: Sources) -> None:
-        self.entries: list[dict[str, Any]] = list(src.get(URL, 1.0)["events"].values())
+        self.entries: list[dict[str, Any]] = list(src.get(URL)["events"].values())
 
     def find(self, name: str) -> tuple[dict[str, Any], set[int]] | None:
         """Horaire et segments désignés par un nom d'événement ou de page wiki."""

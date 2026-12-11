@@ -1,4 +1,4 @@
-"""Base commune de tous les succès : python3 -m progression_builder.base [--refresh] [--offline]
+"""Base commune de tous les succès : python3 -m progression_builder.base [--max-age JOURS] [--offline]
 
 Réunit les wrappers sans rien interpréter. Écrit `build/base/achievements.json` et `build/base/COVERAGE.md`.
 """
@@ -193,11 +193,12 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="progression_builder.base")
     parser.add_argument("--cache", type=Path, default=ROOT / "samples/builder")
     parser.add_argument("--out", type=Path, default=ROOT / "build/base")
-    parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--max-age", type=int, help="revérifier les données plus vieilles que ce nombre de jours")
+    parser.add_argument("--budget", type=int, default=200, help="nombre maximal de requêtes")
     parser.add_argument("--offline", action="store_true")
     args = parser.parse_args(argv)
     try:
-        records, extras = build(Sources(args.cache, args.refresh, args.offline))
+        records, extras = build(Sources(args.cache, args.max_age, args.offline, args.budget))
     except SourceError as error:
         print(f"échec : {error}", file=sys.stderr)
         return 1

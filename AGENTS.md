@@ -40,6 +40,7 @@ ne jamais désactiver une protection · examiner le risque de toute nouvelle dé
 | Phase, prochaine étape | `docs/STATUS.md` |
 | Décisions et questions ouvertes | `docs/DECISIONS.md` |
 | Phases et livrables | `docs/ROADMAP.md` |
+| Tâches à ne pas oublier | `docs/TODO.md` |
 | Besoins fonctionnels, sources GW2 | `docs/VISION.md` |
 | Composants, sécurité, pistes techno | `docs/ARCHITECTURE.md` |
 | Modèle de données (point d'entrée) | `docs/model/INDEX.md` |

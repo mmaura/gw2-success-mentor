@@ -1,4 +1,4 @@
-"""Commande : python3 -m progression_builder CONFIG [--refresh] [--offline] [--write]
+"""Commande : python3 -m progression_builder CONFIG [--max-age JOURS] [--offline] [--write]
 
 Depuis `builder/`. Sans --write, rien n'est écrit dans le pack. Un pack en erreur n'est jamais écrit.
 """
@@ -74,14 +74,15 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="progression_builder")
     parser.add_argument("config", type=Path)
     parser.add_argument("--cache", type=Path, default=ROOT / "samples/builder")
-    parser.add_argument("--refresh", action="store_true", help="retélécharger les sources")
+    parser.add_argument("--max-age", type=int, help="revérifier les données plus vieilles que ce nombre de jours")
+    parser.add_argument("--budget", type=int, default=200, help="nombre maximal de requêtes")
     parser.add_argument("--offline", action="store_true", help="n'utiliser que le cache")
     parser.add_argument("--write", action="store_true", help="écrire dans le pack")
     args = parser.parse_args(argv)
     config = load(args.config)
     root = ROOT / config["pack"]
     manual = load_manual(root)
-    src = Sources(args.cache, args.refresh, args.offline)
+    src = Sources(args.cache, args.max_age, args.offline, args.budget)
     try:
         gen = Generator(src, config, manual)
         out = gen.run()

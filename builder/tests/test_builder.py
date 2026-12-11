@@ -12,6 +12,9 @@ from progression_builder.wrappers import wiki_tables
 from progression_builder.check import KINDS, check
 from progression_builder.generate import Generator, Output, classify, fill_count, nearest
 from progression_builder.wrappers.wiki_achievements import WikiAchievements
+from progression_builder.objects import complete
+from progression_builder.wrappers.wiki_recipes import parse as parse_forge
+from progression_builder.wrappers.recipes import simplify
 from progression_builder.wrappers.timers import cycle_of
 from progression_builder.sources import SourceError, Sources
 
@@ -66,6 +69,43 @@ class Units(unittest.TestCase):
                          {"members": [2, 3, 4], "repaired": [[99, 3]], "unresolved": ["P#achievement98"]})
         self.assertEqual(w.objectives(2, names, {5}), {"steps": ["Lion's Arch", "Claypool"]})
 
+    def test_recipe(self):
+        raw = {"id": 1, "disciplines": ["Chef"], "min_rating": 50, "output_item_id": 9, "output_item_count": 2, "flags": ["LearnedFromItem"],
+               "ingredients": [{"type": "Item", "id": 3, "count": 4}]}
+        self.assertEqual(simplify(raw), {"id": 1, "disciplines": ["Chef"], "rating": 50, "output": {"item": 9, "count": 2},
+                                         "ingredients": [{"type": "Item", "id": 3, "count": 4}], "sheet": True})
+
+    def test_ask_cached_by_value(self):
+        with tempfile.TemporaryDirectory() as d:
+            s = Sources(Path(d))
+            asked = []
+
+            def ask(query, fields, page):
+                asked.append(query)
+                return {"P#1": {"F": [1]}}
+            s.wiki_ask = ask
+            self.assertEqual(s.wiki_ask_each("", "F", [1, 2], ["F"]), {1: {"P#1": {"F": [1]}}, 2: {}})
+            s.wiki_ask_each("", "F", [2, 1], ["F"])
+            self.assertEqual(asked, ["[[F::1||2]]"])
+
+    def test_forge_recipe(self):
+        one = {"Has ingredient index": {"item": [1]}, "Has ingredient quantity": {"item": [4]},
+               "Has ingredient name": {"item": [{"fulltext": "X"}]}, "Has ingredient id": {"item": [7]}}
+        got = parse_forge("P#recipe1", {"Has output game id": [9], "Has output quantity": [1, 3], "Has ingredient with id": [one]})
+        self.assertEqual(got, {"page": "P", "outputs": [9], "count": None, "ingredients": [{"name": "X", "count": 4, "id": 7}]})
+
+    def test_complete(self):
+        def item(i, **more):
+            return {"id": i, "name": {"en": str(i)}, "tradable": False, **more}
+
+        def recipe(*ids):
+            return {"ingredients": [{"id": x} for x in ids]}
+        by_id = {x["id"]: x for x in (item(1, forge=[recipe(2, 3), recipe(2, 4)]), item(2, tradable=True), item(3), item(4, vendors=[{}]),
+                                      item(5, forge=[recipe(5)]))}
+        self.assertEqual(complete(1, by_id), set())  # la seconde recette suffit
+        self.assertEqual(complete(3, by_id), {3})
+        self.assertEqual(complete(5, by_id), {5})  # recette qui se contient elle-même
+
     def test_match_rows(self):
         rows = [{"label": "Alpha (skin)"}, {"label": "Beta", "hint": "Find it."}, {"label": "Gamma", "links": ["Dry Top"]}]
         self.assertEqual(match_rows(["Alpha", "Find it.", "Go to Dry Top"], rows, []), {0: (0, "name"), 1: (1, "name"), 2: (2, "position")})
@@ -87,6 +127,29 @@ class Units(unittest.TestCase):
 
     def test_plain_link(self):
         self.assertEqual(wikitext.plain_link("[[A (b)|c]]"), "A (b)")
+
+    def test_budget(self):
+        with tempfile.TemporaryDirectory() as d, self.assertRaises(SourceError):
+            Sources(Path(d), budget=0).api("/v2/maps")
+
+    def test_page_kept_when_revision_unchanged(self):
+        with tempfile.TemporaryDirectory() as d:
+            s = Sources(Path(d), max_age=7)
+            for title, revision in (("A", 5), ("B", 5)):
+                s.save_page(title, {"title": title, "page": title, "revision": revision, "checked": "2020-01-01", "text": "ancien"})
+            asked = []
+
+            def query(titles, params):
+                asked.append((params["prop"], titles))
+                if params["prop"] == "info":
+                    return {t: (t, {"lastrevid": {"A": 5, "B": 6}[t]}) for t in titles}
+                return {t: (t, {"revisions": [{"revid": 6, "slots": {"main": {"content": "neuf"}}}]}) for t in titles}
+            s._wiki_query = query
+            self.assertEqual(s.wiki(["A", "B"]), {"A": "ancien", "B": "neuf"})
+            self.assertEqual(asked, [("info", ["A", "B"]), ("revisions", ["B"])])
+            asked.clear()
+            s.wiki(["A", "B"])
+            self.assertEqual(asked, [("info", []), ("revisions", [])])
 
     def test_offline(self):
         with tempfile.TemporaryDirectory() as d, self.assertRaises(SourceError):
