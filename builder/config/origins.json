@@ -1,0 +1,8 @@
+{
+ "71994": [{"how": "SALVAGE", "pages": ["Ascended weapon", "Ascended armor"], "source": "https://wiki.guildwars2.com/wiki/Ball_of_Dark_Energy", "checked": "2026-12-11"}],
+ "46731": [{"how": "GATHER_OR_LOOT", "pages": ["Pile of Bloodstone Dust"], "source": "https://wiki.guildwars2.com/wiki/Pile_of_Bloodstone_Dust", "checked": "2026-12-11"}],
+ "46733": [{"how": "GATHER_OR_LOOT", "pages": ["Dragonite Ore"], "source": "https://wiki.guildwars2.com/wiki/Dragonite_Ore", "checked": "2026-12-11"}],
+ "46735": [{"how": "GATHER_OR_LOOT", "pages": ["Empyreal Fragment"], "source": "https://wiki.guildwars2.com/wiki/Empyreal_Fragment", "checked": "2026-12-11"}],
+ "45175": [{"how": "SALVAGE", "pages": ["Fine Essence of Luck"], "source": "https://wiki.guildwars2.com/wiki/Fine_Essence_of_Luck", "checked": "2026-12-11"}],
+ "19678": [{"how": "REWARD_TRACK", "pages": ["Gift of Battle"], "source": "https://wiki.guildwars2.com/wiki/Gift_of_Battle", "checked": "2026-12-11"}]
+}

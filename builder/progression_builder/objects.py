@@ -13,8 +13,10 @@ from pathlib import Path
 from typing import Any
 
 from .sources import SourceError, Sources
+from .wrappers.achievements import Achievements
 from .wrappers.recipes import Recipes
 from .wrappers.wiki_recipes import ForgeRecipes
+from .wrappers.wiki_rewards import Rewards
 from .wrappers.wiki_vendors import Vendors
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,7 +58,7 @@ def descend(recipes: Recipes, forge: ForgeRecipes, items: Items) -> set[int]:
     return reached
 
 
-def build(src: Sources) -> tuple[list[dict[str, Any]], Vendors]:
+def build(src: Sources, origins: dict[str, list[dict[str, Any]]]) -> tuple[list[dict[str, Any]], Vendors]:
     recipes, forge, items = Recipes(src), ForgeRecipes(src), Items(src)
     reached = descend(recipes, forge, items)
     pages = {x["id"]: x["name"] for rs in forge.by_output.values() for r in rs for x in r["ingredients"] if "id" in x}
@@ -81,6 +83,19 @@ def build(src: Sources) -> tuple[list[dict[str, Any]], Vendors]:
     for i, page in wanted.items():
         if offers := vendors.offers.get(page):
             by_id[i]["vendors"] = offers
+    # Autres origines : récompenses de succès (API), origines consignées à la main, puis récompenses du wiki.
+    for a in Achievements(src).all().values():
+        for x in a.get("rewards", []):
+            if x["type"] == "Item" and x["id"] in by_id:
+                by_id[x["id"]].setdefault("origins", []).append({"how": "ACHIEVEMENT", "achievement": a["id"], "count": x["count"]})
+    for i, known in origins.items():
+        by_id[int(i)].setdefault("origins", []).extend(known)
+    lost = {i for r in out if "legendary" in r for i in complete(r["id"], by_id) if "name" in by_id[i] and by_id[i]["name"]["en"]}
+    named = {i: pages.get(i) or by_id[i]["name"]["en"] for i in lost}
+    found = Rewards(src).load(sorted(set(named.values())))
+    for i, page in named.items():
+        if found[page]:
+            by_id[i].setdefault("origins", []).extend(found[page])
     return out, vendors
 
 
@@ -89,7 +104,7 @@ def complete(i: int, by_id: dict[int, dict[str, Any]], path: tuple[int, ...] = (
     rec = by_id.get(i)
     if rec is None or "name" not in rec:
         return {i}
-    if rec["tradable"] or rec.get("vendors"):
+    if rec["tradable"] or rec.get("vendors") or rec.get("origins"):
         return set()
     best: set[int] | None = None
     for r in [*rec.get("craft", []), *rec.get("forge", [])]:
@@ -128,11 +143,12 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--out", type=Path, default=ROOT / "build/base")
     parser.add_argument("--max-age", type=int)
     parser.add_argument("--budget", type=int, default=150)
+    parser.add_argument("--origins", type=Path, default=ROOT / "builder/config/origins.json", help="origines consignées à la main")
     parser.add_argument("--offline", action="store_true")
     args = parser.parse_args(argv)
     src = Sources(args.cache, args.max_age, args.offline, args.budget)
     try:
-        records, _ = build(src)
+        records, _ = build(src, json.loads(args.origins.read_text()))
     except SourceError as error:
         print(f"échec après {src.downloads} requête(s) : {error}", file=sys.stderr)
         return 1

@@ -14,6 +14,7 @@ from progression_builder.generate import Generator, Output, classify, fill_count
 from progression_builder.wrappers.wiki_achievements import WikiAchievements
 from progression_builder.objects import complete
 from progression_builder.wrappers.wiki_recipes import parse as parse_forge
+from progression_builder.wrappers.wiki_rewards import parse as parse_reward
 from progression_builder.wrappers.recipes import simplify
 from progression_builder.wrappers.timers import cycle_of
 from progression_builder.sources import SourceError, Sources
@@ -105,6 +106,12 @@ class Units(unittest.TestCase):
         self.assertEqual(complete(1, by_id), set())  # la seconde recette suffit
         self.assertEqual(complete(3, by_id), {3})
         self.assertEqual(complete(5, by_id), {5})  # recette qui se contient elle-même
+
+    def test_reward(self):
+        values = {"Rewards item": [], "Rewarded by": [{"fulltext": "Auric Basin"}], "Has rewarded item quantity": ["1"],
+                  "Has rewarded item chance": ["Guaranteed"], "Has availability": ["Current"]}
+        self.assertEqual(parse_reward("x#1", values, "Rewarded by", "REWARD"), {"how": "REWARD", "page": "Auric Basin", "count": "1", "chance": "Guaranteed"})
+        self.assertIsNone(parse_reward("x#1", {**values, "Has availability": ["Historical"]}, "Rewarded by", "REWARD"))
 
     def test_match_rows(self):
         rows = [{"label": "Alpha (skin)"}, {"label": "Beta", "hint": "Find it."}, {"label": "Gamma", "links": ["Dry Top"]}]
