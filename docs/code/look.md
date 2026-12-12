@@ -17,7 +17,7 @@ Aucun style dans les composants : tout est dans `client/src/ui/style.css`.
 | Personnage, lieu (dans la barre) | `Header` | `entete`, `menu` | `entete` |
 | Barre, titre de la page ; panneau du menu, mises à jour | `Root`, `Menu` | `menu` | `barre` ; `menu` |
 | Modes de jeu, récompense visée | `Modes` | `entete` | `modes` |
-| Deux zones ; « Dans l'heure » ; chambre forte dans « À faire » | `Root`, `Calendar`, `VaultTodo` | `zones` | `ecran` ; `calendrier` ; `chambre` |
+| Deux zones ; « Dans l'heure » ; chambre forte dans « À faire » | `Root`, `Calendar`, `VaultTodo` | `zones` | `ecran` ; `calendrier` ; `chambre` ; `farm` (liste du mode *Farm*) |
 | Message, annulation | `Root` | `entete` | `ecran` |
 | Saisie de la clé | `KeyForm` | `entete` | `cle` |
 | À faire maintenant ; avec un événement | `Now` | `maintenant` | `maintenant` ; `evenement` |

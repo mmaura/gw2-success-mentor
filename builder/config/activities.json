@@ -1,0 +1,24 @@
+{
+ "about": "Lot E (D90, D92) : activités tirées du fichier d'horaires du wiki (Widget:Event_timer/data.json). Une activité par page du wiki (`link`) et par carte ; sans page, une par segment nommé.",
+ "kinds": {"core-wb": "WORLD_BOSS", "core-hwb": "WORLD_BOSS", "public-con": "CONVERGENCE"},
+ "defaultKind": "META_EVENT",
+ "traits": {"META_EVENT": ["EVENTS"], "WORLD_BOSS": ["EVENTS"], "CONVERGENCE": []},
+ "skipEntries": {
+  "t": "modèle vide",
+  "core-dn": "cycle jour et nuit, pas une activité",
+  "eod-dn": "cycle jour et nuit, pas une activité",
+  "voe-dn": "cycle jour et nuit, pas une activité",
+  "core-ateu": "tournois JcJ",
+  "core-atna": "tournois JcJ",
+  "festival-lc": "festival : rattaché plus tard à son festival (D83)",
+  "festival-db": "festival : rattaché plus tard à son festival (D83)",
+  "festival-ha": "festival : rattaché plus tard à son festival (D83)"
+ },
+ "skipNames": {
+  "Preparations": "préparation du méta-événement suivant, sans page"
+ },
+ "skipLinks": {
+  "A Moment's Rest": "pause entre deux méta-événements",
+  "Adventure#Secrets of the Obscure": "aventures, déjà comptées séparément"
+ }
+}

@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from progression_builder import __main__ as cli
-from progression_builder import catalogue, events, vault, wikitext
+from progression_builder import activities, catalogue, events, vault, wikitext
 from progression_builder import compile as packer
 from progression_builder.base import match_rows, wiki_record, wiki_tiers
 from progression_builder.wrappers import wiki_contents, wiki_tables
@@ -569,3 +569,42 @@ class Compile(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Activities(unittest.TestCase):
+    config = {"kinds": {"wb": "WORLD_BOSS"}, "defaultKind": "META_EVENT", "traits": {"META_EVENT": ["EVENTS"], "WORLD_BOSS": ["EVENTS"]},
+              "skipEntries": {"dn": "jour et nuit"}, "skipNames": {"Preparations": "préparation"}, "skipLinks": {"A Moment's Rest": "pause"}}
+    timers = {"events": {
+        "dn": {"name": "Day and night", "segments": {"0": {"name": "Day"}}, "sequences": {"partial": [], "pattern": [{"r": 0, "d": 120}]}},
+        "ab": {"name": "Auric Basin", "segments": {
+            "0": {"name": "Pylons", "link": "Defending Tarir", "chatlink": "[&A]"},
+            "1": {"name": "Challenges", "link": "Battle in Tarir", "chatlink": "[&B]"},
+            "2": {"name": "Octovine", "link": "Battle in Tarir"},
+            "3": {"name": "Reset", "link": "A Moment's Rest"},
+            "4": {"name": "Preparations"}},
+            "sequences": {"partial": [], "pattern": [{"r": 0, "d": 75}, {"r": 1, "d": 15}, {"r": 2, "d": 20}, {"r": 3, "d": 10}]}},
+        "wb": {"name": "World bosses", "segments": {"1": {"name": "The Shatterer", "link": "Slay the Shatterer", "chatlink": "[&C]"},
+                                                    "2": {"name": "Ghost", "link": "Nowhere"}},
+               "sequences": {"partial": [], "pattern": [{"r": 1, "d": 15}, {"r": 2, "d": 15}]}},
+    }}
+
+    def test_assemble(self):
+        acts, titles, left = activities.assemble(self.timers, {"[&A]": 1043, "[&B]": 1043, "[&C]": 20}, {"Auric Basin": 1043}, self.config)
+        self.assertEqual(sorted(acts), ["act-battle-in-tarir", "act-defending-tarir", "act-the-shatterer"])
+        tarir = acts["act-battle-in-tarir"]
+        self.assertEqual((tarir["map"], tarir["kind"], tarir["traits"]), (1043, "META_EVENT", ["EVENTS"]))
+        self.assertNotIn("waypoint", tarir)  # code illisible : pas de point de passage
+        self.assertEqual(activities.waypoint_id("[&BN0HAAA=]"), 2013)
+        self.assertIsNone(activities.waypoint_id("[&AgH1WQAA]"))  # pas un point d'intérêt
+        self.assertEqual(tarir["cycle"]["pattern"], [{"open": False, "minutes": 75}, {"open": True, "minutes": 35}, {"open": False, "minutes": 10}])
+        self.assertEqual(titles["activities.act-the-shatterer.title"], "The Shatterer")  # world boss : nom du boss
+        self.assertEqual(left, {"wb/Nowhere": "carte inconnue"})  # rien n'est deviné (I4)
+
+    def test_targets(self):
+        acts = {"a": {"kind": "WORLD_BOSS", "names": ["Golem Mark II"]}, "b": {"kind": "WORLD_BOSS", "names": ["The Shatterer"]},
+                "c": {"kind": "CONVERGENCE", "names": ["Outer Nayos"]}}
+        self.assertEqual(activities.targets(acts, ["WORLD_BOSS"], "Inquest Golem Mark II"), ["a"])
+        self.assertEqual(activities.targets(acts, ["WORLD_BOSS"], "Shatterer"), ["b"])
+        self.assertEqual(activities.targets(acts, ["CONVERGENCE", "FRACTAL"], None), ["c"])
+        self.assertEqual(vault.with_activities({"kinds": ["JUMPING_PUZZLE"], "target": "X"}, acts), {"kinds": ["JUMPING_PUZZLE"], "target": "X"})
+

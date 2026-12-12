@@ -100,7 +100,8 @@ export function merge(packs: readonly Pack[]): Pack {
     const known = new Set(Object.keys(out.objectives));
     for (const [id, action] of Object.entries(pack.actions)) {
       const contributes = action.contributes.filter((c) => !known.has(c.objective));
-      if (contributes.length > 0) out.actions[id] ??= { ...action, contributes };
+      // Une action sans contribution propre (activité, lot E) reste : la chambre forte ou le mode *Farm* s'en servent.
+      if (contributes.length > 0 || action.contributes.length === 0) out.actions[id] ??= { ...action, contributes };
     }
     out.validations = { ...pack.validations, ...out.validations };
     out.unlocks = { ...pack.unlocks, ...out.unlocks };

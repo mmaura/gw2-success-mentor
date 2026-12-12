@@ -65,6 +65,7 @@
               {@const goal = app.result.goal}
               {#if goal && goal.worth.size === 0}<p class="notice" role="status">{t(`goal.none.${goal.value}`)}</p>{/if}
               <Now {app} content={app.content} result={app.result} />
+              {#if app.mode === "farm"}<Calendar {app} content={app.content} farm />{/if}
               <VaultTodo {app} content={app.content} open={() => (page = "vault")} />
               {#if app.result.question}
                 {#key app.result.question.id}<Ask {app} content={app.content} question={app.result.question} />{/key}

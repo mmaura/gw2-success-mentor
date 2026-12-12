@@ -22,6 +22,4 @@
     {#each GOALS as x (x)}<button aria-pressed={goal === x} onclick={() => app.playFor(x)}>{t(`goal.${x}`)}</button>{/each}
     {#if goal === "coins" && priced}<small>{t("goal.prices", { date: day(Date.parse(`${priced}T12:00`)) })}</small>{/if}
   </div>
-{:else if app.mode === "farm"}
-  <p class="quiet">{t("mode.farm.soon")}</p>
 {/if}

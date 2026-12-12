@@ -49,6 +49,9 @@ try {
   await b.click("Routine");
   await pause(300);
   expect("mode Routine : la proposition sert la routine", (await b.text(".now")).includes("Routine :"), await b.text(".now"));
+  await b.click("Farm");
+  await pause(300);
+  expect("mode Farm : activités des trois heures dans « À faire »", (await b.run(`return document.querySelectorAll(".todo .farm li").length`)) > 3 && (await b.run(`return document.querySelector(".todo .farm h2")?.textContent`)) === "À farmer dans les trois heures", await b.text(".todo"));
   await b.click("Récompenses");
   await b.click("Points de succès");
   await pause(300);

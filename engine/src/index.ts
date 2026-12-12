@@ -66,6 +66,7 @@ export type { Choice, Proposal, Upcoming, Why, WhyNot } from "./choice.ts";
 export type { Goal, Worth } from "./goal.ts";
 export type { Question } from "./question.ts";
 export type { ObjectiveState, ObjectiveStates } from "./objectives.ts";
-export { asPack, merge, PackError, required, type Pack } from "./pack.ts";
+export { asPack, merge, PackError, required, type Cycle, type Pack } from "./pack.ts";
 export { festivalAt, type FestivalState } from "./periodic.ts";
+export { farm, type FarmSlot } from "./farm.ts";
 export { periodAt, windowAt, type Window } from "./schedule.ts";

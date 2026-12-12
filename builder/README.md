@@ -22,6 +22,7 @@ Sur un nouveau poste, le cache est vide : la première exécution interroge les 
 
 Le catalogue publie tous les succès (D80), sans guide. Ceux qui ne sont pas proposés d'office (`dormant`), les périodes et les festivals (D81) : `config/catalogue.json`. Une compilation en ligne relit chaque jour la liste des succès et des catégories.
 Chambre forte du sorcier (D84) : `dist/vault/`, devise dans `config/vault.json` ; saison, objectifs et récompenses relus chaque jour. Activités qui font avancer chaque objectif (D92) : règles et alias du wiki dans `config/vault-matches.json` ; relecture dans `build/vault/MATCHES.md`. Un alias que sa page ne confirme plus arrête la compilation.
+Activités (lot E) : `dist/activities/`, tirées de la minuterie d'événements du wiki ; types, traits et entrées écartées dans `config/activities.json`.
 
 Événements d'un pack : `config/events.json` donne leur page du wiki ; la compilation en tire le nom officiel (API) et la suite.
 

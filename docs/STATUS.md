@@ -12,7 +12,7 @@ Phase 5 — application web (`CLIENT.md`). Moteur écrit (D62). Les phases 2 et 
 - Modèle des sources : `exploration/sources.md` (D59).
 
 ## Prochaine étape
-Phase 5 : l'application répond par une activité selon un mode (D87, D88). Lots de D90 : A lecture du compte (D89) fait ; B activité dans le modèle fait (D92) ; C chambre forte → activités fait (D93) ; D modes fait (D94) ; **E contenus** (fractales, méta-événements, convergences). Restent ensuite : essai en jeu (délai de l'API, D89), Réglages, anglais.
+Phase 5 : l'application répond par une activité selon un mode (D87, D88). Lots de D90 : A lecture du compte (D89) fait ; B activité dans le modèle fait (D92) ; C chambre forte → activités fait (D93) ; D modes fait (D94) ; **E contenus** en cours : méta-événements, world boss et convergences en mode *Farm* et reliés à la chambre forte (Q49) ; restent les fractales. Restent ensuite : essai en jeu (délai de l'API, D89), Réglages, anglais.
 Maquette en ligne : `https://mmaura.github.io/gw2-success-mentor/` (D77) ; mise à jour par `tools/publish.sh --push`, sur accord du propriétaire.
 Lancer : `dist/` compilé, puis dans `client/` `npm ci`, `npm run build`, `npm run preview` (`http://localhost:4173`). Contrôle : `tools/check.sh`.
 Moteur `engine/` (Node ≥ 22.18, `npm ci` puis `npm test`) : les trois lots sont faits (`recommend()` : état, choix, question, explications). Essai : `node tools/report.ts ach-5790,ach-8780` (favoris). Entrée : `dist/` (`python3 -m progression_builder.compile`).

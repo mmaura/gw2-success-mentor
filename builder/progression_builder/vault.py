@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .activities import targets
 from .catalogue import LANGS, clean, icon
 from .sources import Sources
 
@@ -95,6 +96,14 @@ def matches(objectives: list[dict], config: dict[str, Any], places: dict[str, li
     return found, left
 
 
+def with_activities(clause: dict[str, Any], acts: dict[str, dict]) -> dict[str, Any]:
+    """Pur : une clause à sorte d'activité reçoit les activités qu'elle désigne (`activities.targets()`), s'il y en a."""
+    if "kinds" not in clause:
+        return clause
+    found = targets(acts, clause["kinds"], clause.get("target"))
+    return {**clause, "activities": found} if found else clause
+
+
 def types_of(config: dict[str, Any]) -> dict[str, list[str]]:
     """Pur : traits qu'apporte une action d'un guide selon son type (modèles du générateur, D54) ; vocabulaire contrôlé."""
     known = set(config["traits"])
@@ -123,11 +132,12 @@ def clause(template: dict[str, Any], values: dict[str, str], places: dict[str, l
 
 
 def build(src: Sources, config: dict[str, Any], catalogue_config: dict[str, Any], match_config: dict[str, Any] | None = None,
-          maps: list[dict] | None = None) -> tuple[dict[str, Any], dict[str, dict[str, str]], dict[str, str]]:
+          maps: list[dict] | None = None, acts: dict[str, dict] | None = None) -> tuple[dict[str, Any], dict[str, dict[str, str]], dict[str, str]]:
     """
     `config` : `builder/config/vault.json` ; remises quotidienne et hebdomadaire reprises du catalogue (D81).
     `match_config` (`config/vault-matches.json`) et `maps` (détails de `/v2/maps`) : correspondances publiées dans `match` (lot C) ;
-    rend aussi les objectifs PvE sans correspondance, avec la raison.
+    rend aussi les objectifs PvE sans correspondance, avec la raison. `acts` : activités publiées (lot E), désignées par les clauses
+    à sorte d'activité (`activities`).
     """
     season = src.api("/v2/wizardsvault", daily=True)
     objectives = {l: src.api("/v2/wizardsvault/objectives?ids=all", l, daily=True) for l in LANGS}
@@ -143,7 +153,7 @@ def build(src: Sources, config: dict[str, Any], catalogue_config: dict[str, Any]
         places |= aliases_of(match_config, places, src.wiki([a["wiki"] for a in match_config["aliases"].values()]))
         found, left = matches(objectives["en"], match_config, places)
         for key, clauses in found.items():
-            data["objectives"][key]["match"] = clauses
+            data["objectives"][key]["match"] = [with_activities(c, acts or {}) for c in clauses]
         data["types"] = types_of(match_config)
         return data, texts, left
     return data, texts, {}

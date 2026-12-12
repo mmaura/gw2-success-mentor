@@ -1,5 +1,5 @@
 /** Contenu publié par le Data Builder : guides et catalogue, réunis pour le moteur et l'affichage. */
-import { asPack, merge, type Pack } from "../../../engine/src/index.ts";
+import { asPack, merge, type Cycle, type Pack } from "../../../engine/src/index.ts";
 
 interface Place {
   map: number;
@@ -31,6 +31,45 @@ interface Extra {
   icons: Record<string, string>;
 }
 
+/** Activité publiée (D92, lot E) : méta-événement, world boss ou convergence, avec son horaire (D32) et sa carte. */
+export interface Activity {
+  kind: string;
+  map: number;
+  traits: string[];
+  cycle: Cycle;
+  names: string[];
+  wiki: string;
+  waypoint?: { id: number; code: string; coord?: [number, number] };
+}
+export interface Activities {
+  activities: Record<string, Activity>;
+}
+
+/**
+ * Pur : activités → pack du moteur. Chacune devient un lieu, un événement à horaire `PROBABLE` (D32) et une action sans
+ * contribution propre : elle n'est utile que si un objectif lui est relié (chambre forte, D93) ou en mode *Farm*.
+ */
+export function activityPack(data: Activities, texts: Texts, language: string): RawPack {
+  const out = { format: 1, validations: {}, unlocks: {}, objectives: {}, locations: {}, events: {}, actions: {}, waypoints: {}, texts: { [language]: {} } } as unknown as RawPack & Extra;
+  // Noms des cartes et points de passage, tels que compilés ; titres des activités repris pour l'événement et l'action.
+  const words: Texts = { ...texts };
+  for (const [id, a] of Object.entries(data.activities)) {
+    const place = `place:${id}`;
+    // Sans position, le point de passage n'est pas repris : l'application propose alors ceux de la carte.
+    const point = a.waypoint?.coord ? { ...a.waypoint, coord: a.waypoint.coord } : undefined;
+    out.locations[place] = { map: a.map, kind: "POINT", ...(point ? { waypoints: [point.id], coord: point.coord } : {}) };
+    if (point) out.waypoints[String(point.id)] = { code: point.code, coord: point.coord };
+    out.events[id] = { availability: "RECURRING", confidence: "PROBABLE", cycle: a.cycle, location: place };
+    out.actions[id] = { type: a.kind, scope: "ACCOUNT", repeat: { limit: "UNLIMITED" }, conditions: { all: [] }, contributes: [], event: id } as never;
+    const title = texts[`activities.${id}.title`] ?? a.wiki;
+    words[`activities.${id}.title`] = title;
+    words[`events.${id}.title`] = title;
+    words[`actions.${id}.title`] = title;
+  }
+  out.texts[language] = words;
+  return out;
+}
+
 /** Clause d'`ObjectiveMatch` (D92) : `traits` tous exigés, `kinds` l'une, `maps`, cible nommée, ennemis ; vide : partout. */
 export interface VaultClause {
   traits?: string[];
@@ -38,6 +77,8 @@ export interface VaultClause {
   maps?: number[];
   target?: string;
   enemies?: string[];
+  /** Activités désignées par la sorte et la cible (lot E). */
+  activities?: string[];
 }
 
 /** Chambre forte du sorcier (`dist/vault/data.json`) : saison, objectifs et récompenses publics. */
@@ -76,12 +117,17 @@ export interface Content extends Extra {
   /** Absente si le site ne la publie pas. */
   vault?: Vault;
   modes?: Modes;
+  /** Activités publiées (lot E) ; leurs actions et événements portent le même identifiant. */
+  activities?: Record<string, Activity>;
   /** Dernier changement des données publiées, heure UTC ISO. */
   updated?: string;
 }
 
 /** Les guides l'emportent sur le catalogue. */
-export function contentOf(guides: RawPack[], catalogue: RawCatalogue, catalogueTexts: Texts, language: string, vault?: { data: Vault; texts: Texts }): Content {
+export function contentOf(
+  guides: RawPack[], catalogue: RawCatalogue, catalogueTexts: Texts, language: string, vault?: { data: Vault; texts: Texts }, activities?: { data: Activities; texts: Texts },
+): Content {
+  if (activities) guides = [...guides, activityPack(activities.data, activities.texts, language)];
   const all = [catalogue, ...guides];
   const pick = <K extends keyof Extra>(key: K): Extra[K] => Object.assign({}, ...all.map((x) => x[key])) as Extra[K];
   const objectives: Extra["objectives"] = {};
@@ -97,6 +143,7 @@ export function contentOf(guides: RawPack[], catalogue: RawCatalogue, catalogueT
     ...(catalogue.pricedAt === undefined ? {} : { pricedAt: catalogue.pricedAt }),
     ...(catalogue.modes === undefined ? {} : { modes: catalogue.modes }),
     ...(vault === undefined ? {} : { vault: vault.data }),
+    ...(activities === undefined ? {} : { activities: activities.data.activities }),
   };
 }
 
@@ -115,7 +162,7 @@ export class ContentError extends Error {}
 export async function loadContent(base: URL, language: string): Promise<Content> {
   const response = await fetch(new URL("manifest.json", base), { cache: "no-cache" });
   if (!response.ok) throw new ContentError(`manifeste : ${response.status}`);
-  const manifest = (await response.json()) as { packs: Entry[]; catalogue: Entry[]; vault?: Entry[]; updated?: string };
+  const manifest = (await response.json()) as { packs: Entry[]; catalogue: Entry[]; vault?: Entry[]; activities?: Entry[]; updated?: string };
   const file = (entries: Entry[], name: string): Promise<unknown> => {
     const entry = entries.find((x) => x.file === name);
     if (!entry) throw new ContentError(`fichier absent du manifeste : ${name}`);
@@ -123,9 +170,11 @@ export async function loadContent(base: URL, language: string): Promise<Content>
   };
   const catalogue = (name: string): Promise<unknown> => file(manifest.catalogue, `catalogue/${name}.json`);
   const vault = manifest.vault && Promise.all([file(manifest.vault, "vault/data.json"), file(manifest.vault, `vault/${language}.json`)]);
-  const [data, texts, chest, ...guides] = await Promise.all([catalogue("data"), catalogue(language), vault, ...manifest.packs.map((x) => verified(base, x))]);
+  const acts = manifest.activities && Promise.all([file(manifest.activities, "activities/data.json"), file(manifest.activities, `activities/${language}.json`)]);
+  const [data, texts, chest, act, ...guides] = await Promise.all([catalogue("data"), catalogue(language), vault, acts, ...manifest.packs.map((x) => verified(base, x))]);
   const found = chest === undefined ? undefined : { data: chest[0] as Vault, texts: chest[1] as Texts };
-  const content = contentOf(guides as RawPack[], data as RawCatalogue, texts as Texts, language, found);
+  const done = act === undefined ? undefined : { data: act[0] as Activities, texts: act[1] as Texts };
+  const content = contentOf(guides as RawPack[], data as RawCatalogue, texts as Texts, language, found, done);
   return typeof manifest.updated === "string" ? { ...content, updated: manifest.updated } : content;
 }
 

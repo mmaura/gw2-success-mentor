@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { App } from "../app/app.svelte.ts";
-  import { slotsAt } from "../app/calendar.ts";
+  import { farmSlots, slotsAt } from "../app/calendar.ts";
   import type { Content } from "../app/content.ts";
   import { iconOf, iconUrl, name, type Waypoint } from "../app/view.ts";
   import { hour, t } from "../i18n/i18n.ts";
@@ -10,9 +10,11 @@
   import Star from "./Star.svelte";
   import Story from "./Story.svelte";
 
-  let { app, content }: { app: App; content: Content } = $props();
+  /** `farm` : liste du mode *Farm* (D88), dans l'ordre du moteur, sur trois heures, tout montré. */
+  let { app, content, farm = false }: { app: App; content: Content; farm?: boolean } = $props();
   const SHOWN = 2;
-  const slots = $derived(slotsAt(content, app.now));
+  const slots = $derived(farm ? farmSlots(content, app.result?.situation.actions ?? [], app.now) : slotsAt(content, app.now));
+  const key = $derived(farm ? "farm" : "soon");
   const pin = $derived(content.icons.waypoint && iconUrl(content.icons.waypoint));
   let all = $state(false);
   let copied = $state("");
@@ -27,10 +29,10 @@
   }
 </script>
 
-<section class="card soon" class:all aria-labelledby="soon">
-  <h2 id="soon">{t("soon.title")}</h2>
+<section class="card" class:soon={!farm} class:farm class:all={all || farm} aria-labelledby={key}>
+  <h2 id={key}>{t(`${key}.title`)}</h2>
   {#if slots.length === 0}
-    <p class="quiet">{t("soon.none")}</p>
+    <p class="quiet">{t(`${key}.none`)}</p>
   {:else}
     <ul class="slots">
       {#each slots as s (s.event)}
@@ -57,11 +59,11 @@
         </li>
       {/each}
     </ul>
-    {#if slots.length > SHOWN}
+    {#if !farm && slots.length > SHOWN}
       <button class="link others" onclick={() => (all = !all)}>{all ? t("soon.less") : t("soon.more", { n: slots.length - SHOWN })}</button>
     {/if}
     <p class="quiet" role="status">{copied}</p>
     {#if slots.some((s) => s.probable)}<small>{t("soon.probable")}</small>{/if}
   {/if}
-  <small>{t("soon.scope")}</small>
+  <small>{t(`${key}.scope`)}</small>
 </section>

@@ -8,7 +8,7 @@ Règles : `docs/ENGINE.md`. TypeScript 7 strict, sans dépendance ; fonctions pu
 `situation()` enchaîne les étapes, `recommend()` ajoute le choix et la question. `outlook()` : par objectif, ce qui l'avance ou le bloque. Seule porte d'entrée : le client n'importe que ce fichier.
 
 ### engine/src/pack.ts
-Types du contenu. `merge()` réunit guides puis catalogue : le premier l'emporte, et une action du catalogue ne sert plus un objectif déjà guidé. `get()` lève une erreur sur une référence inconnue. `required()` : conditions indispensables, `leaves()` : toutes.
+Types du contenu. `merge()` réunit guides puis catalogue : le premier l'emporte, et une action du catalogue ne sert plus un objectif déjà guidé ; une action sans contribution propre (activité) est gardée. `get()` lève une erreur sur une référence inconnue. `required()` : conditions indispensables, `leaves()` : toutes.
 
 ### engine/src/facts.ts
 Types seulement : `Facts` (lecture, accès déclarés, réalisations) et `Context` (heure, favoris ou priorités du mode, lieu, refus, action choisie, festivals désactivés).
@@ -33,6 +33,8 @@ Vrai, faux, inconnu : `all()`, `any()`, `atLeast()`.
 ### engine/src/schedule.ts
 `windowAt()` : fenêtre d'événement en cours ou prochaine. `periodAt()` : période d'une limite ou d'une remise, `DAY` ou `WEEK` (« MON 07:30 »).
 
+### engine/src/farm.ts
+Mode *Farm* (D88) : `farm()` ordonne les activités à horaire, en cours d'abord (plus d'objectifs en passant, puis fermeture), puis à venir dans l'horizon.
 ### engine/src/periodic.ts
 Objectifs périodiques (D81). `current()` : oublie la progression lue avant la remise (appelé par `index.ts`). `offered()` : au programme, d'après `Facts.offers`. `periodicRoots()` : périodiques proposés d'office selon le but, sauf festival désactivé (`festivalsOff`). `festivalAt()` : festival ouvert, fermé, incertain (D83), aussi pour le client.
 

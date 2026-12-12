@@ -6,8 +6,8 @@ const DATA = new URL("../dist/", import.meta.url);
 
 /** Fichiers publiés par le Data Builder : le manifeste et ce qu'il cite, rien d'autre. */
 function files(): string[] {
-  const manifest = JSON.parse(readFileSync(new URL("manifest.json", DATA), "utf8")) as Record<"packs" | "catalogue", { file: string }[]> & { vault?: { file: string }[] };
-  return ["manifest.json", ...manifest.packs.map((x) => x.file), ...manifest.catalogue.map((x) => x.file), ...(manifest.vault ?? []).map((x) => x.file)];
+  const manifest = JSON.parse(readFileSync(new URL("manifest.json", DATA), "utf8")) as Record<"packs" | "catalogue", { file: string }[]> & { vault?: { file: string }[]; activities?: { file: string }[] };
+  return ["manifest.json", ...manifest.packs.map((x) => x.file), ...manifest.catalogue.map((x) => x.file), ...(manifest.vault ?? []).map((x) => x.file), ...(manifest.activities ?? []).map((x) => x.file)];
 }
 
 function data(): Plugin {

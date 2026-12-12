@@ -17,6 +17,7 @@ const ZONES = {
   menu: ["À faire", "dialog.menu"],
   modes: ["À faire", ".modes"],
   calendrier: ["À faire", ".soon"],
+  farm: ["À faire", ".todo .farm"],
   chambre: ["À faire", ".vault-todo"],
   maintenant: ["À faire", ".now"],
   propositions: ["À faire", ".card:has(> .choices)"],
@@ -69,6 +70,7 @@ try {
     }
     // Le menu porte les festivals et les mises à jour.
     if (zone === "menu") await b.run(`document.querySelector(".bar .open").click()`);
+    if (zone === "farm") await b.click("Farm");
     // Succès d'un festival désactivé (D83).
     if (zone === "festival") await b.fill("#codex-search", "halloween");
     await pause(800);

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { slotsAt } from "../src/app/calendar.ts";
-import { contentOf, type RawCatalogue, type RawPack } from "../src/app/content.ts";
+import type { ActionState } from "../../engine/src/index.ts";
+import { farmSlots, slotsAt } from "../src/app/calendar.ts";
+import { contentOf, type Activities, type RawCatalogue, type RawPack } from "../src/app/content.ts";
 
 const base = { format: 1, validations: {}, unlocks: {}, locations: {}, events: {}, waypoints: {}, objectives: {}, actions: {} };
 const cycle = (lead: [boolean, number][], pattern: [boolean, number][]) => ({
@@ -54,4 +55,36 @@ test("succès que l'événement fait avancer", () => {
   const [boss, dragon] = slotsAt(withActions, at("02:05"));
   assert.deepEqual(boss!.achievements, ["ach-1"]);
   assert.deepEqual(dragon!.achievements, []);
+});
+
+// Lot E : deux activités du minuteur du wiki, sans contribution propre.
+const activities: Activities = {
+  activities: {
+    "act-tarir": { kind: "META_EVENT", map: 5, traits: ["EVENTS"], cycle: cycle([], [[false, 30], [true, 20], [false, 70]]), names: ["Tarir"], wiki: "Battle for Tarir", waypoint: { id: 2, code: "[&2]", coord: [1, 1] } },
+    "act-shatterer": { kind: "WORLD_BOSS", map: 5, traits: ["EVENTS"], cycle: cycle([], [[false, 60], [true, 15], [false, 45]]), names: ["The Shatterer"], wiki: "The Shatterer" },
+  },
+};
+const farming = contentOf([guide], catalogue, {}, "fr", undefined, { data: activities, texts: { "activities.act-tarir.title": "Bataille de Tarir", "waypoints.2.title": "Près" } });
+const state = (action: string, gains: string[]): ActionState => ({ action, gains: gains.map((objective) => ({ objective })) } as unknown as ActionState);
+
+test("activités : pack du moteur, titre traduit sinon nom du wiki, point de passage seulement avec position", () => {
+  assert.equal(farming.pack.events["act-tarir"]?.confidence, "PROBABLE");
+  assert.equal(farming.pack.actions["act-shatterer"]?.type, "WORLD_BOSS");
+  assert.deepEqual((farming.pack.locations["place:act-tarir"] as { waypoints?: number[] } | undefined)?.waypoints, [2]);
+  assert.equal((farming.pack.locations["place:act-shatterer"] as { waypoints?: number[] } | undefined)?.waypoints, undefined);
+  assert.deepEqual(Object.keys(farming.activities ?? {}).sort(), ["act-shatterer", "act-tarir"]);
+  assert.equal(farming.texts["waypoints.2.title"], "Près");
+});
+
+test("« Dans l'heure » ignore une activité qui ne fait avancer aucun objectif ; le mode Farm la montre", () => {
+  assert.deepEqual(slotsAt(farming, at("00:40")).map((s) => s.event), ["dragon"]);
+  const slots = farmSlots(farming, [], at("00:40"));
+  assert.deepEqual(slots.map((s) => [s.event, s.name, s.running]), [["act-tarir", "Bataille de Tarir", true], ["act-shatterer", "The Shatterer", false]]);
+});
+
+test("mode Farm : à heure égale, l'activité qui remplit le plus d'objectifs en passant d'abord", () => {
+  const tied = { activities: { a: { ...activities.activities["act-shatterer"]! }, b: { ...activities.activities["act-shatterer"]! } } };
+  const both = contentOf([], catalogue, {}, "fr", undefined, { data: tied, texts: {} });
+  assert.deepEqual(farmSlots(both, [state("b", ["x", "y"]), state("a", ["x"])], at("00:40")).map((s) => s.event), ["b", "a"]);
+  assert.deepEqual(farmSlots(both, [], at("00:40")).map((s) => s.event), ["a", "b"]);
 });

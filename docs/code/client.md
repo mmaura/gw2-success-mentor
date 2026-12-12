@@ -13,7 +13,7 @@ Sert et copie `dist/` (données) sous `data/` ; écrit la CSP, seulement à la c
 ### client/src/store/store.ts
 `openStore()` : IndexedDB, sinon mémoire. Clés : `key`, `token`, `reading`, `saved`, `journal`.
 ### client/src/app/content.ts
-`loadContent()` télécharge et vérifie les empreintes, garde `updated` du manifeste ; `contentOf()` fusionne guides, catalogue et chambre forte (`vault`) ; `offered` : catégories dont lire le programme. Type `Content`. Champ nouveau : voir `data.md`.
+`loadContent()` télécharge et vérifie les empreintes, garde `updated` du manifeste ; `contentOf()` fusionne guides, catalogue, chambre forte (`vault`) et activités (`activityPack()` : lieu, événement `PROBABLE`, action sans contribution) ; `offered` : catégories dont lire le programme. Type `Content`. Champ nouveau : voir `data.md`.
 ### client/src/app/state.ts
 Gestes purs (`complete()`, `refuse()`, `choose()`, `answer()`, `toggleFavorite()`, `playMode()`, `toggleFestival()`…), `factsOf()` et `contextOf()` pour le moteur ; modes (D88) : `MODES`, `modeOf()`, `focusOf()` priorités passées comme favoris ; accès déduits des maîtrises et des contenus possédés (`owned()`, D85). `reconcile()` : changement de compte. Lecture (D89) : `readingDue()` cadences (`EVERY`, `BACK`, `AFTER_RESET`, « C'est fait »), `freshnessOf()` état affiché (`OLD`), `lastReset()`. `factsOf(…, now)` ignore un programme d'avant la remise.
 - `API_DELAY` : une lecture ne dément que ce qui a plus de 10 min.
@@ -27,9 +27,9 @@ Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `content`
 ### client/src/app/journal.ts
 `changesOf()` compare deux lectures ; `record()` ajoute une entrée (200 au plus), oublie tout si le compte change ; `newsOf()` : nombre de changements et d'objectifs de la chambre forte avancés (D89).
 ### client/src/app/vault.ts
-Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attribués ajoutés au pack, valeur `acclaim` ; `fillers()` : actions des guides qui remplissent un objectif en passant (type, carte) ; `vaultFacts()` : avancement et programme, sauf période commencée après la lecture ; `vaultView()` : onglet ; `routineLeft()` : routine pas finie (D88). Spéciaux : affichés seulement.
+Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attribués ajoutés au pack, valeur `acclaim` ; `fillers()` : actions des guides et activités qui remplissent un objectif en passant (type, traits, carte) ; `vaultFacts()` : avancement et programme, sauf période commencée après la lecture ; `vaultView()` : onglet ; `routineLeft()` : routine pas finie (D88). Spéciaux : affichés seulement.
 ### client/src/app/calendar.ts
-« Dans l'heure » (D86). `slotsAt()` : événements à horaire (`cycle`) en cours ou ouvrant avant `HORIZON`, avec carte, point de passage le plus proche et succès servis (`achievements`).
+« Dans l'heure » (D86). `slotsAt()` : événements à horaire (`cycle`) en cours ou ouvrant avant `HORIZON`, avec carte, point de passage le plus proche et succès servis ; une activité seulement si elle sert un objectif. `farmSlots()` : mode *Farm*, dans l'ordre du moteur (`engine.md`), sur `FARM_HORIZON`.
 ### client/src/app/map.ts
 `frame()` : cadrage d'office ; `tilesOf()` : tuiles visibles ; `zoom()`, `pan()`.
 ### client/src/app/codex.ts
@@ -37,11 +37,11 @@ Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attr
 ### client/src/i18n/i18n.ts
 `t()` : texte, avec accord par `.one` et `.other` si `n` est donné ; clé ou valeur absente = erreur. `hour()`, `day()`.
 ### client/src/ui/Root.svelte
-Page courante, messages d'erreur, clé ; barre (menu, personnage, lieu, lecture) puis titre de la page ; zones « À faire » et « Dans l'heure » (D86) ; nouveautés d'une lecture en bas.
+Page courante, messages d'erreur, clé ; barre (menu, personnage, lieu, lecture) puis titre de la page ; zones « À faire » (liste *Farm* en mode *Farm*) et « Dans l'heure » (D86) ; nouveautés d'une lecture en bas.
 ### client/src/ui/Menu.svelte
 Bouton et panneau du menu (`dialog`) : pages (`Page`), festivals, relecture du compte et des données publiées, clé.
 ### client/src/ui/Calendar.svelte
-« Dans l'heure » : icône, gains, chronique, liens et étoile du premier succès servi, comme « À faire » ; en cours marqué à part, copie du point de passage ; deux lignes au téléphone. Apparence de tous les écrans : `look.md`.
+« Dans l'heure » : icône, gains, chronique, liens et étoile du premier succès servi, comme « À faire » ; en cours marqué à part, copie du point de passage ; deux lignes au téléphone. `farm` : liste du mode *Farm*, tout montrée. Apparence de tous les écrans : `look.md`.
 ### client/src/ui/Header.svelte — Personnage, lieu.
 ### client/src/ui/ReadState.svelte — Dans la barre : âge, « à relire », échec de la lecture ; un clic relit (D89).
 ### client/src/ui/KeyForm.svelte — Saisie de la clé.
@@ -76,5 +76,5 @@ Un chiffre et son icône officielle, plus celle du comptoir ou du coffre estimé
 ### client/src/ui/Festival.svelte — Festival d'un succès : ouvert, désactivé ou incertain.
 ### client/src/ui/Star.svelte — Étoile d'un succès.
 ## Tests
-`client/test/state.test.ts` (contenu, gestes, affichage, codex), `journal.test.ts`, `gw2.test.ts` (API), `periodic.test.ts` (programme, coffres), `vault.test.ts`, `calendar.test.ts`, `reading.test.ts` (blocs, cadences, état). Essai réel : `tools/check.sh ui`.
+`client/test/state.test.ts` (contenu, gestes, affichage, codex), `journal.test.ts`, `gw2.test.ts` (API), `periodic.test.ts` (programme, coffres), `vault.test.ts`, `calendar.test.ts` (activités, *Farm*), `reading.test.ts` (blocs, cadences, état). Essai réel : `tools/check.sh ui`.
 - Le propriétaire peut avoir `npm run preview` ouvert (port 4173) : ne pas l'arrêter. Une construction met à jour ce qu'il voit.

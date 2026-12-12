@@ -46,17 +46,19 @@ export function withVault(content: Content, reading: Reading | undefined): Conte
 /** Avancement et programme des objectifs entrés dans le moteur. */
 /** `now` : une chambre forte lue avant la remise d'une période ne compte plus pour celle-ci (D89) ; absent, l'heure de sa lecture. */
 /**
- * Actions du pack qui satisfont l'une des clauses : traits apportés par leur type (`Vault.types`) et carte.
- * Une clause « partout », ou qui exige une sorte d'activité, une cible ou des ennemis, attend les activités (lot E).
+ * Actions du pack qui satisfont l'une des clauses : activités désignées (lot E), ou traits et carte. Traits d'une action :
+ * ceux de son activité, sinon ceux de son type (`Vault.types`). « Partout » et familles d'ennemis restent sans action.
  */
 export function fillers(content: Content, clauses: readonly VaultClause[]): string[] {
   const types = content.vault?.types ?? {};
   const { pack } = content;
+  const named = new Set(clauses.flatMap((c) => c.activities ?? []));
   const usable = clauses.filter((c) => (c.traits?.length ?? 0) > 0 && !c.kinds && c.target === undefined && !c.enemies);
-  if (usable.length === 0) return [];
+  if (usable.length === 0 && named.size === 0) return [];
   return Object.entries(pack.actions)
-    .filter(([, a]) => {
-      const traits = types[a.type] ?? [];
+    .filter(([id, a]) => {
+      if (named.has(id)) return true;
+      const traits = content.activities?.[id]?.traits ?? types[a.type] ?? [];
       if (traits.length === 0) return false;
       const location = a.location ?? (a.event === undefined ? undefined : pack.events[a.event]?.location);
       const map = location === undefined ? undefined : pack.locations[location]?.map;

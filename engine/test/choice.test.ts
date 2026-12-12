@@ -215,6 +215,12 @@ describe("catalogue sans guide", () => {
     assert.equal(all.actions["cat-b1"], undefined);
     assert.ok(all.actions["cat-z"] && all.actions["b1"]);
   });
+  test("une action sans contribution propre (activité, lot E) est gardée, mais jamais proposée", () => {
+    const farm = asPack({ ...pack(), locations: {}, unlocks: {}, objectives: {}, actions: { act: action([]) } });
+    const both = merge([world(), bare, farm]);
+    assert.deepEqual(both.actions["act"]?.contributes, []);
+    assert.notEqual(choice(both, { active }).next?.[0], "act");
+  });
   test("proposé après ce qui a un guide, avec réserve", () => {
     assert.equal(choice(all, { active }).next?.[0], "b1");
     const r = recommend(all, facts(), context({ active, favorites: ["z"] }));

@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from . import base, catalogue, vault
+from . import activities, base, catalogue, vault
 from .__main__ import ROOT, load, load_manual, merge
 from .check import check
 from .events import Events
@@ -137,9 +137,12 @@ def main(argv: list[str]) -> int:
         settings = load(ROOT / "builder/config/catalogue.json")
         data, texts = catalogue.build(src, base.build(src)[0], settings, maps, prices)
         files = {"catalogue/data.json": encode(data), **{f"catalogue/{l}.json": encode(t) for l, t in texts.items()}}
+        current = ROOT / "activities"
+        acts, act_words, act_left = activities.build(src, load(ROOT / "builder/config/activities.json"), maps)
+        act_files = {"activities/data.json": encode(acts), **{f"activities/{l}.json": encode(t) for l, t in act_words.items()}}
         current = ROOT / "vault"
         chest, words, unmatched = vault.build(src, load(ROOT / "builder/config/vault.json"), settings,
-                                              load(ROOT / "builder/config/vault-matches.json"), list(maps.by_id.values()))
+                                              load(ROOT / "builder/config/vault-matches.json"), list(maps.by_id.values()), acts["activities"])
         chests = {"vault/data.json": encode(chest), **{f"vault/{l}.json": encode(t) for l, t in words.items()}}
         entries = sorted((entry(p, b) for p, b in made), key=lambda e: e["id"])
         if len({e["id"] for e in entries}) != len(entries):
@@ -147,12 +150,13 @@ def main(argv: list[str]) -> int:
     except (CompileError, SourceError, ValueError, OSError) as error:
         print(f"échec ({current.name if current else 'sources'}) :", *(error.args or (error,)), sep="\n  ", file=sys.stderr)
         return 1
-    for folder in ("catalogue", "vault"):
+    for folder in ("catalogue", "vault", "activities"):
         (args.out / folder).mkdir(parents=True, exist_ok=True)
-    for name, body in {**files, **chests}.items():
+    for name, body in {**files, **chests, **act_files}.items():
         (args.out / name).write_bytes(body)
     print(f"catalogue : {len(data['objectives'])} succès, {len(data['actions'])} actions, {sum(map(len, files.values()))} octets")
     print(f"chambre forte : {len(chest['objectives'])} objectifs, {len(chest['listings'])} récompenses, {sum(map(len, chests.values()))} octets")
+    print(f"activités : {len(acts['activities'])} (méta-événements, world boss, convergences), {len(act_left)} écartées : {', '.join(act_left) or 'aucune'}")
     matched = sum("match" in o for o in chest["objectives"].values())
     print(f"chambre forte : {matched} objectifs PvE reliés aux activités, {len(unmatched)} sans correspondance (build/vault/MATCHES.md)")
     write_matches(ROOT / "build/vault/MATCHES.md", chest, words["en"], unmatched)
@@ -163,7 +167,7 @@ def main(argv: list[str]) -> int:
     for (_, body), e in ((x, entry(*x)) for x in made):
         (args.out / e["file"]).write_bytes(body)
         print(f"{e['id']} {e['version']} : {e['bytes']} octets, {src.downloads} téléchargement(s)")
-    manifest = {"format": FORMAT, "packs": entries, "catalogue": about, "vault": described(chests)}
+    manifest = {"format": FORMAT, "packs": entries, "catalogue": about, "vault": described(chests), "activities": described(act_files)}
     (args.out / "manifest.json").write_bytes(encode({**manifest, "updated": updated(args.out / "manifest.json", manifest)}))
     return 0
 
