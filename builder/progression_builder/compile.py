@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -144,8 +145,20 @@ def main(argv: list[str]) -> int:
     for (_, body), e in ((x, entry(*x)) for x in made):
         (args.out / e["file"]).write_bytes(body)
         print(f"{e['id']} {e['version']} : {e['bytes']} octets, {src.downloads} téléchargement(s)")
-    (args.out / "manifest.json").write_bytes(encode({"format": FORMAT, "packs": entries, "catalogue": about, "vault": described(chests)}))
+    manifest = {"format": FORMAT, "packs": entries, "catalogue": about, "vault": described(chests)}
+    (args.out / "manifest.json").write_bytes(encode({**manifest, "updated": updated(args.out / "manifest.json", manifest)}))
     return 0
+
+
+def updated(path: Path, manifest: dict[str, Any]) -> str:
+    """Heure UTC du dernier changement des fichiers publiés : celle du manifeste précédent s'ils sont identiques."""
+    try:
+        before = json.loads(path.read_bytes())
+    except (OSError, ValueError):
+        before = {}
+    if isinstance(before, dict) and isinstance(before.get("updated"), str) and {k: before.get(k) for k in manifest} == manifest:
+        return before["updated"]
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 if __name__ == "__main__":

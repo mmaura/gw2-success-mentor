@@ -4,7 +4,7 @@ Produites par le générateur, lues par le moteur et l'application. Ne jamais af
 
 | Fichier | Contenu |
 |---|---|
-| `manifest.json` | Liste des fichiers, avec taille et empreinte SHA-256 |
+| `manifest.json` | Liste des fichiers, avec taille et empreinte SHA-256 ; `updated` : heure UTC du dernier changement de l'un d'eux (D86) |
 | `packs/<id>.json` | Un guide, textes compris (`texts.fr`, `texts.en`) |
 | `catalogue/data.json` | Tous les succès, sans textes |
 | `catalogue/fr.json`, `en.json` | Textes du catalogue, à plat |

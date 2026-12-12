@@ -50,19 +50,17 @@ small.gold { color: var(--gold); }
 .worth.points { gap: 0; }
 .worth.points img { margin: -.4rem -.1rem; }
 
-/* === entete === personnage, onglets, but, messages, pied de page, formulaire */
+/* === entete === personnage, lieu, but, messages, formulaire */
 .notice { background: #3a2f1c; border: 1px solid var(--gold); border-radius: 8px; padding: .6rem .8rem; }
 header { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: end; }
 header label { display: grid; font-size: .85rem; color: var(--quiet); flex: 1 1 11rem; }
 header select { color: var(--text); width: 100%; font-size: 1rem; }
-.read { display: flex; align-items: center; gap: .6rem; }
 form { width: 100%; display: grid; gap: .6rem; }
-footer { display: flex; gap: 1rem; justify-content: end; }
 .toasts { position: fixed; inset: auto 0 0; display: grid; justify-items: center; pointer-events: none; }
 .toasts p { pointer-events: auto; background: #303a4a; border: 1px solid var(--line); border-radius: 10px; padding: .5rem .9rem; margin: .8rem; }
 .goal { display: grid; gap: .5rem; }
 .goal .row { align-items: center; }
-.tabs { display: flex; gap: .5rem; }
+
 
 /* === maintenant === À faire : l'action en cours */
 .now { border-color: var(--gold); }
@@ -146,3 +144,36 @@ button.name:hover { color: var(--gold); }
 
 /* === journal === le journal */
 .entry { width: 100%; display: grid; gap: .4rem; }
+
+/* === menu === barre du haut et panneau du menu */
+.bar { display: flex; align-items: center; gap: .8rem; }
+.bar strong { font-size: 1.1rem; }
+dialog.menu { margin: 0 auto 0 0; height: 100%; max-height: none; width: min(22rem, 88vw); padding: 0; border: 0; border-right: 1px solid var(--line); background: var(--card); color: var(--text); }
+dialog.menu::backdrop { background: rgb(0 0 0 / .55); }
+.panel { display: grid; gap: 1.2rem; padding: 1rem; align-content: start; }
+.panel .close { justify-self: end; }
+.panel nav { display: grid; gap: .4rem; }
+.panel nav button { text-align: left; }
+.panel nav [aria-current="page"] { border-color: var(--gold); color: var(--gold); }
+.panel section { display: grid; gap: .6rem; }
+.read, .fetch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .6rem; }
+
+/* === zones === « À faire » et « Dans l'heure » côte à côte, l'une sur l'autre au téléphone */
+main.split { max-width: 72rem; }
+.zones { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); gap: 1rem; align-items: start; }
+.todo { display: grid; gap: 1rem; min-width: 0; }
+.soon { position: sticky; top: 1rem; }
+.slots { display: grid; gap: .6rem; width: 100%; }
+.slots li { display: grid; gap: .4rem; justify-items: start; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: 8px; }
+.slots li.running { border-color: var(--gold); background: #2a2516; }
+.slots li.running .when { color: var(--gold); font-weight: 600; }
+.when { color: var(--text); }
+.slots button { font-size: .9rem; min-height: 2.5rem; padding: .2rem .6rem; }
+@media (max-width: 52rem) {
+  .zones { grid-template-columns: minmax(0, 1fr); }
+  .soon { order: -1; position: static; }
+  .soon:not(.all) .slots li:nth-child(n + 3) { display: none; }
+}
+@media (min-width: 52.01rem) {
+  .soon .others { display: none; }
+}

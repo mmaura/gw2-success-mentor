@@ -13,8 +13,10 @@ import { FAKE, KEY } from "./fake.mjs";
 const ZONES = {
   ecran: ["À faire"],
   entete: ["À faire", "header"],
-  onglets: ["À faire", ".tabs"],
+  barre: ["À faire", ".bar"],
+  menu: ["À faire", "dialog.menu"],
   but: ["À faire", ".goal"],
+  calendrier: ["À faire", ".soon"],
   maintenant: ["À faire", ".now"],
   propositions: ["À faire", ".card:has(> .choices)"],
   carte: ["À faire", ".map"],
@@ -64,6 +66,8 @@ try {
       await b.run(`document.querySelector(".map").scrollIntoView()`);
       await pause(2500);
     }
+    // Le menu porte le but et les mises à jour.
+    if (zone === "menu" || zone === "but") await b.run(`document.querySelector(".bar .open").click()`);
     // Succès d'un festival désactivé (D83).
     if (zone === "festival") await b.fill("#codex-search", "halloween");
     await pause(800);

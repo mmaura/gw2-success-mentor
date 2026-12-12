@@ -58,6 +58,8 @@ export interface Content extends Extra {
   offered: number[];
   /** Absente si le site ne la publie pas. */
   vault?: Vault;
+  /** Dernier changement des données publiées, heure UTC ISO. */
+  updated?: string;
 }
 
 /** Les guides l'emportent sur le catalogue. */
@@ -88,7 +90,7 @@ export class ContentError extends Error {}
 export async function loadContent(base: URL, language: string): Promise<Content> {
   const response = await fetch(new URL("manifest.json", base), { cache: "no-cache" });
   if (!response.ok) throw new ContentError(`manifeste : ${response.status}`);
-  const manifest = (await response.json()) as { packs: Entry[]; catalogue: Entry[]; vault?: Entry[] };
+  const manifest = (await response.json()) as { packs: Entry[]; catalogue: Entry[]; vault?: Entry[]; updated?: string };
   const file = (entries: Entry[], name: string): Promise<unknown> => {
     const entry = entries.find((x) => x.file === name);
     if (!entry) throw new ContentError(`fichier absent du manifeste : ${name}`);
@@ -98,7 +100,8 @@ export async function loadContent(base: URL, language: string): Promise<Content>
   const vault = manifest.vault && Promise.all([file(manifest.vault, "vault/data.json"), file(manifest.vault, `vault/${language}.json`)]);
   const [data, texts, chest, ...guides] = await Promise.all([catalogue("data"), catalogue(language), vault, ...manifest.packs.map((x) => verified(base, x))]);
   const found = chest === undefined ? undefined : { data: chest[0] as Vault, texts: chest[1] as Texts };
-  return contentOf(guides as RawPack[], data as RawCatalogue, texts as Texts, language, found);
+  const content = contentOf(guides as RawPack[], data as RawCatalogue, texts as Texts, language, found);
+  return typeof manifest.updated === "string" ? { ...content, updated: manifest.updated } : content;
 }
 
 /** L'empreinte du manifeste est contrôlée avant tout usage (docs/CLIENT.md §7). */

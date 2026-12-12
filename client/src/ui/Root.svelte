@@ -1,23 +1,24 @@
 <script lang="ts">
   import { App } from "../app/app.svelte.ts";
   import { t } from "../i18n/i18n.ts";
+  import Calendar from "./Calendar.svelte";
   import Codex from "./Codex.svelte";
   import Favorites from "./Favorites.svelte";
-  import Goal from "./Goal.svelte";
   import Header from "./Header.svelte";
   import Journal from "./Journal.svelte";
   import KeyForm from "./KeyForm.svelte";
+  import Menu, { type Page } from "./Menu.svelte";
   import Now from "./Now.svelte";
   import Ask from "./Ask.svelte";
   import Vault from "./Vault.svelte";
 
   const app = new App();
-  let tab = $state<"now" | "codex" | "vault" | "journal">("now");
+  let page = $state<Page>("now");
   let replacing = $state(false);
   void app.start();
 </script>
 
-<main class:wide={tab === "codex"}>
+<main class:wide={page === "codex"} class:split={page === "now"}>
   {#if app.status === "loading"}
     <p class="quiet" role="status">{t("app.loading")}</p>
   {:else if app.status === "broken"}
@@ -32,28 +33,30 @@
     {#if !app.hasKey || replacing}
       <KeyForm {app} cancel={app.hasKey ? () => (replacing = false) : undefined} saved={() => (replacing = false)} />
     {:else}
-      <Header {app} />
-      <nav class="tabs">
-        {#each ["now", "codex", "vault", "journal"] as const as x (x)}<button aria-pressed={tab === x} onclick={() => (tab = x)}>{t(`tab.${x}`)}</button>{/each}
-      </nav>
-      {#if app.result && app.content && tab === "codex"}
+      <Menu {app} bind:page replace={() => (replacing = true)} />
+      {#if app.result && app.content && page === "codex"}
         <Codex {app} content={app.content} objectives={app.result.situation.objectives} />
-      {:else if app.content && tab === "vault"}
+      {:else if app.content && page === "vault"}
         <Vault {app} content={app.content} />
-      {:else if app.content && tab === "journal"}
+      {:else if app.content && page === "journal"}
         <Journal {app} content={app.content} />
-      {:else if app.result && app.content}
-        <Goal {app} goal={app.result.goal} />
-        <Now {app} content={app.content} result={app.result} />
-        {#if app.result.question}
-          {#key app.result.question.id}<Ask {app} content={app.content} question={app.result.question} />{/key}
-        {/if}
-        <Favorites {app} content={app.content} objectives={app.result.situation.objectives} actions={app.result.situation.actions} />
+      {:else if app.content}
+        <div class="zones">
+          <div class="todo">
+            <Header {app} />
+            {#if app.result}
+              {@const goal = app.result.goal}
+              {#if goal && goal.worth.size === 0}<p class="notice" role="status">{t(`goal.none.${goal.value}`)}</p>{/if}
+              <Now {app} content={app.content} result={app.result} />
+              {#if app.result.question}
+                {#key app.result.question.id}<Ask {app} content={app.content} question={app.result.question} />{/key}
+              {/if}
+              <Favorites {app} content={app.content} objectives={app.result.situation.objectives} actions={app.result.situation.actions} />
+            {/if}
+          </div>
+          <Calendar {app} content={app.content} />
+        </div>
       {/if}
-      <footer>
-        <button class="link" onclick={() => (replacing = true)}>{t("key.replace")}</button>
-        <button class="link" onclick={() => app.forgetKey()}>{t("key.forget")}</button>
-      </footer>
     {/if}
   {/if}
 </main>

@@ -8,7 +8,7 @@ Emploi : `builder/README.md`. Sources : `docs/exploration/sources.md`. Python �
 Seul accès à l'extérieur : cache `samples/builder/`, pauses, plafond (D58). `api()` (`daily` : relu chaque jour), `api_ids()` (par 200), `wiki()` (pages). Un fichier de cache par adresse : changer une liste d'identifiants retélécharge.
 
 ### builder/progression_builder/compile.py
-`main()` écrit packs, catalogue et manifeste ; une erreur = rien d'écrit. `compile_pack()` : un guide, avec noms d'événements. `assemble()` : cartes, points de passage, textes.
+`main()` écrit packs, catalogue et manifeste ; une erreur = rien d'écrit. `updated()` : date du manifeste précédent si rien n'a changé. `compile_pack()` : un guide, avec noms d'événements. `assemble()` : cartes, points de passage, textes.
 
 ### builder/progression_builder/catalogue.py
 Tous les succès (D80), sans guide. `assemble()` : succès, périodes (D81) et actions, pur et testé. `build()` : ordre, icônes, catégories. `rewards()` : noms des récompenses. `market()`, `coins()` : or (D78) ; `estimates()` : coffres liés (D82). `festivals()` : dates des éditions (D83). `wiki_links()` : page du wiki par succès. `config/catalogue.json` : écartés d'office, icônes absentes de l'API (référence : page `File:` du wiki officiel, ex. `File:AP.png`).

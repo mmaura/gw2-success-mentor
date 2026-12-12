@@ -56,8 +56,13 @@ try {
   await b.until(`document.querySelector(".now")`);
   expect("but gardé après rechargement", (await b.run(`return document.querySelector('.goal [aria-pressed="true"]').textContent`)) === "Or");
   await b.until(`!document.querySelector(".read button").disabled`);
-  await b.click("Tout");
+  await b.click("Non spécifié");
   await pause(300);
+  expect("menu : date du compte et des données", await b.run(`const u = document.querySelector(".updates").textContent; return u.includes("Lu à") && u.includes("Mises à jour le")`), await b.run(`return document.querySelector(".updates").textContent`));
+  await b.click("Recharger les données");
+  await b.until(`!document.querySelector(".fetch button").disabled`);
+  expect("données publiées rechargées sans erreur", (await b.text("[role=alert]")) === "", await b.text("[role=alert]"));
+  expect("dans l'heure : zone affichée", await b.run(`return Boolean(document.querySelector(".zones .soon h2"))`));
 
   await star("gobeurs", "Collectionneur de gobeurs et d'échanges");
   let now = await b.text(".now");
@@ -112,7 +117,7 @@ try {
   await b.click("Tout reproposer");
 
   await b.run(`localStorage.down = "1"`);
-  await b.click("Relire");
+  await b.click("Relire mon compte");
   await b.until(`document.querySelector("[role=alert]")`);
   expect("panne : la dernière lecture reste", (await b.text("[role=alert]")).includes("ne répond pas") && (await b.text(".now")) !== "");
   expect("panne : nouvel essai annoncé", (await b.text("[role=alert]")).includes("dans 15 s"), await b.text("[role=alert]"));
@@ -156,7 +161,7 @@ try {
   await shot("chronique");
 
   await b.run(`window.grown = 5`);
-  await b.click("Relire");
+  await b.click("Relire mon compte");
   await b.until(`!document.querySelector(".read button").disabled`);
   await b.click("Journal");
   await b.until(`document.querySelector(".entry")`);
@@ -177,6 +182,10 @@ try {
   await pause(300);
   expect("téléphone : rien ne dépasse", (await b.run("return document.documentElement.scrollWidth <= innerWidth")));
   await shot("telephone");
+  await b.click("À faire");
+  await pause(300);
+  expect("téléphone : « Dans l'heure » au-dessus de « À faire », rien ne dépasse", await b.run(`return document.querySelector(".soon").getBoundingClientRect().top < document.querySelector(".todo").getBoundingClientRect().top && document.documentElement.scrollWidth <= innerWidth`));
+  await shot("telephone-a-faire");
   expect("aucune erreur de script", b.errors.length === 0, b.errors.join(" ; "));
 
   await b.click("Oublier ma clé");

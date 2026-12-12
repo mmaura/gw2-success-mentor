@@ -12,7 +12,7 @@ Phase 5 — application web (`CLIENT.md`). Moteur écrit (D62). Les phases 2 et 
 - Modèle des sources : `exploration/sources.md` (D59).
 
 ## Prochaine étape
-Phase 5 : coder l'application selon `CLIENT.md` §10. Lots 1 et 2 faits, codex du lot 3 compris, puis journal, guides liés, carte, but du joueur (D78, D79), tous les succès (D80), quotidiens et hebdomadaires proposés (D81), or estimé des coffres (D82), festivals (D83), chambre forte du sorcier (D84) ; suite : essai en jeu par le propriétaire (dont Q36), puis reste du lot 3 (Réglages, anglais).
+Phase 5 : coder l'application selon `CLIENT.md` §10. Lots 1 et 2 faits, codex du lot 3 compris, puis journal, guides liés, carte, but du joueur (D78, D79), tous les succès (D80), quotidiens et hebdomadaires proposés (D81), or estimé des coffres (D82), festivals (D83), chambre forte du sorcier (D84), refonte de l'interface (D86, lot interface : menu, deux zones, téléphone) ; suite de D86 : type de jeu « tâches répétitives », puis horaires des world boss et métas (Q35) ; ensuite essai en jeu (dont Q36), reste du lot 3 (Réglages, anglais).
 Maquette en ligne : `https://mmaura.github.io/gw2-success-mentor/` (D77) ; mise à jour par `tools/publish.sh --push`, sur accord du propriétaire.
 Lancer : `dist/` compilé, puis dans `client/` `npm ci`, `npm run build`, `npm run preview` (`http://localhost:4173`). Contrôle : `tools/check.sh`.
 Moteur `engine/` (Node ≥ 22.18, `npm ci` puis `npm test`) : les trois lots sont faits (`recommend()` : état, choix, question, explications). Essai : `node tools/report.ts ach-5790,ach-8780` (favoris). Entrée : `dist/` (`python3 -m progression_builder.compile`).

@@ -25,6 +25,8 @@ export class App {
   now = $state(Date.now());
   hasKey = $state(false);
   busy = $state(false);
+  /** Données publiées en cours de rechargement. */
+  fetching = $state(false);
   error = $state("");
   volatile = $state(false);
   /** Dernier geste annulable. */
@@ -34,6 +36,8 @@ export class App {
 
   /** Contenu publié, plus les objectifs de la chambre forte attribués au compte. */
   readonly content: Content | undefined = $derived(this.loaded && withVault(this.loaded, this.reading));
+  /** Dernier changement des données publiées, heure UTC ISO. */
+  readonly updated = $derived(this.loaded?.updated);
   readonly saved = $derived(this.state.saved);
   readonly refused = $derived(this.state.session.refusals.filter((r) => r.until === null || r.until > this.now).length);
   readonly search: Search = $derived(this.content ? searchIn(this.content) : () => []);
@@ -139,6 +143,20 @@ export class App {
     });
     if (!done && this.hasKey && this.failures > 0) this.plan();
     return done;
+  }
+
+  /** Retélécharge les données publiées (D86) ; garde les précédentes en cas d'échec. */
+  async reload(): Promise<void> {
+    if (this.fetching) return;
+    this.fetching = true;
+    try {
+      this.loaded = await loadContent(new URL("data/", document.baseURI), LANGUAGE);
+      if (this.error === t("data.failed")) this.error = "";
+    } catch {
+      this.error = t("data.failed");
+    } finally {
+      this.fetching = false;
+    }
   }
 
   /** Nouvel essai après une panne. */

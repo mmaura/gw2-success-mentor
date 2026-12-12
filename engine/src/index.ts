@@ -68,3 +68,4 @@ export type { Question } from "./question.ts";
 export type { ObjectiveState, ObjectiveStates } from "./objectives.ts";
 export { asPack, merge, PackError, required, type Pack } from "./pack.ts";
 export { festivalAt, type FestivalState } from "./periodic.ts";
+export { windowAt, type Window } from "./schedule.ts";

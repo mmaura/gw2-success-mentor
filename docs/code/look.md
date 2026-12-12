@@ -14,10 +14,11 @@ Aucun style dans les composants : tout est dans `client/src/ui/style.css`.
 |---|---|---|---|
 | Fond, textes, titres, boutons, champs, barres | tous | `base` | `ecran` |
 | Encadré, rangée, pastilles de liens | tous | `commun` | `ecran` |
-| Personnage, lieu, relecture | `Header` | `entete` | `entete` |
-| Onglets | `Root` | `entete` | `onglets` |
-| « Je joue pour » | `Goal` | `entete` | `but` |
-| Message, annulation, bas de page | `Root` | `entete` | `ecran` |
+| Personnage, lieu | `Header` | `entete` | `entete` |
+| Barre ; panneau du menu, mises à jour | `Menu` | `menu` | `barre` ; `menu` |
+| Type de jeu | `Goal` | `entete` | `but` |
+| Deux zones ; « Dans l'heure » | `Root`, `Calendar` | `zones` | `ecran` ; `calendrier` |
+| Message, annulation | `Root` | `entete` | `ecran` |
 | Saisie de la clé | `KeyForm` | `entete` | `cle` |
 | À faire maintenant ; avec un événement | `Now` | `maintenant` | `maintenant` ; `evenement` |
 | Ici, ailleurs | `Now`, `Choice` | `propositions` | `propositions` |
@@ -30,7 +31,9 @@ Aucun style dans les composants : tout est dans `client/src/ui/style.css`.
 
 ## Classes
 - **Communes** : `.card` encadré · `.row` rangée de boutons · `.head` icône, texte, liens · `.quiet` gris · `.gold` doré · `.links` wiki et Bus · `.plain` liste à puces · `.worth` gain · `.story` chronique.
-- **En-tête** : `.read` relecture · `.tabs` · `.goal` · `.notice` avertissement · `.toasts` annulation.
+- **En-tête** : `.goal` · `.notice` avertissement · `.toasts` annulation.
+- **Menu** : `.bar` barre · `dialog.menu` · `.panel` · `.read`, `.fetch` compte et données.
+- **Zones** : `main.split` · `.zones` · `.todo` · `.soon` (`.all` tout montré) · `.slots` (`li.running` en cours) · `.when` · `.others`.
 - **Maintenant** : `.now` · `.task` consigne · `.event` et `.chain` événement et suite · `.missing` éléments manquants · `.place` lieu · `.icon` bouton à icône · `.doubt` titre d'un doute.
 - **Propositions** : `.choices` · `.clamp` coupé à deux lignes.
 - **Favoris** : `.stars` liste · `.star` étoile.
@@ -49,10 +52,11 @@ Aucun style dans les composants : tout est dans `client/src/ui/style.css`.
 
 - En dur : `#2a313d` fond et `#4a5568` bord des boutons et liens ; `#ff5a4d` cible de la carte.
 - Texte 17 px ; arrondis 8 px (boutons) et 12 px (encadrés) ; intervalles .5, .6, .8 et 1 rem.
-- Largeur 46 rem, codex 80 rem ; bascule étroite à 52 rem.
+- Largeur 46 rem, « À faire » 72 rem, codex 80 rem ; bascule étroite à 52 rem.
 - Boutons 2,5 rem de haut au moins.
 
 ## Pièges
-- Balises stylées partout : `header`, `footer`, `form`, `img`, `small`, `h2` (petites capitales dorées).
+- Balises stylées partout : `header`, `form`, `img`, `small`, `h2` (petites capitales dorées).
+- Les boutons du menu restent dans le DOM, panneau fermé : les essais les cliquent sans l'ouvrir.
 - `.map` agrandie passe au-dessus de tout (`z-index: 10`).
 - La CSP interdit toute police ou image externe non déclarée (`client.md`, `vite.config.ts`).

@@ -511,6 +511,7 @@ class Compile(unittest.TestCase):
             self.assertEqual(packer.main(["--offline", "--out", folder]), 0)
             self.assertEqual(first, {p.name: p.read_bytes() for p in Path(folder).rglob("*.json")})
             manifest = json.loads(first["manifest.json"])
+            self.assertRegex(manifest["updated"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
             for e in manifest["packs"]:
                 self.assertEqual(hashlib.sha256(first[f"{e['id']}.json"]).hexdigest(), e["sha256"])
 

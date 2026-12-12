@@ -160,7 +160,11 @@ export interface Waypoints {
 
 export function waypointsOf(content: Content, action: string): Waypoints {
   const { location, event } = content.pack.actions[action] ?? {};
-  const id = location ?? (event === undefined ? undefined : content.pack.events[event]?.location);
+  return waypointsAt(content, location ?? (event === undefined ? undefined : content.pack.events[event]?.location));
+}
+
+/** Points de passage d'un lieu du pack, le plus proche d'abord si sa position est connue. */
+export function waypointsAt(content: Content, id: string | undefined): Waypoints {
   const place = id === undefined ? undefined : content.locations[id];
   if (!place) return { list: [], sorted: false };
   const distance = ([x, y]: [number, number]): number => (place.coord ? Math.hypot(x - place.coord[0], y - place.coord[1]) : 0);
