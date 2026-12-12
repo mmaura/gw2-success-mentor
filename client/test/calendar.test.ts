@@ -86,6 +86,15 @@ test("activités : un titre partagé par plusieurs cartes porte le nom de la car
   assert.equal(words["actions.act-tarir.title"], "Bataille de Tarir");
 });
 
+test("fractale : sans horaire ni place en Farm, ses quotidiennes prennent son lieu", () => {
+  const data = { activities: { "act-fractal-x": { kind: "FRACTAL", map: 5, traits: [], names: ["X Fractal"], wiki: "X Fractal", scales: [1], actions: ["cat-9"] } } } as Activities;
+  const pack = activityPack(data, {}, "fr", { "cat-9": { type: "OTHER", contributes: [{ objective: "ach-9", amount: 1 }] } });
+  assert.equal(pack.events["act-fractal-x"], undefined);
+  assert.equal((pack.actions["act-fractal-x"] as { location?: string }).location, "place:act-fractal-x");
+  assert.equal((pack.actions["cat-9"] as { location?: string; type?: string }).location, "place:act-fractal-x");
+  assert.equal((pack.actions["cat-9"] as { type?: string }).type, "OTHER");
+});
+
 test("« Dans l'heure » ignore une activité qui ne fait avancer aucun objectif ; le mode Farm la montre", () => {
   assert.deepEqual(slotsAt(farming, at("00:40")).map((s) => s.event), ["dragon"]);
   const slots = farmSlots(farming, [], at("00:40"));

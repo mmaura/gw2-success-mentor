@@ -138,7 +138,7 @@ def main(argv: list[str]) -> int:
         data, texts = catalogue.build(src, base.build(src)[0], settings, maps, prices)
         files = {"catalogue/data.json": encode(data), **{f"catalogue/{l}.json": encode(t) for l, t in texts.items()}}
         current = ROOT / "activities"
-        acts, act_words, act_left = activities.build(src, load(ROOT / "builder/config/activities.json"), maps)
+        acts, act_words, act_left = activities.build(src, load(ROOT / "builder/config/activities.json"), maps, data, texts["en"])
         act_files = {"activities/data.json": encode(acts), **{f"activities/{l}.json": encode(t) for l, t in act_words.items()}}
         current = ROOT / "vault"
         chest, words, unmatched = vault.build(src, load(ROOT / "builder/config/vault.json"), settings,
@@ -156,7 +156,7 @@ def main(argv: list[str]) -> int:
         (args.out / name).write_bytes(body)
     print(f"catalogue : {len(data['objectives'])} succès, {len(data['actions'])} actions, {sum(map(len, files.values()))} octets")
     print(f"chambre forte : {len(chest['objectives'])} objectifs, {len(chest['listings'])} récompenses, {sum(map(len, chests.values()))} octets")
-    print(f"activités : {len(acts['activities'])} (méta-événements, world boss, convergences), {len(act_left)} écartées : {', '.join(act_left) or 'aucune'}")
+    print(f"activités : {len(acts['activities'])} (méta-événements, world boss, convergences, fractales), {len(act_left)} écartées : {', '.join(act_left) or 'aucune'}")
     matched = sum("match" in o for o in chest["objectives"].values())
     print(f"chambre forte : {matched} objectifs PvE reliés aux activités, {len(unmatched)} sans correspondance (build/vault/MATCHES.md)")
     write_matches(ROOT / "build/vault/MATCHES.md", chest, words["en"], unmatched)

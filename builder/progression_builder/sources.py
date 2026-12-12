@@ -19,6 +19,7 @@ from typing import Any
 
 API = "https://api.guildwars2.com"
 WIKI = "https://wiki.guildwars2.com"
+WIKI_FR = "https://wiki-fr.guildwars2.com"  # noms français absents du wiki anglais (D96)
 AGENT = "gw2-success-mentor-builder/0.1"
 
 
@@ -80,7 +81,7 @@ class Sources:
     def _download(self, url: str) -> Any:
         if self.offline:
             raise SourceError(f"absent du cache : {url}")
-        wiki = url.startswith(WIKI)
+        wiki = url.startswith((WIKI, WIKI_FR))
         # Une requête sémantique qui échoue est sans doute trop lourde : ne pas insister.
         tries = 1 if "action=ask" in url else 3
         reason = ""

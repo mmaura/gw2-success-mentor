@@ -2,7 +2,14 @@
  "about": "Lot E (D90, D92) : activités tirées du fichier d'horaires du wiki (Widget:Event_timer/data.json). Une activité par page du wiki (`link`) et par carte ; sans page, une par segment nommé.",
  "kinds": {"core-wb": "WORLD_BOSS", "core-hwb": "WORLD_BOSS", "public-con": "CONVERGENCE"},
  "defaultKind": "META_EVENT",
- "traits": {"META_EVENT": ["EVENTS"], "WORLD_BOSS": ["EVENTS"], "CONVERGENCE": []},
+ "traits": {"META_EVENT": ["EVENTS"], "WORLD_BOSS": ["EVENTS"], "CONVERGENCE": [], "FRACTAL": []},
+ "fractals": {
+  "about": "D96 : échelles de Template:Fractal info (wiki anglais) ; entrée par la carte publique de l'API (portail asura) ; noms français par les liens entre langues de la page du wiki français.",
+  "entryMap": "Lion's Arch",
+  "frenchPage": "Fractales des Brumes",
+  "byName": "Daily Tier \\d (.+)",
+  "byScale": "Daily Recommended Fractal—Scale (\\d+)"
+ },
  "skipEntries": {
   "t": "modèle vide",
   "core-dn": "cycle jour et nuit, pas une activité",

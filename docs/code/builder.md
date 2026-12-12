@@ -16,7 +16,7 @@ Tous les succès (D80), sans guide. `assemble()` : succès, périodes (D81) et a
 ### builder/progression_builder/vault.py
 Chambre forte du sorcier (D84), API publique : `assemble()` (pur, testé) et `build()` ; devise : `config/vault.json` ; remises reprises du catalogue (D81). Lot C : `matches()` titre anglais → clauses par les règles de `config/vault-matches.json` ; `places_of()` cartes et régions de l'API ; `types_of()` traits par type d'action d'un guide (`actionTypes`) ; `aliases_of()` alias vérifiés sur leur page du wiki ; sans correspondance : `build/vault/MATCHES.md` (`compile.write_matches()`). Lot E : `with_activities()` relie une clause `kinds` à ses activités.
 ### builder/progression_builder/activities.py
-Activités du lot E (D92, D95) : méta-événements, world boss, convergences, depuis la minuterie d'événements du wiki (`Widget:Event_timer/data.json`). `assemble()` (pur, testé) : une activité par titre et carte, `cycle`, type et traits, point de passage du code de chat (`waypoint_id()`) placé par les points d'intérêt de l'API ; `targets()` : activités dont le nom finit par la cible d'une clause ; `build()`. Types, traits et entrées écartées : `config/activities.json`.
+Activités du lot E (D92, D95, D96) : méta-événements, world boss, convergences et fractales ; les trois premiers depuis la minuterie d'événements du wiki (`Widget:Event_timer/data.json`). `assemble()` (pur, testé) : une activité par titre et carte, `cycle`, type et traits, point de passage du code de chat (`waypoint_id()`) placé par les points d'intérêt de l'API ; `targets()` : activités dont le nom finit par la cible d'une clause ; `build()`. Fractales (D96) : `fractal_scales()` lit `Template:Fractal info`, `fractal_activities()` une activité par fractale, sans horaire, sur la carte d'entrée, avec les actions du catalogue des quotidiennes qui la désignent (nom ou échelle) ; `french_title()` nom par les liens entre langues. Types, traits, entrées écartées, règles des fractales : `config/activities.json`.
 ### builder/progression_builder/events.py
 `texts()` : nom officiel, événements précédents, méta-événement, par langue. Page du wiki de chaque événement : `config/events.json` (obligatoire). Nom : API v1 par identifiant, sinon lien français du wiki, sinon anglais signalé.
 
@@ -52,6 +52,8 @@ API : lieux retrouvés par leur nom anglais.
 API : recettes.
 ### builder/progression_builder/wrappers/stories.py
 API : histoires et étapes.
+### builder/progression_builder/wrappers/fractals.py
+Wiki : échelles des fractales ; `french_links()` liens du wiki français vers l'anglais (`WIKI_FR` de `sources.py`).
 ### builder/progression_builder/wrappers/timers.py
 Wiki : horaires d'événements.
 ### builder/progression_builder/wrappers/wiki_achievements.py

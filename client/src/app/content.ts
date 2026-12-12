@@ -31,12 +31,16 @@ interface Extra {
   icons: Record<string, string>;
 }
 
-/** Activité publiée (D92, lot E) : méta-événement, world boss ou convergence, avec son horaire (D32) et sa carte. */
+/** Activité publiée (D92, lot E) : méta-événement, world boss ou convergence avec son horaire (D32), ou fractale sans horaire (D96). */
 export interface Activity {
   kind: string;
   map: number;
   traits: string[];
-  cycle: Cycle;
+  cycle?: Cycle;
+  /** Fractale : ses échelles (D96). */
+  scales?: number[];
+  /** Actions du catalogue faites pendant l'activité : elles prennent son lieu (D96). */
+  actions?: string[];
   names: string[];
   wiki: string;
   waypoint?: { id: number; code: string; coord?: [number, number] };
@@ -47,9 +51,10 @@ export interface Activities {
 
 /**
  * Pur : activités → pack du moteur. Chacune devient un lieu, un événement à horaire `PROBABLE` (D32) et une action sans
- * contribution propre : elle n'est utile que si un objectif lui est relié (chambre forte, D93) ou en mode *Farm*.
+ * contribution propre : elle n'est utile que si un objectif lui est relié (chambre forte, D93) ou en mode *Farm*. Sans horaire
+ * (fractale, D96), ni événement ni place en *Farm*. `catalogue` : actions incluses, reprises avec le lieu de l'activité.
  */
-export function activityPack(data: Activities, texts: Texts, language: string): RawPack {
+export function activityPack(data: Activities, texts: Texts, language: string, catalogue: Record<string, unknown> = {}): RawPack {
   const out = { format: 1, validations: {}, unlocks: {}, objectives: {}, locations: {}, events: {}, actions: {}, waypoints: {}, texts: { [language]: {} } } as unknown as RawPack & Extra;
   // Noms des cartes et points de passage, tels que compilés ; titres des activités repris pour l'événement et l'action.
   const words: Texts = { ...texts };
@@ -63,8 +68,12 @@ export function activityPack(data: Activities, texts: Texts, language: string): 
     const point = a.waypoint?.coord ? { ...a.waypoint, coord: a.waypoint.coord } : undefined;
     out.locations[place] = { map: a.map, kind: "POINT", ...(point ? { waypoints: [point.id], coord: point.coord } : {}) };
     if (point) out.waypoints[String(point.id)] = { code: point.code, coord: point.coord };
-    out.events[id] = { availability: "RECURRING", confidence: "PROBABLE", cycle: a.cycle, location: place };
-    out.actions[id] = { type: a.kind, scope: "ACCOUNT", repeat: { limit: "UNLIMITED" }, conditions: { all: [] }, contributes: [], event: id } as never;
+    if (a.cycle) out.events[id] = { availability: "RECURRING", confidence: "PROBABLE", cycle: a.cycle, location: place };
+    out.actions[id] = { type: a.kind, scope: "ACCOUNT", repeat: { limit: "UNLIMITED" }, conditions: { all: [] }, contributes: [], ...(a.cycle ? { event: id } : { location: place }) } as never;
+    for (const included of a.actions ?? []) {
+      const action = catalogue[included];
+      if (action) out.actions[included] = { ...(action as object), location: place } as never;
+    }
     const map = texts[`maps.${a.map}.title`];
     const title = shared.has(titleOf(id, a)) && map ? `${titleOf(id, a)} (${map})` : titleOf(id, a);
     words[`activities.${id}.title`] = title;
@@ -132,7 +141,7 @@ export interface Content extends Extra {
 export function contentOf(
   guides: RawPack[], catalogue: RawCatalogue, catalogueTexts: Texts, language: string, vault?: { data: Vault; texts: Texts }, activities?: { data: Activities; texts: Texts },
 ): Content {
-  if (activities) guides = [...guides, activityPack(activities.data, activities.texts, language)];
+  if (activities) guides = [...guides, activityPack(activities.data, activities.texts, language, catalogue.actions)];
   const all = [catalogue, ...guides];
   const pick = <K extends keyof Extra>(key: K): Extra[K] => Object.assign({}, ...all.map((x) => x[key])) as Extra[K];
   const objectives: Extra["objectives"] = {};

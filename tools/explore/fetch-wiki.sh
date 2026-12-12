@@ -2,8 +2,8 @@
 # Exploration : wikitext de pages du wiki officiel via l'API MediaWiki (contenu GFDL).
 # Usage : fetch-wiki.sh "Titre de page" ["Autre titre" ...]   Sortie : samples/wiki/
 source "$(dirname "$0")/lib.sh"
-OUT="$SAMPLES_DIR/wiki"
-WIKI_API="https://wiki.guildwars2.com/api.php"
+OUT="${OUT:-$SAMPLES_DIR/wiki}"
+WIKI_API="${WIKI_API:-https://wiki.guildwars2.com/api.php}"   # wiki français : https://wiki-fr.guildwars2.com/api.php
 PAUSE="${PAUSE:-1}"   # faible volume : 1 requête/s
 
 [[ $# -gt 0 ]] || die "usage : $0 \"Titre\" [...]"

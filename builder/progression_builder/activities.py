@@ -11,8 +11,10 @@ import re
 from typing import Any
 
 from .catalogue import LANGS, waypoints as places_of
+from .events import FRENCH
 from .sources import Sources
 from .wrappers.maps import Maps
+from .wrappers import fractals
 from .wrappers.timers import URL, cycle_of
 
 
@@ -95,21 +97,87 @@ def targets(activities: dict[str, dict], kinds: list[str], target: str | None) -
     return found
 
 
-def build(src: Sources, config: dict[str, Any], maps: Maps) -> tuple[dict[str, Any], dict[str, dict[str, str]], dict[str, str]]:
-    """Fichier d'horaires du wiki (relu chaque jour) ; points de passage et cartes de l'API, comme le catalogue."""
+def fractal_scales(text: str) -> dict[str, list[int]]:
+    """
+    Pur : échelles de chaque fractale, lues dans le premier `#switch` de `Template:Fractal info` (« | Nom = 1, 28, 52, 91 »).
+    Les échelles 1 à 100 doivent y figurer chacune une fois : sinon le modèle a changé de forme, erreur.
+    """
+    block = text.split("#switch", 1)[1].split("#default", 1)[0] if "#switch" in text else ""
+    out = {name.strip(): [int(x) for x in scales.split(",")] for name, scales in re.findall(r"\|\s*([^=|{}]+?)\s*=\s*([\d,\s]+?)\s*(?=\n)", block)}
+    found = sorted(x for v in out.values() for x in v)
+    if found != list(range(1, 101)):
+        raise ValueError("Template:Fractal info : échelles 1 à 100 attendues une fois chacune")
+    return out
+
+
+def french_title(text: str | None, linked: dict[str, str], page: str) -> str | None:
+    """Pur : nom français d'une page anglaise, par son lien `[[fr:…]]`, sinon par le lien inverse du wiki français ; sans « (fractale) »."""
+    found = FRENCH.search(text or "")
+    title = found[1].strip() if found else linked.get(page)
+    return re.sub(r"\s*\([^)]*\)$", "", title) if title else None
+
+
+def fractal_activities(scales: dict[str, list[int]], entry: int, titles: dict[str, str], actions: dict[str, dict],
+                       config: dict[str, Any]) -> tuple[dict[str, dict], dict[str, list[str]]]:
+    """
+    Pur (D96) : une activité `FRACTAL` par fractale, sans horaire, sur la carte d'entrée `entry`. `titles` : succès → titre anglais.
+    Actions incluses : celles du catalogue qui remplissent une quotidienne désignant la fractale, par son nom ou son échelle.
+    Rend les activités et, par activité, ses succès désignés.
+    """
+    rules = config["fractals"]
+    by_name = {n: f"act-fractal-{slug(n)}" for n in scales}
+    by_scale = {x: by_name[n] for n, v in scales.items() for x in v}
+    designated: dict[str, list[str]] = {i: [] for i in by_name.values()}
+    for objective, title in sorted(titles.items()):
+        if (m := re.fullmatch(rules["byName"], title)) and m[1] in by_name:
+            designated[by_name[m[1]]].append(objective)
+        elif (m := re.fullmatch(rules["byScale"], title)) and int(m[1]) in by_scale:
+            designated[by_scale[int(m[1])]].append(objective)
+    out = {}
+    for name, ident in sorted(by_name.items(), key=lambda x: x[1]):
+        wanted = set(designated[ident])
+        included = sorted(a for a, x in actions.items() if any(c["objective"] in wanted for c in x.get("contributes", [])))
+        page = f"{name} Fractal"
+        out[ident] = {"kind": "FRACTAL", "map": entry, "traits": config["traits"]["FRACTAL"], "scales": sorted(scales[name]),
+                      "names": [page], "wiki": page, "actions": included}
+    return out, designated
+
+
+def build(src: Sources, config: dict[str, Any], maps: Maps, catalogue: dict[str, Any], english: dict[str, str]
+          ) -> tuple[dict[str, Any], dict[str, dict[str, str]], dict[str, str]]:
+    """
+    Fichier d'horaires du wiki (relu chaque jour) ; points de passage et cartes de l'API, comme le catalogue.
+    Fractales (D96) : échelles du wiki anglais, carte d'entrée publique de l'API, quotidiennes du catalogue (`english` : ses textes anglais).
+    """
     timers = src.get(URL, daily=True)
+    rules = config["fractals"]
+    if rules["entryMap"] not in maps.public:
+        raise ValueError(f"carte d'entrée des fractales inconnue de l'API : {rules['entryMap']}")
+    prefix, suffix = "objectives.", ".title"
+    titles = {k[len(prefix):-len(suffix)]: v for k, v in english.items() if k.startswith(prefix) and k.endswith(suffix) and k.count(".") == 2}
+    frac, _ = fractal_activities(fractal_scales(fractals.template(src)), maps.public[rules["entryMap"]]["id"], titles,
+                                 catalogue["actions"], config)
+    pages = src.wiki([a["wiki"] for a in frac.values()])
+    linked = fractals.french_links(src, rules["frenchPage"])
     places = {l: places_of(src, maps, l) for l in LANGS}
     points = [(m, p) for m, p in places["en"].values() if p.get("chat_link")]
     waypoints = {p["chat_link"]: m for m, p in points}
     coords = {p["chat_link"]: p["coord"] for _, p in points if "coord" in p}
     names = {name: m["id"] for name, m in maps.public.items()}
     activities, titles, left = assemble(timers, waypoints, names, config, coords)
+    if clash := set(activities) & set(frac):
+        raise ValueError(f"activité en double : {sorted(clash)[0]}")
+    activities.update(frac)
+    titles.update({f"activities.{i}.title": a["wiki"] for i, a in frac.items()})
     used = sorted({a["map"] for a in activities.values()})
     map_names = {l: {i: m["name"] for i, m in src.api_ids("/v2/maps", used, l).items()} for l in LANGS}
     texts: dict[str, dict[str, str]] = {}
     for l in LANGS:
         # Noms d'activités : ceux du wiki anglais ; le français reste à sourcer (affiché en anglais, D43).
         words = {**titles, **{f"maps.{i}.title": map_names[l][i] for i in used}}
+        if l == "fr":
+            # Nom français des fractales : liens entre langues (D96), sinon l'anglais.
+            words.update({f"activities.{i}.title": t for i, a in frac.items() if (t := french_title(pages.get(a["wiki"]), linked, a["wiki"]))})
         for a in activities.values():
             w = a.get("waypoint")
             if w and w["id"] in places[l]:

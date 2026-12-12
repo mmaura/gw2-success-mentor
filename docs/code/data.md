@@ -9,7 +9,7 @@ Produites par le générateur, lues par le moteur et l'application. Ne jamais af
 | `catalogue/data.json` | Tous les succès, sans textes ; `modes` : catégories de chaque mode (D88), `fractals` |
 | `catalogue/fr.json`, `en.json` | Textes du catalogue, à plat |
 | `vault/data.json`, `fr.json`, `en.json` | Chambre forte du sorcier (D84) : `season`, `currency` (id, icon), `resets` (`daily`, `weekly`), `objectives` `wv-<id>` (`api`, `track`, `acclaim`, `match` : clauses `traits`, `kinds`, `maps`, `target`, `enemies`, `activities`, l'une suffit, vide = partout ; lot C, D92), `types` (traits qu'apporte une action d'un guide selon son type), `listings` (`item`, `count`, `type`, `cost`), `items` ; textes `vault.season.title`, `vault.currency.title`, `objectives.wv-<id>.title`, `items.<id>.title` |
-| `activities/data.json`, `fr.json`, `en.json` | Activités (lot E, D95) : `activities` `act-<nom>` (`kind`, `map`, `traits`, `cycle`, `names` segments du wiki, `wiki`, `waypoint` : `id`, `code`, `coord` si connue) ; textes `activities.<id>.title` (anglais pour l'instant) |
+| `activities/data.json`, `fr.json`, `en.json` | Activités (lot E, D95) : `activities` `act-<nom>` (`kind`, `map`, `traits`, `cycle`, `names` segments du wiki, `wiki`, `waypoint` : `id`, `code`, `coord` si connue ; fractales `act-fractal-<nom>`, D96 : sans `cycle`, `scales`, `actions` du catalogue incluses) ; textes `activities.<id>.title` (anglais, sauf fractales liées au wiki français) |
 
 ## Structure (guide et catalogue)
 | Table | Champs | Seulement |

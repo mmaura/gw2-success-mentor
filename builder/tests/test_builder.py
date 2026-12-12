@@ -600,6 +600,29 @@ class Activities(unittest.TestCase):
         self.assertEqual(titles["activities.act-the-shatterer.title"], "The Shatterer")  # world boss : nom du boss
         self.assertEqual(left, {"wb/Nowhere": "carte inconnue"})  # rien n'est deviné (I4)
 
+    def test_fractals(self):
+        # Modèle fictif : deux fractales qui couvrent à elles deux les échelles 1 à 100.
+        low, high = ", ".join(map(str, range(1, 51))), ", ".join(map(str, range(51, 101)))
+        text = "{{#switch: {{{1}}}\n  | Nightmare = " + low + "\n  | Captain Mai Trin Boss= " + high + "\n  | #default = x\n}}"
+        scales = activities.fractal_scales(text)
+        self.assertEqual(scales["Captain Mai Trin Boss"][0], 51)
+        with self.assertRaises(ValueError):  # échelle manquante : le modèle a changé de forme
+            activities.fractal_scales(text.replace(", 100", ""))
+        config = {"traits": {"FRACTAL": []}, "fractals": {"byName": r"Daily Tier \d (.+)", "byScale": r"Daily Recommended Fractal—Scale (\d+)"}}
+        titles = {"ach-1": "Daily Tier 4 Nightmare", "ach-2": "Daily Recommended Fractal—Scale 60", "ach-3": "Daily Tier 1 Unknown"}
+        actions = {"cat-1": {"contributes": [{"objective": "ach-1"}]}, "cat-2": {"contributes": [{"objective": "ach-2"}]},
+                   "cat-3": {"contributes": [{"objective": "ach-3"}]}}
+        acts, designated = activities.fractal_activities(scales, 50, titles, actions, config)
+        self.assertEqual(acts["act-fractal-nightmare"]["actions"], ["cat-1"])
+        self.assertEqual(acts["act-fractal-captain-mai-trin-boss"]["actions"], ["cat-2"])  # par l'échelle
+        self.assertNotIn("cycle", acts["act-fractal-nightmare"])  # sans horaire
+        self.assertEqual((acts["act-fractal-nightmare"]["map"], acts["act-fractal-nightmare"]["wiki"]), (50, "Nightmare Fractal"))
+        self.assertEqual(designated["act-fractal-nightmare"], ["ach-1"])
+        # Nom français : lien de la page anglaise, sinon lien inverse, sans précision entre parenthèses ; sinon rien.
+        self.assertEqual(activities.french_title("x [[fr:Chaos (fractale)]]", {}, "Chaos Fractal"), "Chaos")
+        self.assertEqual(activities.french_title("x", {"Kinfall Fractal": "Fractale du deuil du foyer"}, "Kinfall Fractal"), "Fractale du deuil du foyer")
+        self.assertIsNone(activities.french_title(None, {}, "Solitary Throne Fractal"))
+
     def test_targets(self):
         acts = {"a": {"kind": "WORLD_BOSS", "names": ["Golem Mark II"]}, "b": {"kind": "WORLD_BOSS", "names": ["The Shatterer"]},
                 "c": {"kind": "CONVERGENCE", "names": ["Outer Nayos"]}}
