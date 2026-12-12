@@ -1,6 +1,6 @@
 /** Ce que l'écran affiche, à partir de ce que le moteur a choisi. Aucune décision ici (I5). */
 import type { ActionState, ObjectiveStates, Proposal, Worth } from "../../../engine/src/index.ts";
-import { festivalAt } from "../../../engine/src/index.ts";
+import { festivalAt, required } from "../../../engine/src/index.ts";
 import { amount, day, t } from "../i18n/i18n.ts";
 import type { Content } from "./content.ts";
 import type { Change } from "./journal.ts";
@@ -64,6 +64,15 @@ export function inStory(content: Content, id: string): boolean {
     STORIES.set(content, found);
   }
   return found.has(id);
+}
+
+/** Épisode d'une action d'histoire : l'accès requis qui regroupe des étapes (`group`). */
+export function episodeOf(content: Content, action: string): string | undefined {
+  const a = content.pack.actions[action];
+  if (a?.type !== "STORY") return undefined;
+  const groups = new Set(Object.values(content.pack.unlocks).flatMap((u) => (u.group === undefined ? [] : [u.group])));
+  const found = [...required(a.conditions)].find((c) => c.startsWith("unlock:") && groups.has(c.slice("unlock:".length)));
+  return found === undefined ? undefined : name(content, `unlocks.${found.slice("unlock:".length)}`);
 }
 
 /** Texte du jeu qui dit ce qu'il faut faire. */
@@ -199,6 +208,7 @@ export interface Gain {
 
 function gainOf(goal: string, value: number, sale: boolean, chest?: { id: string; name: string } | undefined): Gain {
   if (goal === "points") return { text: t("goal.gain.points", { n: value }), short: amount(value), icon: "achievement_points", sale };
+  if (goal === "acclaim") return { text: t("goal.gain.acclaim", { n: value }), short: amount(value), icon: "acclaim", sale };
   const gold = value >= 10_000;
   const text = chest ? t("goal.gain.chest", { amount: money(value), chest: chest.name }) : t(sale ? "goal.gain.sale" : "goal.gain.coins", { amount: money(value) });
   return { text, short: amount(value / (gold ? 10_000 : 100)), icon: gold ? "coin_gold" : "coin_silver", sale, ...(chest ? { chest: chest.id } : {}) };
@@ -216,7 +226,9 @@ export function worthOf(
 }
 
 /** Total d'une valeur sur tous les paliers d'un succès. */
-export const totalOf = (content: Content, id: string, value: string): number => (content.objectives[id]?.values?.[value] ?? []).reduce((a, b) => a + b, 0);
+/** Objectifs de la chambre forte : valeurs portées par le seul pack. */
+export const totalOf = (content: Content, id: string, value: string): number =>
+  ((content.objectives[id] ?? content.pack.objectives[id])?.values?.[value] ?? []).reduce((a, b) => a + b, 0);
 
 /** Part en cuivre des objets à revendre : ce qui, dans l'or d'un succès, n'est pas donné en pièces. */
 function saleOf(content: Content, id: string): number {
@@ -254,6 +266,7 @@ export function gainsOf(content: Content, ids: readonly string[]): Gain[] {
   const chest = ids.map((id) => chestOf(content, id)).find((x) => x !== undefined);
   const parts: [string, number, boolean, ({ id: string; name: string } | undefined)?][] = [
     ["points", sum((id) => totalOf(content, id, "points")), false], ["coins", sum((id) => totalOf(content, id, "coins")) - sale - guess, false], ["coins", sale, true], ["coins", guess, false, chest],
+    ["acclaim", sum((id) => totalOf(content, id, "acclaim")), false],
   ];
   return parts.filter(([, value]) => value > 0).map((x) => gainOf(...x));
 }
@@ -275,9 +288,10 @@ export function cardOf(content: Content, objectives: ObjectiveStates, id: string
   const o = objectives.get(id);
   const category = content.objectives[id]?.category;
   const icon = iconOf(content, id);
+  const vault = content.vault?.objectives[id] !== undefined;
   return {
     ...(icon === undefined ? {} : { icon }),
-    id, name: name(content, `objectives.${id}`), category: category === undefined ? "" : name(content, `categories.${category}`),
+    id, name: name(content, `objectives.${id}`), category: vault ? t("vault.title") : category === undefined ? "" : name(content, `categories.${category}`),
     progress: o ? `${o.current === null ? "?" : Math.min(o.current, o.target)}/${o.target}` : "", done: o?.status === "ACHIEVED",
   };
 }

@@ -1,7 +1,6 @@
 # Code — application (`client/`)
 
 Conception : `docs/CLIENT.md`. Svelte 5, Vite 8, TypeScript 6. Français seul pour l'instant.
-
 **Trajet** : `api` lit le compte → `state.ts` en fait des faits → moteur → `view.ts` prépare l'affichage → `ui`.
 Les `.ts` sans `.svelte` se testent dans Node ; y mettre toute la logique.
 
@@ -10,27 +9,28 @@ Sert et copie `dist/` (données) sous `data/` ; écrit la CSP, seulement à la c
 ### client/src/main.ts
 Monte `Root.svelte`.
 ### client/src/api/gw2.ts
-`issue()` : seul appel avec la clé principale (D71). `read()` : lecture complète ou erreur ; `offersOf()` y ajoute le programme du jour, sans jeton, ou rien (D81). `excess()` : droits en trop. `call()` : tous les appels ; erreurs sans clé ni jeton.
+`issue()` : seul appel avec la clé principale (D71), droits `PERMISSIONS` exigés et `OPTIONAL` (`wallet`) demandés. `read()` : lecture complète ou erreur ; `offersOf()` y ajoute le programme du jour, sans jeton, `vaultOf()` la chambre forte (`trackOf()`) et le solde, ou rien (D81, D84). `excess()` : droits en trop. `call()` : tous les appels ; erreurs sans clé ni jeton.
 - L'API répond 400 « invalid key » à une clé inexistante, 401 à un jeton refusé, et n'accepte que `?access_token=` (pas d'en-tête).
 ### client/src/store/store.ts
 `openStore()` : IndexedDB, sinon mémoire. Clés : `key`, `token`, `reading`, `saved`, `journal`.
 ### client/src/app/content.ts
-`loadContent()` télécharge et vérifie les empreintes ; `contentOf()` fusionne guides et catalogue ; `offered` : catégories dont lire le programme. Type `Content`. Champ nouveau : voir `data.md`.
+`loadContent()` télécharge et vérifie les empreintes ; `contentOf()` fusionne guides, catalogue et chambre forte (`vault`) ; `offered` : catégories dont lire le programme. Type `Content`. Champ nouveau : voir `data.md`.
 ### client/src/app/state.ts
-Gestes purs (`complete()`, `refuse()`, `choose()`, `answer()`, `toggleFavorite()`…), `factsOf()` et `contextOf()` pour le moteur. `reconcile()` : changement de compte. `readingDue()` : relecture après « C'est fait ».
+Gestes purs (`complete()`, `refuse()`, `choose()`, `answer()`, `toggleFavorite()`…), `factsOf()` et `contextOf()` pour le moteur ; accès déduits des maîtrises et des contenus possédés (`owned()`, D85). `reconcile()` : changement de compte. `readingDue()` : relecture après « C'est fait ».
 - `API_DELAY` : une lecture ne dément que ce qui a plus de 10 min.
 ### client/src/app/app.svelte.ts
-Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `gesture()` applique un geste et prépare « Annuler » ; `load()` lit le compte ; `run()` gère erreurs et attente ; `plan()` retente après une panne.
+Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `content` : publié (`loaded`) plus la chambre forte lue. `gesture()` applique un geste et prépare « Annuler » ; `load()` lit le compte ; `run()` gère erreurs et attente ; `plan()` retente après une panne.
 - Piège : ne pas attendre `navigator.storage.persist()`, Firefox interroge le joueur.
 - Gros objets en `$state.raw`.
 ### client/src/app/view.ts
-`labelOf()` : succès, tâche, éléments manquants. `eventOf()` : événement et suite. `lineagesOf()` : métas parents. `cardOf()` : progression. `whyTexts()`, `doubtTexts()` : raisons en français ; `worthOf()` : gain selon le but (D78) ; `gainsOf()` : points, pièces et revente d'un succès entier ; `resoldBy()`, `chestBy()` : l'or d'une action vient-il de la revente, d'un coffre estimé (D82). `inStory()` : à faire dans un épisode ; `iconOf()`, `waypointsOf()`, `searchIn()`, `plain()` (sans accents).
+`labelOf()` : succès, tâche, éléments manquants. `eventOf()` : événement et suite. `lineagesOf()` : métas parents. `cardOf()` : progression. `whyTexts()`, `doubtTexts()` : raisons en français ; `worthOf()` : gain selon le but (D78) ; `gainsOf()` : points, pièces et revente d'un succès entier ; `resoldBy()`, `chestBy()` : l'or d'une action vient-il de la revente, d'un coffre estimé (D82). `inStory()` : à faire dans un épisode ; `episodeOf()` : nom de l'épisode d'une action d'histoire ; `iconOf()`, `waypointsOf()`, `searchIn()`, `plain()` (sans accents).
 `wikiOf()`, `busOf()` : guides. `waypointsOf()` : `sorted` faux = position inconnue, aucun point mis en avant. `changeLine()` : ligne du journal. `festivalOf()` : festival d'un succès (D83).
 ### client/src/app/journal.ts
 `changesOf()` compare deux lectures ; `record()` ajoute une entrée (200 au plus), oublie tout si le compte change.
+### client/src/app/vault.ts
+Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attribués ajoutés au pack, valeur `acclaim` ; `vaultFacts()` : avancement et programme ; `vaultView()` : onglet. Spéciaux : affichés seulement.
 ### client/src/app/map.ts
 `frame()` : cadrage d'office ; `tilesOf()` : tuiles visibles ; `zoom()`, `pan()`.
-
 ### client/src/app/codex.ts
 `entriesOf()` prépare les succès et leurs textes de recherche, ceux sans catégorie en dernier (`NONE`) ; `search()` filtre (groupe ou catégorie, état…) et trie ; `treeOf()` : groupes et catégories ; `elementsOf()` : éléments obtenus.
 ### client/src/i18n/i18n.ts
@@ -46,7 +46,7 @@ Saisie de la clé.
 ### client/src/ui/Goal.svelte
 « Je joue pour » (D78).
 ### client/src/ui/Choice.svelte
-Une ligne de proposition.
+Une ligne de proposition ; nom de l'épisode pour une étape d'histoire.
 ### client/src/ui/Ask.svelte
 La question.
 ### client/src/ui/Favorites.svelte
@@ -55,6 +55,8 @@ Favoris et recherche rapide.
 Codex. La fiche d'un succès s'ouvre sur place.
 ### client/src/ui/Journal.svelte
 Journal des changements.
+### client/src/ui/Vault.svelte
+Onglet « Chambre forte » : objectifs, séries, solde, récompenses.
 ### client/src/ui/Links.svelte
 Icônes vers le wiki et Le Bus Magique.
 ### client/src/ui/MapView.svelte
@@ -73,7 +75,6 @@ Un chiffre et son icône officielle, plus celle du comptoir ou du coffre estimé
 Festival d'un succès : ouvert, désactivé ou incertain.
 ### client/src/ui/Star.svelte
 Étoile d'un succès.
-
 ## Tests
-`client/test/state.test.ts` (contenu, gestes, affichage, codex), `journal.test.ts`, `gw2.test.ts` (API), `periodic.test.ts` (programme, coffres). Essai réel : `tools/check.sh ui`.
+`client/test/state.test.ts` (contenu, gestes, affichage, codex), `journal.test.ts`, `gw2.test.ts` (API), `periodic.test.ts` (programme, coffres), `vault.test.ts`. Essai réel : `tools/check.sh ui`.
 - Le propriétaire peut avoir `npm run preview` ouvert (port 4173) : ne pas l'arrêter. Une construction met à jour ce qu'il voit.

@@ -41,7 +41,7 @@ try {
   await b.click("Enregistrer");
   await b.until(`document.querySelector(".now")`);
   await b.until(`!document.querySelector(".read button").disabled`);
-  expect("droits en trop signalés", (await b.text("main")).includes("wallet"));
+  expect("droits en trop signalés, sauf wallet demandé", (await b.text("main")).includes("inventories") && !(await b.text(".notice")).includes("wallet"));
   await b.click("Compris");
 
   await b.click("Points de succès");
@@ -163,6 +163,13 @@ try {
   const journal = await b.text("main");
   expect("journal : progression constatée", journal.includes("3 → 5") && journal.includes("Collectionneur de gobeurs"), journal);
   await shot("journal");
+  await b.click("Chambre forte");
+  await b.until(`document.querySelector("#vault")`);
+  // Le texte du jeu contient des espaces insécables.
+  const vault = (await b.text("main")).replace(/\u00a0/g, " ");
+  expect("chambre forte : objectifs, état, solde", vault.includes("Terminer 3 événements") && vault.includes("1/3") && vault.includes("à réclamer") && vault.includes("Solde"), vault);
+  expect("chambre forte : icône des Acclamations", await b.run(`return Boolean(document.querySelector("#vault ~ * .worth img, .card .worth img"))`));
+  await shot("coffre");
   await b.click("Codex des succès");
   await b.until(`document.querySelector(".entries li")`);
 

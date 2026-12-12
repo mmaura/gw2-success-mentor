@@ -10,6 +10,11 @@
    "url": "https://wiki.guildwars2.com/wiki/Return_to_One_Path_Ends",
    "checked": "2026-12-10"
   },
+  "season-access": {
+   "type": "DOCUMENTATION",
+   "url": "https://guided.news/en/neuigkeiten/guild-wars-2-makes-paid-story-content-free-veterans-get-more/",
+   "checked": "2026-12-12"
+  },
   "wiki-step-469": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/\"Where%27s_Balthazar\"",
@@ -24,7 +29,14 @@
  "unlocks": {
   "story-66": {
    "scope": "ACCOUNT",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "access": [
+    "HeartOfThorns",
+    "PathOfFire"
+   ],
+   "sources": [
+    "season-access"
+   ]
   },
   "quest-469": {
    "scope": "CHARACTER",

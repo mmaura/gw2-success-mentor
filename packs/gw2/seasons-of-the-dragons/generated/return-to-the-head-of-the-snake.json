@@ -10,6 +10,11 @@
    "url": "https://wiki.guildwars2.com/wiki/Return_to_The_Head_of_the_Snake",
    "checked": "2026-12-10"
   },
+  "season-access": {
+   "type": "DOCUMENTATION",
+   "url": "https://guided.news/en/neuigkeiten/guild-wars-2-makes-paid-story-content-free-veterans-get-more/",
+   "checked": "2026-12-12"
+  },
   "wiki-step-454": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Confessor%27s_End",
@@ -29,7 +34,14 @@
  "unlocks": {
   "story-64": {
    "scope": "ACCOUNT",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "access": [
+    "HeartOfThorns",
+    "PathOfFire"
+   ],
+   "sources": [
+    "season-access"
+   ]
   },
   "quest-456": {
    "scope": "CHARACTER",

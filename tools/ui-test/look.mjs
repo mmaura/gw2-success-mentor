@@ -25,6 +25,7 @@ const ZONES = {
   categories: ["Codex des succès", ".codex nav"],
   filtres: ["Codex des succès", ".filters"],
   festival: ["Codex des succès", ".entries"],
+  coffre: ["Chambre forte"],
   journal: ["Journal"],
   cle: [undefined, ".card:has(#key)"],
 };

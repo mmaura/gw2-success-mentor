@@ -10,6 +10,11 @@
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Echoes_of_the_Past_and_Tangled_Paths",
    "checked": "2026-12-10"
   },
+  "season-access": {
+   "type": "DOCUMENTATION",
+   "url": "https://guided.news/en/neuigkeiten/guild-wars-2-makes-paid-story-content-free-veterans-get-more/",
+   "checked": "2026-12-12"
+  },
   "wiki-step-387": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Tracking_the_Aspect_Masters",
@@ -29,7 +34,13 @@
  "unlocks": {
   "story-16": {
    "scope": "ACCOUNT",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "access": [
+    "GuildWars2"
+   ],
+   "sources": [
+    "season-access"
+   ]
   },
   "quest-387": {
    "scope": "CHARACTER",
@@ -43,7 +54,13 @@
   },
   "story-15": {
    "scope": "ACCOUNT",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "access": [
+    "GuildWars2"
+   ],
+   "sources": [
+    "season-access"
+   ]
   },
   "quest-383": {
    "scope": "CHARACTER",

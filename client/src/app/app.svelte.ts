@@ -7,6 +7,7 @@ import { record, type Entry } from "./journal.ts";
 import { loadContent, type Content } from "./content.ts";
 import * as S from "./state.ts";
 import { searchIn, type Search } from "./view.ts";
+import { withVault } from "./vault.ts";
 
 const MINUTE = 60_000;
 /** Délai entre deux lectures de confirmation, quand l'API refuse la clé. Une panne est retentée plus tôt : `plan()`. */
@@ -16,7 +17,7 @@ class Forgotten extends Error {}
 
 export class App {
   status = $state<"loading" | "ready" | "broken">("loading");
-  content = $state.raw<Content>();
+  private loaded = $state.raw<Content>();
   reading = $state.raw<Reading>();
   /** Changements constatés, les plus récents d'abord. */
   journal = $state.raw<Entry[]>([]);
@@ -31,6 +32,8 @@ export class App {
   /** Droits en trop de la clé. */
   extra = $state<string[]>([]);
 
+  /** Contenu publié, plus les objectifs de la chambre forte attribués au compte. */
+  readonly content: Content | undefined = $derived(this.loaded && withVault(this.loaded, this.reading));
   readonly saved = $derived(this.state.saved);
   readonly refused = $derived(this.state.session.refusals.filter((r) => r.until === null || r.until > this.now).length);
   readonly search: Search = $derived(this.content ? searchIn(this.content) : () => []);
@@ -65,7 +68,7 @@ export class App {
       this.reading = reading;
       this.journal = journal ?? [];
       if (saved) this.state = S.initial(saved);
-      this.content = content;
+      this.loaded = content;
       this.status = "ready";
     } catch {
       this.status = "broken";
@@ -159,7 +162,7 @@ export class App {
     const { forgotten } = this;
     this.tried = Date.now();
     const character = this.saved.character;
-    const { token: used, reading } = await read(this.fetch, key, token, character, this.reading, this.tried, this.content?.offered ?? []);
+    const { token: used, reading } = await read(this.fetch, key, token, character, this.reading, this.tried, this.content?.offered ?? [], this.content?.vault?.currency.id);
     this.unless(forgotten);
     const before = this.reading;
     this.unplan();

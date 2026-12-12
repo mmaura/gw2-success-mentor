@@ -1,0 +1,114 @@
+/**
+ * Chambre forte du sorcier. Le programme du compte dit quels objectifs sont quotidiens ou hebdomadaires : seuls ceux-là
+ * entrent dans le moteur, comme des périodiques (D81) qui rapportent la valeur `acclaim`. Les spéciaux sont seulement affichés.
+ */
+import type { Facts, Pack } from "../../../engine/src/index.ts";
+import type { Reading, VaultMeta, VaultRow } from "../api/gw2.ts";
+import type { Content } from "./content.ts";
+
+export const VALUE = "acclaim";
+const VALIDATION = "wv-api";
+const PERIODS = ["daily", "weekly"] as const;
+export const TRACKS = ["daily", "weekly", "special"] as const;
+export type Track = (typeof TRACKS)[number];
+
+const idOf = (api: number): string => `wv-${api}`;
+
+/** Contenu augmenté des objectifs attribués au compte. Sans chambre forte publiée ni lue : le même contenu. */
+export function withVault(content: Content, reading: Reading | undefined): Content {
+  const vault = content.vault;
+  const read = reading?.vault;
+  if (!vault) return content;
+  const icons = { ...content.icons, [VALUE]: vault.currency.icon };
+  if (!read) return { ...content, icons };
+  const objectives: Pack["objectives"] = { ...content.pack.objectives };
+  const actions: Pack["actions"] = { ...content.pack.actions };
+  for (const period of PERIODS) {
+    for (const row of read[period].objectives) {
+      const id = idOf(row.id);
+      const known = vault.objectives[id];
+      if (!known || row.complete <= 0) continue;
+      objectives[id] = { tiers: [row.complete], validation: VALIDATION, values: { [VALUE]: [known.acclaim] }, reset: vault.resets[period] };
+      actions[id] = {
+        type: "OTHER", scope: "ACCOUNT", repeat: { limit: "UNLIMITED" }, conditions: { all: [] }, contributes: [{ objective: id, amount: 1 }], guide: false,
+      };
+    }
+  }
+  const pack: Pack = { ...content.pack, validations: { ...content.pack.validations, [VALIDATION]: { absent: "NOT_STARTED" } }, objectives, actions };
+  return { ...content, pack, icons };
+}
+
+/** Avancement et programme des objectifs entrés dans le moteur. */
+export function vaultFacts(content: Content, reading: Reading): { progress: NonNullable<Facts["reading"]>["progress"]; listed: Record<string, boolean> } {
+  const progress: NonNullable<Facts["reading"]>["progress"] = {};
+  const listed: Record<string, boolean> = {};
+  for (const period of PERIODS) {
+    for (const row of reading.vault?.[period].objectives ?? []) {
+      const id = idOf(row.id);
+      if (!content.pack.objectives[id]) continue;
+      progress[id] = { current: Math.min(row.current, row.complete), done: row.current >= row.complete };
+      listed[id] = true;
+    }
+  }
+  return { progress, listed };
+}
+
+export interface VaultLine {
+  id: string;
+  /** Piste : PvE, PvP, WvW, Bonus ; vide si l'objectif n'est pas publié. */
+  track: string;
+  acclaim: number;
+  current: number;
+  complete: number;
+  state: "TODO" | "CLAIM" | "CLAIMED";
+}
+
+export interface ShopLine {
+  id: string;
+  item: number;
+  count: number;
+  type: string;
+  cost: number;
+  purchased: number;
+  limit?: number;
+  /** Vrai : solde suffisant et limite non atteinte ; absent : solde inconnu. */
+  affordable?: boolean;
+}
+
+export interface VaultView {
+  /** Lu à cette heure ; la période a pu changer depuis. */
+  at: number;
+  tracks: Record<Track, { lines: VaultLine[]; meta?: VaultMeta }>;
+  acclaim?: number;
+  shop: ShopLine[];
+  seasonEnd: number;
+}
+
+const stateOf = (row: VaultRow): VaultLine["state"] => (row.claimed ? "CLAIMED" : row.current >= row.complete ? "CLAIM" : "TODO");
+
+/** Ce qu'affiche l'onglet ; absent tant que rien n'est publié ou lu. Récompenses : vedettes, puis ordinaires, puis anciennes ; par prix. */
+export function vaultView(content: Content, reading: Reading | undefined): VaultView | undefined {
+  const vault = content.vault;
+  const read = reading?.vault;
+  if (!vault || !reading || !read) return undefined;
+  const line = (row: VaultRow): VaultLine => {
+    const known = vault.objectives[idOf(row.id)];
+    return { id: idOf(row.id), track: known?.track ?? "", acclaim: known?.acclaim ?? 0, current: Math.min(row.current, row.complete), complete: row.complete, state: stateOf(row) };
+  };
+  const tracks = Object.fromEntries(TRACKS.map((t) => [t, { lines: read[t].objectives.map(line), ...(read[t].meta ? { meta: read[t].meta } : {}) }])) as VaultView["tracks"];
+  const bought = new Map(read.listings.map((x) => [String(x.id), x]));
+  const order = ["Featured", "Normal", "Legacy"];
+  const rank = (type: string): number => (order.includes(type) ? order.indexOf(type) : order.length);
+  const shop = Object.entries(vault.listings)
+    .map(([id, x]): ShopLine => {
+      const own = bought.get(id);
+      const purchased = own?.purchased ?? 0;
+      const open = own?.limit === undefined || purchased < own.limit;
+      return {
+        id, item: x.item, count: x.count, type: x.type, cost: x.cost, purchased, ...(own?.limit === undefined ? {} : { limit: own.limit }),
+        ...(read.acclaim === undefined ? {} : { affordable: open && read.acclaim >= x.cost }),
+      };
+    })
+    .sort((a, b) => rank(a.type) - rank(b.type) || a.cost - b.cost || Number(a.id) - Number(b.id));
+  return { at: reading.at, tracks, shop, seasonEnd: Date.parse(vault.season.end), ...(read.acclaim === undefined ? {} : { acclaim: read.acclaim }) };
+}

@@ -21,13 +21,26 @@ interface Extra {
     /** D82 : or estimé d'après le contenu moyen des coffres `items`, compris dans `values.coins`. */ estimated?: { coins: number; items: number[] };
   }>;
   actions: Record<string, { quest?: number }>;
-  unlocks: Record<string, { mastery?: [number, number] }>;
+  /** `access` : contenus du compte dont un seul suffit à ouvrir l'accès (D85). */
+  unlocks: Record<string, { mastery?: [number, number]; access?: string[] }>;
   locations: Record<string, Place>;
   waypoints: Record<string, { code: string; coord: [number, number] }>;
   categories: Record<string, { group: string; order: number; icon: string }>;
   groups: Record<string, { order: number }>;
   items: Record<string, { icon: string }>;
   icons: Record<string, string>;
+}
+
+/** Chambre forte du sorcier (`dist/vault/data.json`) : saison, objectifs et récompenses publics. */
+export interface Vault {
+  season: { start: string; end: string };
+  currency: { id: number; icon: string };
+  /** Remises quotidienne et hebdomadaire (D81), au format de `periodAt()`. */
+  resets: { daily: { period: "DAY"; at: string }; weekly: { period: "WEEK"; at: string } };
+  /** `wv-<id>` ; `track` : PvE, PvP, WvW, Bonus. */
+  objectives: Record<string, { api: number; track: string; acclaim: number }>;
+  listings: Record<string, { item: number; count: number; type: string; cost: number }>;
+  items: Record<string, { icon: string }>;
 }
 
 export type Texts = Record<string, string>;
@@ -43,10 +56,12 @@ export interface Content extends Extra {
   pricedAt?: string;
   /** Catégories dont lire le programme (D81) : celles des quotidiens et hebdomadaires. */
   offered: number[];
+  /** Absente si le site ne la publie pas. */
+  vault?: Vault;
 }
 
 /** Les guides l'emportent sur le catalogue. */
-export function contentOf(guides: RawPack[], catalogue: RawCatalogue, catalogueTexts: Texts, language: string): Content {
+export function contentOf(guides: RawPack[], catalogue: RawCatalogue, catalogueTexts: Texts, language: string, vault?: { data: Vault; texts: Texts }): Content {
   const all = [catalogue, ...guides];
   const pick = <K extends keyof Extra>(key: K): Extra[K] => Object.assign({}, ...all.map((x) => x[key])) as Extra[K];
   const objectives: Extra["objectives"] = {};
@@ -55,10 +70,11 @@ export function contentOf(guides: RawPack[], catalogue: RawCatalogue, catalogueT
     pack: merge([...guides, catalogue].map(asPack)),
     objectives, actions: pick("actions"), unlocks: pick("unlocks"), locations: pick("locations"), waypoints: pick("waypoints"),
     categories: pick("categories"), groups: pick("groups"), items: pick("items"), icons: pick("icons"),
-    texts: Object.assign({}, catalogueTexts, ...guides.map((g) => g.texts[language])) as Texts,
+    texts: Object.assign({}, vault?.texts, catalogueTexts, ...guides.map((g) => g.texts[language])) as Texts,
     active: Object.keys(objectives).filter((id) => !objectives[id]!.dormant),
     offered: [...new Set(Object.values(objectives).flatMap((o) => (o.reset && o.category !== undefined ? [o.category] : [])))].sort((a, b) => a - b),
     ...(catalogue.pricedAt === undefined ? {} : { pricedAt: catalogue.pricedAt }),
+    ...(vault === undefined ? {} : { vault: vault.data }),
   };
 }
 
@@ -72,14 +88,17 @@ export class ContentError extends Error {}
 export async function loadContent(base: URL, language: string): Promise<Content> {
   const response = await fetch(new URL("manifest.json", base), { cache: "no-cache" });
   if (!response.ok) throw new ContentError(`manifeste : ${response.status}`);
-  const manifest = (await response.json()) as { packs: Entry[]; catalogue: Entry[] };
-  const catalogue = (name: string): Promise<unknown> => {
-    const entry = manifest.catalogue.find((x) => x.file === `catalogue/${name}.json`);
+  const manifest = (await response.json()) as { packs: Entry[]; catalogue: Entry[]; vault?: Entry[] };
+  const file = (entries: Entry[], name: string): Promise<unknown> => {
+    const entry = entries.find((x) => x.file === name);
     if (!entry) throw new ContentError(`fichier absent du manifeste : ${name}`);
     return verified(base, entry);
   };
-  const [data, texts, ...guides] = await Promise.all([catalogue("data"), catalogue(language), ...manifest.packs.map((x) => verified(base, x))]);
-  return contentOf(guides as RawPack[], data as RawCatalogue, texts as Texts, language);
+  const catalogue = (name: string): Promise<unknown> => file(manifest.catalogue, `catalogue/${name}.json`);
+  const vault = manifest.vault && Promise.all([file(manifest.vault, "vault/data.json"), file(manifest.vault, `vault/${language}.json`)]);
+  const [data, texts, chest, ...guides] = await Promise.all([catalogue("data"), catalogue(language), vault, ...manifest.packs.map((x) => verified(base, x))]);
+  const found = chest === undefined ? undefined : { data: chest[0] as Vault, texts: chest[1] as Texts };
+  return contentOf(guides as RawPack[], data as RawCatalogue, texts as Texts, language, found);
 }
 
 /** L'empreinte du manifeste est contrôlée avant tout usage (docs/CLIENT.md §7). */

@@ -10,6 +10,11 @@
    "url": "https://wiki.guildwars2.com/wiki/Return_to_The_Dragon%27s_Reach",
    "checked": "2026-12-10"
   },
+  "season-access": {
+   "type": "DOCUMENTATION",
+   "url": "https://guided.news/en/neuigkeiten/guild-wars-2-makes-paid-story-content-free-veterans-get-more/",
+   "checked": "2026-12-12"
+  },
   "wiki-step-373": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Plan_of_Attack",
@@ -29,7 +34,13 @@
  "unlocks": {
   "story-13": {
    "scope": "ACCOUNT",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "access": [
+    "GuildWars2"
+   ],
+   "sources": [
+    "season-access"
+   ]
   },
   "quest-369": {
    "scope": "CHARACTER",
@@ -43,7 +54,13 @@
   },
   "story-14": {
    "scope": "ACCOUNT",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "access": [
+    "GuildWars2"
+   ],
+   "sources": [
+    "season-access"
+   ]
   },
   "quest-378": {
    "scope": "CHARACTER",

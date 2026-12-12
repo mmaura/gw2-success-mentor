@@ -2,6 +2,7 @@
 import type { AccessFact, ActionState, Context, Execution, Facts, Goal, Proposal, Question, Refusal } from "../../../engine/src/index.ts";
 import type { Reading } from "../api/gw2.ts";
 import type { Content } from "./content.ts";
+import { vaultFacts } from "./vault.ts";
 
 /** Buts du joueur (D78). */
 export const GOALS = ["points", "coins"] as const;
@@ -54,10 +55,14 @@ export function factsOf(content: Content, saved: Saved, reading: Reading | undef
     const listed = reset && category !== undefined ? reading.offers?.[String(category)] : undefined;
     if (listed) offers[id] = listed.includes(api);
   }
+  // Chambre forte : seuls les objectifs attribués sont dans le pack, tous au programme.
+  const vault = vaultFacts(content, reading);
+  Object.assign(progress, vault.progress);
+  Object.assign(offers, vault.listed);
   return {
     reading: { at, progress },
-    ...(reading.offers ? { offers: { at: reading.at, listed: offers } } : {}),
-    accesses: [...saved.accesses, ...masteries(content, reading, at)],
+    ...(reading.offers || reading.vault ? { offers: { at: reading.at, listed: offers } } : {}),
+    accesses: [...saved.accesses, ...masteries(content, reading, at), ...owned(content, reading, at)],
     executions: [...saved.executions, ...steps(content, saved.character, reading, at)],
   };
 }
@@ -66,6 +71,12 @@ export function factsOf(content: Content, saved: Saved, reading: Reading | undef
  * Le sens du niveau n'est pas prouvé (compté depuis 0 ou depuis 1) : un accès n'est reconnu que s'il est acquis dans les deux cas.
  * Sinon il reste inconnu, jamais refusé (R15).
  */
+/** Accès ouverts par un contenu possédé (D85). Sans lui, l'accès reste à confirmer : un épisode a pu être acquis autrement. */
+function owned(content: Content, reading: Reading, at: number): AccessFact[] {
+  const access = new Set(reading.access ?? []);
+  return Object.entries(content.unlocks).flatMap(([unlock, { access: by }]): AccessFact[] => (by?.some((x) => access.has(x)) ? [{ unlock, value: true, at }] : []));
+}
+
 function masteries(content: Content, reading: Reading, at: number): AccessFact[] {
   const levels = new Map(reading.masteries.map((m) => [m.id, m.level]));
   return Object.entries(content.unlocks).flatMap(([unlock, { mastery }]): AccessFact[] =>

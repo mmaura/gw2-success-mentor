@@ -10,6 +10,11 @@
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Seeds_of_Truth_and_Point_of_No_Return",
    "checked": "2026-12-10"
   },
+  "season-access": {
+   "type": "DOCUMENTATION",
+   "url": "https://guided.news/en/neuigkeiten/guild-wars-2-makes-paid-story-content-free-veterans-get-more/",
+   "checked": "2026-12-12"
+  },
   "wiki-step-389": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Meeting_the_Asura",
@@ -44,7 +49,13 @@
  "unlocks": {
   "story-17": {
    "scope": "ACCOUNT",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "access": [
+    "GuildWars2"
+   ],
+   "sources": [
+    "season-access"
+   ]
   },
   "quest-389": {
    "scope": "CHARACTER",
@@ -58,7 +69,13 @@
   },
   "story-18": {
    "scope": "ACCOUNT",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "access": [
+    "GuildWars2"
+   ],
+   "sources": [
+    "season-access"
+   ]
   },
   "quest-391": {
    "scope": "CHARACTER",

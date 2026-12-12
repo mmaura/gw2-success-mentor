@@ -13,11 +13,13 @@ Seul accès à l'extérieur : cache `samples/builder/`, pauses, plafond (D58). `
 ### builder/progression_builder/catalogue.py
 Tous les succès (D80), sans guide. `assemble()` : succès, périodes (D81) et actions, pur et testé. `build()` : ordre, icônes, catégories. `rewards()` : noms des récompenses. `market()`, `coins()` : or (D78) ; `estimates()` : coffres liés (D82). `festivals()` : dates des éditions (D83). `wiki_links()` : page du wiki par succès. `config/catalogue.json` : écartés d'office, icônes absentes de l'API (référence : page `File:` du wiki officiel, ex. `File:AP.png`).
 
+### builder/progression_builder/vault.py
+Chambre forte du sorcier (D84), API publique : `assemble()` (pur, testé) et `build()` ; devise : `config/vault.json` ; remises reprises du catalogue (D81).
 ### builder/progression_builder/events.py
 `texts()` : nom officiel, événements précédents, méta, par langue. Page du wiki de chaque événement : `config/events.json` (obligatoire). Nom : API v1 par identifiant, sinon lien français du wiki, sinon anglais signalé.
 
 ### builder/progression_builder/generate.py
-Guide « Return » depuis l'API et le wiki. Le plus gros fichier : ne lire que la méthode utile. `run()` : déroulé ; `_action()` : une action ; `_event()` : événement et horaire ; `_access()`, `_unlocks()` : accès ; `_place()` : lieu (coordonnées du wiki, sinon centre du secteur) ; `classify()` : modèle d'action d'après le texte.
+Guide « Return » depuis l'API et le wiki. Le plus gros fichier : ne lire que la méthode utile. `run()` : déroulé ; `_action()` : une action ; `_event()` : événement et horaire ; `_access()`, `_unlocks()` : accès ; `_episode()` : épisode, offert selon `seasonAccess` de la config (D85) ; `_place()` : lieu (coordonnées du wiki, sinon centre du secteur) ; `classify()` : modèle d'action d'après le texte.
 - Le titre d'événement qu'il écrit est remplacé à la compilation par `events.py`.
 
 ### builder/progression_builder/__main__.py

@@ -15,6 +15,14 @@
   "46": "lws3-1",
   "94": "lws5-2"
  },
+ "seasonAccess": {
+  "source": {"type": "DOCUMENTATION", "url": "https://guided.news/en/neuigkeiten/guild-wars-2-makes-paid-story-content-free-veterans-get-more/", "checked": "2026-12-12"},
+  "seasons": {
+   "A515A1D3-4BD7-4594-AE30-2C5D05FF5960": ["GuildWars2"],
+   "09766A86-D88D-4DF2-9385-259E9A8CA583": ["HeartOfThorns", "PathOfFire"],
+   "C22AFD21-667A-4AA8-8210-AC74EAEE58BB": ["PathOfFire"]
+  }
+ },
  "steps": {
   "432": "oots-step-3",
   "426": "oots-step-4",

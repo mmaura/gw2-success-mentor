@@ -2,7 +2,7 @@
   import type { ActionState, Proposal, Recommendation } from "../../../engine/src/index.ts";
   import type { App } from "../app/app.svelte.ts";
   import type { Content } from "../app/content.ts";
-  import { eventOf, iconOf, isMap, labelOf, name, placeName } from "../app/view.ts";
+  import { episodeOf, eventOf, iconOf, isMap, labelOf, name, placeName } from "../app/view.ts";
   import { hour, t } from "../i18n/i18n.ts";
   import Gains from "./Gains.svelte";
   import Icon from "./Icon.svelte";
@@ -12,6 +12,7 @@
   let { app, content, state, place, proposal, steps = 1, goal = null }: { app: App; content: Content; state: ActionState; place: string; proposal?: Proposal; steps?: number; goal?: Recommendation["goal"] } = $props();
   const label = $derived(labelOf(content, state));
   const event = $derived(eventOf(content, state.action));
+  const episode = $derived(episodeOf(content, state.action));
   const time = $derived(proposal?.why.find((w) => w.code === "EVENT_OPEN" || w.code === "EVENT_SOON"));
   const worth = $derived(goal?.worth.get(state.action));
   const first = $derived(label.achievements[0]);
@@ -24,6 +25,7 @@
     <Gains {content} ids={label.achievements} />
     {#if state.favorites.length > 0}<small class="gold">★ {t("now.forFavorite", { objectives: state.favorites.map((f) => name(content, `objectives.${f}`)).join(", ") })}</small>{/if}
     {#if goal && worth}<small class="gold"><Worth {content} goal={goal.value} {worth} action={state.action} /></small>{/if}
+    {#if episode}<small>{episode}</small>{/if}
     {#if event}<small>{t("event")} : {event.name}</small>{/if}
     {#if steps > 1}<small>{t("now.steps", { n: steps })}</small>
     {:else if label.task}<small class="clamp">{label.task}</small>{/if}

@@ -284,8 +284,15 @@ class Generator:
         return f"unlock:{key}"
 
     def _episode(self, story: int) -> str:
+        """Un épisode dont la saison est offerte (D85) porte `access` : accès du compte qui l'ouvrent, l'un suffit."""
         key = self.config["episodes"].get(str(story), f"story-{story}")
-        return self._unlock(key, "ACCOUNT", "MANUAL", {l: self.stories.title(story, l) for l in LANGS})
+        found = self._unlock(key, "ACCOUNT", "MANUAL", {l: self.stories.title(story, l) for l in LANGS})
+        given = self.config.get("seasonAccess", {})
+        owners = given.get("seasons", {}).get(self.stories.stories["en"][story]["season"])
+        if owners and key in self.doc["unlocks"]:
+            self.doc["unlocks"][key] |= {"access": owners, "sources": ["season-access"]}
+            self.doc["sources"]["season-access"] = given["source"]
+        return found
 
     def _access(self, tokens: list[str], stories: list[int], zone: str | None, key: str) -> list[Any]:
         """Conditions d'accès. Un épisode inconnu devient un accès à confirmer par le joueur."""

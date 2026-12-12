@@ -21,6 +21,8 @@ export class ApiError extends Error {
 }
 
 export const PERMISSIONS = ["account", "progression", "characters"];
+/** Demandés en plus, sans être exigés : `wallet` donne le solde d'Acclamations astrales. Une clé qui ne l'a pas plafonne le subtoken sans erreur. */
+export const OPTIONAL = ["wallet"];
 const HOST = "https://api.guildwars2.com";
 const DAY = 86_400_000;
 const LIFE = 30 * DAY;
@@ -44,6 +46,8 @@ export interface Row {
 export interface Reading {
   at: number;
   account: string;
+  /** Contenus possédés (`access` de `/v2/account` : GuildWars2, HeartOfThorns…) ; absent d'une lecture ancienne. */
+  access?: string[];
   achievements: Row[];
   masteries: { id: number; level: number }[];
   characters: string[];
@@ -51,6 +55,40 @@ export interface Reading {
   quests: Record<string, number[]>;
   /** Succès au programme, par catégorie (D81) ; lu sans clé, absent si l'API n'a pas répondu. */
   offers?: Record<string, number[]>;
+  /** Chambre forte du sorcier ; absente si l'API n'a pas répondu. */
+  vault?: VaultReading;
+}
+
+/** Objectif de la chambre forte attribué au compte. */
+export interface VaultRow {
+  id: number;
+  current: number;
+  complete: number;
+  claimed: boolean;
+}
+
+/** Récompense de la série quotidienne ou hebdomadaire. */
+export interface VaultMeta {
+  current: number;
+  complete: number;
+  item?: number;
+  acclaim?: number;
+  claimed: boolean;
+}
+
+export interface VaultTrack {
+  objectives: VaultRow[];
+  meta?: VaultMeta;
+}
+
+export interface VaultReading {
+  daily: VaultTrack;
+  weekly: VaultTrack;
+  special: VaultTrack;
+  /** Achats de la saison, par récompense ; `limit` absent : sans limite. */
+  listings: { id: number; purchased: number; limit?: number }[];
+  /** Solde d'Acclamations astrales ; absent sans le droit `wallet`. */
+  acclaim?: number;
 }
 
 export interface Account {
@@ -88,7 +126,7 @@ async function call(fetch: Fetch, path: string, token: string | undefined, query
 /** Seul appel où figure la clé principale (D71). */
 export async function issue(fetch: Fetch, key: string, now: number): Promise<Token> {
   const expires = now + LIFE;
-  const data = await call(fetch, "/v2/createsubtoken", key, { permissions: PERMISSIONS.join(), expire: new Date(expires).toISOString() });
+  const data = await call(fetch, "/v2/createsubtoken", key, { permissions: [...PERMISSIONS, ...OPTIONAL].join(), expire: new Date(expires).toISOString() });
   return { value: text(field(data, "subtoken")), expires };
 }
 
@@ -97,19 +135,23 @@ export async function excess(fetch: Fetch, token: Token): Promise<string[]> {
   const granted = list(field(await call(fetch, "/v2/tokeninfo", token.value), "permissions")).map(text);
   const missing = PERMISSIONS.filter((p) => !granted.includes(p));
   if (missing.length > 0) throw new ApiError("PERMISSIONS", missing);
-  return granted.filter((p) => !PERMISSIONS.includes(p));
+  return granted.filter((p) => !PERMISSIONS.includes(p) && !OPTIONAL.includes(p));
 }
 
-/** Lecture complète, ou erreur : jamais un mélange (docs/CLIENT.md §6). `categories` : programme à lire (D81). */
+/**
+ * Lecture complète, ou erreur : jamais un mélange (docs/CLIENT.md §6). `categories` : programme à lire (D81).
+ * `currency` : Acclamations astrales ; absent, la chambre forte n'est pas lue.
+ */
 export async function read(
   fetch: Fetch, key: string, known: Token | undefined, character: string | undefined, previous: Reading | undefined, now: number, categories: readonly number[] = [],
+  currency?: number,
 ): Promise<Account> {
   const fresh = expiring(known, now);
   let token = fresh ? await issue(fetch, key, now) : known!;
   const offers = offersOf(fetch, categories);
   const withOffers = async (reading: Reading): Promise<Reading> => {
-    const found = await offers;
-    return found === undefined ? reading : { ...reading, offers: found };
+    const [found, vault] = await Promise.all([offers, currency === undefined ? undefined : vaultOf(fetch, token, currency)]);
+    return { ...reading, ...(found === undefined ? {} : { offers: found }), ...(vault === undefined ? {} : { vault }) };
   };
   try {
     return { token, reading: await withOffers(await all(fetch, token, character, previous, now)) };
@@ -133,6 +175,49 @@ async function offersOf(fetch: Fetch, categories: readonly number[]): Promise<Re
   }
 }
 
+/** Chambre forte : illisible, elle reste inconnue sans faire échouer la lecture. Solde : seulement avec `wallet`. */
+async function vaultOf(fetch: Fetch, token: Token, currency: number): Promise<VaultReading | undefined> {
+  const get = (path: string): Promise<unknown> => call(fetch, path, token.value);
+  try {
+    const [daily, weekly, special, listings] = await Promise.all(["daily", "weekly", "special", "listings"].map((x) => get(`/v2/account/wizardsvault/${x}`)));
+    const acclaim = await get("/v2/account/wallet").then(
+      (wallet) => list(wallet).map((x) => ({ id: number(field(x, "id")), value: number(field(x, "value")) })).find((x) => x.id === currency)?.value ?? 0,
+      (error: unknown) => {
+        if (error instanceof ApiError && error.failure === "PERMISSIONS") return undefined;
+        throw error;
+      },
+    );
+    return {
+      daily: trackOf(daily), weekly: trackOf(weekly), special: trackOf(special),
+      listings: list(listings).map((x) => {
+        const limit = optional(x, "purchase_limit");
+        return { id: number(field(x, "id")), purchased: optional(x, "purchased") ?? 0, ...(limit === undefined ? {} : { limit }) };
+      }),
+      ...(acclaim === undefined ? {} : { acclaim }),
+    };
+  } catch (error) {
+    if (error instanceof ApiError && error.failure !== "REFUSED") return undefined;
+    throw error;
+  }
+}
+
+function trackOf(x: unknown): VaultTrack {
+  const objectives = list(field(x, "objectives")).map((o): VaultRow => ({
+    id: number(field(o, "id")), current: number(field(o, "progress_current")), complete: number(field(o, "progress_complete")), claimed: field(o, "claimed") === true,
+  }));
+  const complete = optional(x, "meta_progress_complete");
+  if (complete === undefined) return { objectives };
+  const item = optional(x, "meta_reward_item_id");
+  const acclaim = optional(x, "meta_reward_astral");
+  return {
+    objectives,
+    meta: {
+      current: optional(x, "meta_progress_current") ?? 0, complete, claimed: field(x, "meta_reward_claimed") === true,
+      ...(item === undefined ? {} : { item }), ...(acclaim === undefined ? {} : { acclaim }),
+    },
+  };
+}
+
 async function all(fetch: Fetch, token: Token, character: string | undefined, previous: Reading | undefined, at: number): Promise<Reading> {
   const get = (path: string): Promise<unknown> => call(fetch, path, token.value);
   const [account, achievements, masteries, names] = await Promise.all(
@@ -144,8 +229,9 @@ async function all(fetch: Fetch, token: Token, character: string | undefined, pr
   if (character !== undefined && characters.includes(character)) {
     quests[character] = list(await get(`/v2/characters/${encodeURIComponent(character)}/quests`)).map(number);
   }
+  const access = field(account, "access");
   return {
-    at, account: id, characters, quests,
+    at, account: id, characters, quests, ...(access === undefined ? {} : { access: list(access).map(text) }),
     achievements: list(achievements).map((x): Row => {
       const r = x as Row;
       return {
@@ -166,3 +252,8 @@ const field = (x: unknown, name: string): unknown => (typeof x === "object" && x
 const list = (x: unknown): unknown[] => (Array.isArray(x) ? x : invalid());
 const text = (x: unknown): string => (typeof x === "string" ? x : invalid());
 const number = (x: unknown): number => (typeof x === "number" ? x : invalid());
+/** Champ numérique facultatif : absent ou nul → `undefined`. */
+const optional = (x: unknown, name: string): number | undefined => {
+  const value = field(x, name);
+  return value === undefined || value === null ? undefined : number(value);
+};

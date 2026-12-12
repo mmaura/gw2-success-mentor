@@ -10,6 +10,11 @@
    "url": "https://wiki.guildwars2.com/wiki/Return_to_A_Star_to_Guide_Us",
    "checked": "2026-12-10"
   },
+  "season-access": {
+   "type": "DOCUMENTATION",
+   "url": "https://guided.news/en/neuigkeiten/guild-wars-2-makes-paid-story-content-free-veterans-get-more/",
+   "checked": "2026-12-12"
+  },
   "wiki-step-538": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Legacy",
@@ -54,7 +59,13 @@
  "unlocks": {
   "story-88": {
    "scope": "ACCOUNT",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "access": [
+    "PathOfFire"
+   ],
+   "sources": [
+    "season-access"
+   ]
   },
   "quest-537": {
    "scope": "CHARACTER",

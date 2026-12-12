@@ -10,6 +10,11 @@
    "url": "https://wiki.guildwars2.com/wiki/Return_to_Rising_Flames",
    "checked": "2026-12-10"
   },
+  "season-access": {
+   "type": "DOCUMENTATION",
+   "url": "https://guided.news/en/neuigkeiten/guild-wars-2-makes-paid-story-content-free-veterans-get-more/",
+   "checked": "2026-12-12"
+  },
   "wiki-step-444": {
    "type": "DOCUMENTATION",
    "url": "https://wiki.guildwars2.com/wiki/Dragon_Vigil",
@@ -29,7 +34,14 @@
  "unlocks": {
   "story-56": {
    "scope": "ACCOUNT",
-   "verify": "MANUAL"
+   "verify": "MANUAL",
+   "access": [
+    "HeartOfThorns",
+    "PathOfFire"
+   ],
+   "sources": [
+    "season-access"
+   ]
   },
   "quest-441": {
    "scope": "CHARACTER",

@@ -10,7 +10,7 @@ type Reply = unknown | { status: number };
 const OK: Record<string, Reply> = {
   "/v2/createsubtoken": { subtoken: "sub" },
   "/v2/tokeninfo": { permissions: ["account", "progression", "characters"] },
-  "/v2/account": { id: "acc" },
+  "/v2/account": { id: "acc", access: ["GuildWars2", "PathOfFire"] },
   "/v2/account/achievements": [{ id: 1, current: 2, done: false, bits: [0] }, { id: 2, done: true }],
   "/v2/account/masteries": [{ id: 13, level: 1 }],
   "/v2/characters": ["Ça Va", "B"],
@@ -71,7 +71,8 @@ describe("clé et subtoken (D71)", () => {
     await assert.rejects(issue(reply("autre"), KEY, NOW), fails("UNAVAILABLE"));
   });
   test("droits en trop signalés, droits manquants refusés", async () => {
-    assert.deepEqual(await excess(api({ "/v2/tokeninfo": { permissions: ["account", "progression", "characters", "wallet"] } }).fetch, token), ["wallet"]);
+    // `wallet` est demandé (solde de la chambre forte), sans être exigé.
+    assert.deepEqual(await excess(api({ "/v2/tokeninfo": { permissions: ["account", "progression", "characters", "wallet", "inventories"] } }).fetch, token), ["inventories"]);
     await assert.rejects(excess(api({ "/v2/tokeninfo": { permissions: ["account"] } }).fetch, token), (e) => e instanceof ApiError && e.permissions.join() === "progression,characters");
   });
   test("une erreur ne contient ni clé ni subtoken", async () => {
@@ -87,7 +88,7 @@ describe("lecture du compte", () => {
   test("complète", async () => {
     const { reading } = await read(api().fetch, KEY, token, "Ça Va", previous, NOW);
     assert.deepEqual(reading, {
-      at: NOW, account: "acc", masteries: [{ id: 13, level: 1 }], characters: ["Ça Va", "B"], quests: { "Ça Va": [363], B: [1] },
+      at: NOW, account: "acc", access: ["GuildWars2", "PathOfFire"], masteries: [{ id: 13, level: 1 }], characters: ["Ça Va", "B"], quests: { "Ça Va": [363], B: [1] },
       achievements: [{ id: 1, current: 2, done: false, bits: [0] }, { id: 2, done: true }],
     });
   });

@@ -8,6 +8,7 @@ Produites par le générateur, lues par le moteur et l'application. Ne jamais af
 | `packs/<id>.json` | Un guide, textes compris (`texts.fr`, `texts.en`) |
 | `catalogue/data.json` | Tous les succès, sans textes |
 | `catalogue/fr.json`, `en.json` | Textes du catalogue, à plat |
+| `vault/data.json`, `fr.json`, `en.json` | Chambre forte du sorcier (D84) : `season`, `currency` (id, icon), `resets` (`daily`, `weekly`), `objectives` `wv-<id>` (`api`, `track`, `acclaim`), `listings` (`item`, `count`, `type`, `cost`), `items` ; textes `vault.season.title`, `vault.currency.title`, `objectives.wv-<id>.title`, `items.<id>.title` |
 
 ## Structure (guide et catalogue)
 | Table | Champs | Seulement |
@@ -17,7 +18,7 @@ Produites par le générateur, lues par le moteur et l'application. Ne jamais af
 | `actions` | `contributes` (`objective`, `amount`, `element.index`), `conditions`, `repeat`, `scope`, `location`, `event` | |
 | `actions` `gen-<id>`, `oots-…`, `sii-…` | `quest` (étape lue dans l'API), `unlocks` (accès ouverts) | guide |
 | `actions` `cat-<id>`, `cat-<id>-<carte>` | `guide: false`, sans texte | catalogue |
-| `unlocks` | `scope`, `group`, `verify`, `mastery` [id, niveau] | guide |
+| `unlocks` | `scope`, `group`, `verify`, `mastery` [id, niveau], `access` (contenus du compte, un seul suffit, D85) | guide |
 | `events` | `availability`, `cycle`, `location` | guide |
 | `locations` | `kind` (`POINT` : lieu exact), `map`, `waypoints`, `coord` | |
 | `waypoints` | `code` (à coller dans le jeu), `coord`, `map` | |

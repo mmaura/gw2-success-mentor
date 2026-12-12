@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from progression_builder import __main__ as cli
-from progression_builder import catalogue, events, wikitext
+from progression_builder import catalogue, events, vault, wikitext
 from progression_builder import compile as packer
 from progression_builder.base import match_rows, wiki_record, wiki_tiers
 from progression_builder.wrappers import wiki_contents, wiki_tables
@@ -457,6 +457,28 @@ class EventNames(unittest.TestCase):
         self.assertEqual(e.texts("x", "End (map)")["fr"], {
             "events.x.title": "Fin.", "events.x.before.0": "Gauche / Right (nom anglais)", "events.x.before.1": "Milieu", "events.x.meta": "Meta (nom anglais)"})
         self.assertEqual(e.texts("x", "End (map)")["en"]["events.x.before.1"], "Middle")
+
+
+class Vault(unittest.TestCase):  # chambre forte du sorcier
+    def test_assemble(self):
+        icon = lambda n: f"https://render.guildwars2.com/file/ABC/{n}.png"
+        season = {"title": "Saison", "start": "2025-01-01T00:00:00Z", "end": "2026-01-01T00:00:00Z", "listings": [1, 2]}
+        objectives = {l: [{"id": 4, "title": f"<c>Faire</c> {l}", "track": "PvE", "acclaim": 10}] for l in ("fr", "en")}
+        listings = [{"id": 1, "item_id": 7, "item_count": 2, "type": "Normal", "cost": 30},
+                    {"id": 2, "item_id": 8, "item_count": 1, "type": "Legacy", "cost": 5},
+                    {"id": 3, "item_id": 9, "item_count": 1, "type": "Normal", "cost": 5}]
+        items = {l: {7: {"name": f"Objet {l}", "icon": icon(1)}} for l in ("fr", "en")}
+        currency = {l: {"id": 63, "name": f"Acclamation {l}", "icon": icon(2)} for l in ("fr", "en")}
+        resets = {"daily": {"period": "DAY", "at": "00:00"}}
+        data, texts = vault.assemble(season, objectives, listings, items, currency, resets)
+        self.assertEqual(data["objectives"], {"wv-4": {"api": 4, "track": "PvE", "acclaim": 10}})
+        self.assertEqual(sorted(data["listings"]), ["1", "2"])  # 3 : hors saison
+        self.assertEqual(data["items"], {"7": {"icon": "ABC/1"}})  # 8 : absent de l'API, sans nom ni icône
+        self.assertEqual(data["currency"], {"id": 63, "icon": "ABC/2"})
+        self.assertEqual(data["resets"], resets)
+        self.assertEqual(texts["fr"]["objectives.wv-4.title"], "Faire fr")
+        self.assertEqual(texts["en"]["items.7.title"], "Objet en")
+        self.assertNotIn("items.8.title", texts["fr"])
 
 
 class Compile(unittest.TestCase):

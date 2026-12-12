@@ -5,7 +5,7 @@ import type { Reading } from "../src/api/gw2.ts";
 import { contentOf, type RawCatalogue, type RawPack } from "../src/app/content.ts";
 import * as S from "../src/app/state.ts";
 import { elementsOf, entriesOf, search, treeOf, type Filter } from "../src/app/codex.ts";
-import { cardOf, doubtTexts, eventOf, gainsOf, iconOf, inStory, lineagesOf, labelOf, maps, resoldBy, searchIn, waypointsOf, whyTexts, worthOf, wikiOf, busOf } from "../src/app/view.ts";
+import { cardOf, doubtTexts, episodeOf, eventOf, gainsOf, iconOf, inStory, lineagesOf, labelOf, maps, resoldBy, searchIn, waypointsOf, whyTexts, worthOf, wikiOf, busOf } from "../src/app/view.ts";
 import fr from "../src/i18n/fr.json" with { type: "json" };
 import { t } from "../src/i18n/i18n.ts";
 
@@ -20,7 +20,7 @@ const guide = {
   objectives: { "ach-1": objective(1), "ach-2": objective(2) },
   actions: { near: action("ach-1", { location: "here", event: "boss" }), tale: action("ach-2", { type: "STORY", quest: 363, conditions: "unlock:step", unlocks: [] }) },
   events: { boss: { availability: "SCHEDULED", confidence: "VERIFIED", cycle: { lead: [], pattern: [{ open: true, minutes: 60 }] }, location: "here" } },
-  unlocks: { step: { scope: "CHARACTER" }, magic: { scope: "ACCOUNT", mastery: [13, 1] } },
+  unlocks: { step: { scope: "CHARACTER" }, magic: { scope: "ACCOUNT", mastery: [13, 1] }, s4: { scope: "ACCOUNT", access: ["PathOfFire"] } },
   locations: { here: { kind: "POINT", map: 5, waypoints: [1, 2], coord: [0, 0] } },
   waypoints: { 1: { code: "[&1]", coord: [9, 9] }, 2: { code: "[&2]", coord: [1, 1] } },
   texts: { fr: { "actions.near.title": "Aller là", "maps.5.title": "Carte", "waypoints.1.title": "Loin", "waypoints.2.title": "Près", "objectives.ach-1.title": "Un", "events.boss.title": "Boss.", "events.boss.before.0": "Avant", "events.boss.meta": "Grand" } },
@@ -69,6 +69,12 @@ describe("faits", () => {
   test("maîtrise : reconnue seulement sans ambiguïté", () => {
     const magic = (level?: number) => S.factsOf(content, start.saved, reading({ masteries: level === undefined ? [] : [{ id: 13, level }] })).accesses.length;
     assert.deepEqual([magic(), magic(0), magic(1), magic(2)], [0, 0, 1, 1]);
+  });
+  test("épisode offert par une extension possédée (D85) ; sans elle, rien n'est affirmé", () => {
+    const s4 = (access?: string[]) => S.factsOf(content, start.saved, reading(access ? { access } : {})).accesses.filter((a) => a.unlock === "s4");
+    assert.deepEqual(s4(["GuildWars2", "PathOfFire"]), [{ unlock: "s4", value: true, at: NOW - S.API_DELAY }]);
+    assert.deepEqual(s4(["GuildWars2"]), []);
+    assert.deepEqual(s4(), []);
   });
   test("étapes d'histoire : celles du personnage choisi", () => {
     const r = reading({ quests: { A: [363], B: [] } });
@@ -125,6 +131,11 @@ describe("affichage", () => {
   test("métas d'un succès", () => assert.deepEqual([lineagesOf(content, "ach-1"), lineagesOf(content, "ach-3")], [[["ach-5"]], []]));
   test("icône : la sienne, sinon celle de sa catégorie", () => {
     assert.deepEqual(["ach-3", "ach-4", "ach-2"].map((id) => iconOf(content, id)), ["https://render.guildwars2.com/file/AB/1.png", "https://render.guildwars2.com/file/CD/5.png", undefined]);
+  });
+  test("chronique : l'épisode qui regroupe l'étape", () => {
+    const pack = { ...content.pack, unlocks: { ...content.pack.unlocks, ep: { scope: "ACCOUNT" }, step: { scope: "CHARACTER", group: "ep" } }, actions: { ...content.pack.actions, tale: { ...content.pack.actions["tale"]!, conditions: { all: ["unlock:ep", "unlock:step"] } } } };
+    const told = { ...content, pack, texts: { ...content.texts, "unlocks.ep.title": "Saison 3 – 2. Épisode" } } as typeof content;
+    assert.deepEqual([episodeOf(told, "tale"), episodeOf(told, "near"), episodeOf(content, "tale")], ["Saison 3 – 2. Épisode", undefined, undefined]);
   });
   test("chronique : seulement les succès d'une étape d'histoire", () => assert.deepEqual(["ach-1", "ach-2", "ach-3"].map((id) => inStory(content, id)), [false, true, false]));
   test("sans guide : le succès, ce qui manque, le texte du jeu", () => {
