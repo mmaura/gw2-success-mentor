@@ -17,6 +17,8 @@ export interface Slot {
   probable: boolean;
   /** Le plus proche de l'événement ; absent si sa position est inconnue et que la carte en a plusieurs. */
   waypoint?: Waypoint;
+  /** Succès que l'événement fait avancer, d'après les actions du pack, dans l'ordre du pack. */
+  achievements: string[];
 }
 
 /** Événements en cours, puis ceux qui ouvrent avant `now + horizon`, par heure d'ouverture. */
@@ -37,6 +39,7 @@ export function slotsAt(content: Content, now: number, horizon = HORIZON): Slot[
       running: window.from <= now,
       probable: event.confidence !== "VERIFIED",
       ...(spot.sorted && spot.list[0] ? { waypoint: spot.list[0] } : {}),
+      achievements: [...new Set(Object.values(content.pack.actions).filter((a) => a.event === id).flatMap((a) => a.contributes.map((c) => c.objective)))],
     });
   }
   return out.sort((a, b) => a.from - b.from || a.name.localeCompare(b.name));

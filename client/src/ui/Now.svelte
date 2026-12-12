@@ -56,7 +56,7 @@
   {#if next && label}
     {#each cards as c (c.id)}
       <div class="head">
-        <Icon src={c.icon} size={cards.length > 2 ? 40 : 56} />
+        <Icon src={c.icon} size={cards.length > 2 ? 40 : 56} label={c.name} />
         <div><h1 class:small={cards.length > 2}>{c.name}</h1><span class="quiet">{c.progress}{c.category ? ` · ${c.category}` : ""}</span> <Gains {content} ids={[c.id]} /></div>
         <Story {content} id={c.id} />
         <Links {content} id={c.id} />
@@ -78,7 +78,7 @@
     {#if event}
       <div class="event">
         <div class="head">
-          <Icon src={content.icons.special_event && iconUrl(content.icons.special_event)} size={32} />
+          <Icon src={content.icons.special_event && iconUrl(content.icons.special_event)} size={32} label={t("event")} />
           <div>
             <h3>{t("event")}</h3>
             <b>{event.name}</b>
@@ -115,15 +115,15 @@
     {#if waypoints.list[0] && !waypoints.sorted}
       <div>
         <h3>{t("now.unsorted")}</h3>
-        <div class="row">{#each waypoints.list as w (w.code)}<button class="icon" onclick={() => copy(w)}><Icon src={pin} size={24} />{w.name}</button>{/each}</div>
+        <div class="row">{#each waypoints.list as w (w.code)}<button class="icon" onclick={() => copy(w)}><Icon src={pin} size={24} label={t("waypoint")} />{w.name}</button>{/each}</div>
       </div>
     {:else if waypoints.list[0]}
       {@const [first, ...rest] = waypoints.list}
-      <button class="icon" onclick={() => copy(first)}><Icon src={pin} size={24} />{t("now.copy", { name: first.name })}</button>
+      <button class="icon" onclick={() => copy(first)}><Icon src={pin} size={24} label={t("waypoint")} />{t("now.copy", { name: first.name })}</button>
       {#if rest.length > 0}
         <details>
           <summary>{t("now.other")}</summary>
-          <div class="row">{#each rest as w (w.code)}<button class="icon" onclick={() => copy(w)}><Icon src={pin} size={24} />{w.name}</button>{/each}</div>
+          <div class="row">{#each rest as w (w.code)}<button class="icon" onclick={() => copy(w)}><Icon src={pin} size={24} label={t("waypoint")} />{w.name}</button>{/each}</div>
         </details>
       {/if}
     {/if}

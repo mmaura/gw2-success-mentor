@@ -19,7 +19,7 @@
 </script>
 
 <li>
-  <Icon src={first && iconOf(content, first)} size={36} />
+  <Icon src={first && iconOf(content, first)} size={36} label={first && name(content, `objectives.${first}`)} />
   <div>
     <b>{label.title}</b>{#if label.achievements.length > 1}<span class="quiet">&nbsp;{t("now.others", { n: label.achievements.length - 1 })}</span>{/if}
     <Gains {content} ids={label.achievements} />

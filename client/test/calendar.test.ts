@@ -48,3 +48,10 @@ test("l'horizon est d'une heure", () => {
   assert.deepEqual(slotsAt(content, at("02:30")).map((s) => s.event), ["dragon"]);
   assert.deepEqual(slotsAt(content, at("04:00")).map((s) => s.event), ["boss", "dragon", "late"]);
 });
+
+test("succès que l'événement fait avancer", () => {
+  const withActions = contentOf([{ ...guide, objectives: { "ach-1": { api: 1, tiers: [1], validation: "c" } }, validations: { c: { absent: "NOT_STARTED" } }, actions: { hit: { type: "OTHER", scope: "CHARACTER", repeat: { limit: "UNLIMITED" }, conditions: { all: [] }, contributes: [{ objective: "ach-1", amount: 1 }], event: "boss" } } } as unknown as RawPack], catalogue, {}, "fr");
+  const [boss, dragon] = slotsAt(withActions, at("02:05"));
+  assert.deepEqual(boss!.achievements, ["ach-1"]);
+  assert.deepEqual(dragon!.achievements, []);
+});

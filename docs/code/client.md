@@ -29,7 +29,7 @@ Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `content`
 ### client/src/app/vault.ts
 Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attribués ajoutés au pack, valeur `acclaim` ; `vaultFacts()` : avancement et programme ; `vaultView()` : onglet. Spéciaux : affichés seulement.
 ### client/src/app/calendar.ts
-« Dans l'heure » (D86). `slotsAt()` : événements à horaire (`cycle`) en cours ou ouvrant avant `HORIZON`, avec carte et point de passage le plus proche.
+« Dans l'heure » (D86). `slotsAt()` : événements à horaire (`cycle`) en cours ou ouvrant avant `HORIZON`, avec carte, point de passage le plus proche et succès servis (`achievements`).
 ### client/src/app/map.ts
 `frame()` : cadrage d'office ; `tilesOf()` : tuiles visibles ; `zoom()`, `pan()`.
 ### client/src/app/codex.ts
@@ -37,11 +37,11 @@ Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attr
 ### client/src/i18n/i18n.ts
 `t()` : texte, avec accord par `.one` et `.other` si `n` est donné ; clé ou valeur absente = erreur. `hour()`, `day()`.
 ### client/src/ui/Root.svelte
-Page courante, messages d'erreur, clé ; zones « À faire » et « Dans l'heure » (D86).
+Page courante, messages d'erreur, clé ; barre (menu, personnage, lieu) puis titre de la page ; zones « À faire » et « Dans l'heure » (D86).
 ### client/src/ui/Menu.svelte
-Barre et panneau du menu (`dialog`) : pages (`Page`), type de jeu, relecture du compte et des données publiées, clé.
+Bouton et panneau du menu (`dialog`) : pages (`Page`), type de jeu, relecture du compte et des données publiées, clé.
 ### client/src/ui/Calendar.svelte
-« Dans l'heure » : en cours marqué à part, copie du point de passage ; deux lignes au téléphone. Apparence de tous les écrans : `look.md`.
+« Dans l'heure » : icône, gains, chronique, liens et étoile du premier succès servi, comme « À faire » ; en cours marqué à part, copie du point de passage ; deux lignes au téléphone. Apparence de tous les écrans : `look.md`.
 ### client/src/ui/Header.svelte — Personnage, lieu.
 ### client/src/ui/KeyForm.svelte — Saisie de la clé.
 ### client/src/ui/Now.svelte
@@ -57,12 +57,14 @@ Favoris et recherche rapide.
 Codex. La fiche d'un succès s'ouvre sur place.
 ### client/src/ui/Journal.svelte
 Journal des changements.
+### client/src/ui/VaultTodo.svelte — Objectifs de la chambre forte à faire ou à réclamer, dans « À faire » ; « Tout voir » ouvre la page.
+### client/src/ui/Acclaim.svelte — Montant d'Acclamations astrales et son icône.
 ### client/src/ui/Vault.svelte
 Onglet « Chambre forte » : objectifs, séries, solde, récompenses.
 ### client/src/ui/Links.svelte — Icônes vers le wiki et Le Bus Magique.
 ### client/src/ui/MapView.svelte
 Carte : déplacement, zoom, agrandissement.
-### client/src/ui/Icon.svelte — Image officielle ; disparaît si elle ne charge pas.
+### client/src/ui/Icon.svelte — Image officielle ; disparaît si elle ne charge pas. `label` : bulle au survol, à donner partout où aucun parent n'en porte (contrôlé par `tools/check.sh ui`).
 ### client/src/ui/Story.svelte — Icône de chronique d'un succès à faire dans un épisode.
 ### client/src/ui/Worth.svelte — Gain de l'action selon le but.
 ### client/src/ui/Gains.svelte

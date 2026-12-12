@@ -23,7 +23,7 @@
       <ul class="entries">
         {#each lines.slice(0, LINES) as line, i (i)}
           <li class="head">
-            <Icon src={line.icon} size={32} />
+            <Icon src={line.icon} size={32} label={line.name} />
             <div><b class:gold={line.done}>{line.name}</b>{#if line.id}&nbsp;<Gains {content} ids={[line.id]} />{/if}<small>{line.text}</small>{#if line.detail}<small>{line.detail}</small>{/if}</div>
           </li>
         {/each}

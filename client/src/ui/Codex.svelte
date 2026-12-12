@@ -50,7 +50,7 @@
       <details>
         <summary aria-current={filter.group === g.id} onclick={(e) => pickGroup(e, g.id)}>{g.name} <span class="quiet">{g.done}/{g.total}</span></summary>
         {#each g.categories as c (c.id)}
-          <button class="leaf" aria-pressed={filter.category === c.id} onclick={() => pick({ category: c.id })}><Icon src={c.icon} size={28} /><span>{c.name}</span><span class="quiet">{c.done}/{c.total}</span></button>
+          <button class="leaf" aria-pressed={filter.category === c.id} onclick={() => pick({ category: c.id })}><Icon src={c.icon} size={28} label={c.name} /><span>{c.name}</span><span class="quiet">{c.done}/{c.total}</span></button>
         {/each}
       </details>
     {/each}
@@ -76,13 +76,13 @@
         {@const rewards = e.rewards.filter((r) => r.type !== "Coins")}
         <li class:done={c.done}>
           <div class="head">
-            <Icon src={e.icon} size={44} />
+            <Icon src={e.icon} size={44} label={e.name} />
             <div>
               <button class="name" aria-expanded={open === e.id} onclick={() => (open = open === e.id ? "" : e.id)}>{e.name}</button>
               <small>{c.category}</small> <Festival {content} id={e.id} now={app.now} /> <Gains {content} ids={[e.id]} />
               {#if o && !c.done && o.current !== null && o.target > 1}<progress max={o.target} value={o.current}></progress>{/if}
               {#if rewards.length > 0}
-                <div class="rewards">{#each rewards as r, i (i)}<span><Icon src={r.icon} size={22} />{r.name}</span>{/each}</div>
+                <div class="rewards">{#each rewards as r, i (i)}<span><Icon src={r.icon} size={22} label={r.name} />{r.name}</span>{/each}</div>
               {/if}
             </div>
             <span class="quiet">{c.done ? t("codex.done") : c.progress}</span>
@@ -98,7 +98,7 @@
               {#if requirementOf(content, e.id)}<p class="detail">{requirementOf(content, e.id)}</p>{/if}
               {#if members.length > 0}
                 <h3>{t("codex.members")}</h3>
-                <ul>{#each members as m (m)}{@const mc = cardOf(content, objectives, m)}<li class="element" class:done={mc.done}><Icon src={mc.icon} size={24} /><span>{mc.name}</span><Gains {content} ids={[m]} /><Story {content} id={m} /><span class="quiet">{mc.done ? t("codex.done") : mc.progress}</span></li>{/each}</ul>
+                <ul>{#each members as m (m)}{@const mc = cardOf(content, objectives, m)}<li class="element" class:done={mc.done}><Icon src={mc.icon} size={24} label={mc.name} /><span>{mc.name}</span><Gains {content} ids={[m]} /><Story {content} id={m} /><span class="quiet">{mc.done ? t("codex.done") : mc.progress}</span></li>{/each}</ul>
               {/if}
               {#if elements.length > 0}
                 <h3>{t("codex.elements")}</h3>

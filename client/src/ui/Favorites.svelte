@@ -24,7 +24,7 @@
   <ul class="stars">
     {#each mine as c (c.id)}
       <li>
-        <Star {app} id={c.id} name={c.name} /><Icon src={c.icon} size={32} />
+        <Star {app} id={c.id} name={c.name} /><Icon src={c.icon} size={32} label={c.name} />
         <span>{c.name}{#if !c.done && !served.has(c.id)}<small>{t("favorites.unproposed")}</small>{/if}<Festival {content} id={c.id} now={app.now} /></span>
         <Gains {content} ids={[c.id]} /><Story {content} id={c.id} />
         <span class="quiet">{c.done ? t("favorites.done") : c.progress}</span>
@@ -37,7 +37,7 @@
     {#if found.length === 0}<p class="quiet">{t("favorites.nothing")}</p>{/if}
     <ul class="stars">
       {#each found as c (c.id)}
-        <li><Star {app} id={c.id} name={c.name} /><Icon src={c.icon} size={32} /><span>{c.name}<small>{c.category}</small></span><Gains {content} ids={[c.id]} /><Story {content} id={c.id} /><span class="quiet">{c.done ? t("favorites.done") : c.progress}</span></li>
+        <li><Star {app} id={c.id} name={c.name} /><Icon src={c.icon} size={32} label={c.name} /><span>{c.name}<small>{c.category}</small></span><Gains {content} ids={[c.id]} /><Story {content} id={c.id} /><span class="quiet">{c.done ? t("favorites.done") : c.progress}</span></li>
       {/each}
     </ul>
   {/if}

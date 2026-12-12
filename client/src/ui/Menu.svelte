@@ -20,10 +20,7 @@
   }
 </script>
 
-<div class="bar">
-  <button class="open" aria-haspopup="dialog" onclick={() => dialog.showModal()}><span aria-hidden="true">☰</span> {t("menu")}</button>
-  <strong>{t(`tab.${page}`)}</strong>
-</div>
+<button class="open" aria-haspopup="dialog" onclick={() => dialog.showModal()}><span aria-hidden="true">☰</span> {t("menu")}</button>
 <!-- Un clic sur le fond (hors du panneau) le ferme ; Échap aussi, nativement. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog class="menu" bind:this={dialog} aria-label={t("menu")} onclick={(e) => e.target === dialog && dialog.close()}>

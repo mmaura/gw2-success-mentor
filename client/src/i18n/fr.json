@@ -250,5 +250,9 @@
  "soon.more.other": "Voir les {n} autres événements",
  "soon.less": "Réduire",
  "soon.probable": "Horaires relevés sur le wiki, à vérifier en jeu.",
- "soon.scope": "Seuls les événements des guides publiés ont un horaire pour l'instant."
+ "soon.scope": "Seuls les événements des guides publiés ont un horaire pour l'instant.",
+ "waypoint": "Point de passage",
+ "vault.todo": "À faire à la chambre forte",
+ "vault.done": "Tous les objectifs attribués sont faits.",
+ "vault.all": "Tout voir"
 }

@@ -3,18 +3,18 @@
   import type { Content } from "../app/content.ts";
   import { iconUrl } from "../app/view.ts";
   import { TRACKS, vaultView } from "../app/vault.ts";
-  import { amount, day, hour, t } from "../i18n/i18n.ts";
+  import { day, hour, t } from "../i18n/i18n.ts";
+  import Acclaim from "./Acclaim.svelte";
   import Icon from "./Icon.svelte";
 
   let { app, content }: { app: App; content: Content } = $props();
   const view = $derived(vaultView(content, app.reading));
-  const coin = $derived(content.vault ? iconUrl(content.vault.currency.icon) : undefined);
   const title = (key: string, fallback: string): string => content.texts[key] ?? fallback;
   const PAGE = 30;
   let shown = $state(PAGE);
 </script>
 
-{#snippet acclaim(n: number)}<span class="worth" role="img" aria-label={t("goal.gain.acclaim", { n })} title={t("goal.gain.acclaim", { n })}>{amount(n)}<Icon src={coin} size={18} /></span>{/snippet}
+{#snippet acclaim(n: number)}<Acclaim {content} {n} />{/snippet}
 
 <section class="card" aria-labelledby="vault">
   <h2 id="vault">{t("vault.title")}</h2>
@@ -49,7 +49,7 @@
       {#each view.shop.slice(0, shown) as x (x.id)}
         {@const icon = content.vault?.items[String(x.item)]?.icon}
         <li class="head">
-          <Icon src={icon === undefined ? undefined : iconUrl(icon)} size={32} />
+          <Icon src={icon === undefined ? undefined : iconUrl(icon)} size={32} label={title(`items.${x.item}.title`, t("vault.item", { id: x.item }))} />
           <div>
             <b class:gold={x.affordable === true}>{x.count > 1 ? `${x.count} × ` : ""}{title(`items.${x.item}.title`, t("vault.item", { id: x.item }))}</b>
             &nbsp;{@render acclaim(x.cost)}

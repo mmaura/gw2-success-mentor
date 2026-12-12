@@ -26,7 +26,7 @@ Mise en avant, dans l'ordre : nom exact du succès et son icône ; favori servi 
 
 Disposition, menu et « Dans l'heure » : D86. Type de jeu (D78, D86) : *Non spécifié*, *Points de succès*, *Or* ; gain affiché sur chaque proposition, date des prix pour l'or. Le choix est conservé. Points et or d'un succès entier, en icônes (celle du comptoir en plus pour la revente), sur toutes les vues où il figure.
 
-Sections de « À faire » : personnage et lieu, « À faire maintenant », « À faire ici » (une ligne par succès), « À faire ailleurs », question, favoris. À droite de chaque succès, deux icônes : sa page du wiki (en français si elle existe) et la recherche du Bus Magique (D75). Aucun autre symbole sans texte, hormis l'étoile des favoris et les boutons de la carte.
+Sections de « À faire » : « À faire maintenant », « À faire ici » (une ligne par succès), « À faire ailleurs », question, favoris. À droite de chaque succès, deux icônes : sa page du wiki (en français si elle existe) et la recherche du Bus Magique (D75). Aucun autre symbole sans texte, hormis l'étoile des favoris et les boutons de la carte.
 
 | Geste | Effet |
 |---|---|

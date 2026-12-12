@@ -17,6 +17,7 @@ const ZONES = {
   menu: ["À faire", "dialog.menu"],
   but: ["À faire", ".goal"],
   calendrier: ["À faire", ".soon"],
+  chambre: ["À faire", ".vault-todo"],
   maintenant: ["À faire", ".now"],
   propositions: ["À faire", ".card:has(> .choices)"],
   carte: ["À faire", ".map"],

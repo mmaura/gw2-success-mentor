@@ -63,6 +63,8 @@ try {
   await b.until(`!document.querySelector(".fetch button").disabled`);
   expect("données publiées rechargées sans erreur", (await b.text("[role=alert]")) === "", await b.text("[role=alert]"));
   expect("dans l'heure : zone affichée", await b.run(`return Boolean(document.querySelector(".zones .soon h2"))`));
+  expect("à faire : objectifs de la chambre forte", (await b.text(".vault-todo")).replace(/\u00a0/g, " ").includes("Terminer 3 événements"), await b.text(".vault-todo"));
+  expect("icônes : légende au survol", await b.run(`return [...document.querySelectorAll(".zones img")].every((x) => x.closest("[title]"))`), await b.run(`return [...document.querySelectorAll(".zones img")].filter((x) => !x.closest("[title]")).map((x) => x.src).join(" ")`));
 
   await star("gobeurs", "Collectionneur de gobeurs et d'échanges");
   let now = await b.text(".now");

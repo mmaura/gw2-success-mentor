@@ -14,10 +14,10 @@ Aucun style dans les composants : tout est dans `client/src/ui/style.css`.
 |---|---|---|---|
 | Fond, textes, titres, boutons, champs, barres | tous | `base` | `ecran` |
 | Encadré, rangée, pastilles de liens | tous | `commun` | `ecran` |
-| Personnage, lieu | `Header` | `entete` | `entete` |
-| Barre ; panneau du menu, mises à jour | `Menu` | `menu` | `barre` ; `menu` |
+| Personnage, lieu (dans la barre) | `Header` | `entete`, `menu` | `entete` |
+| Barre, titre de la page ; panneau du menu, mises à jour | `Root`, `Menu` | `menu` | `barre` ; `menu` |
 | Type de jeu | `Goal` | `entete` | `but` |
-| Deux zones ; « Dans l'heure » | `Root`, `Calendar` | `zones` | `ecran` ; `calendrier` |
+| Deux zones ; « Dans l'heure » ; chambre forte dans « À faire » | `Root`, `Calendar`, `VaultTodo` | `zones` | `ecran` ; `calendrier` ; `chambre` |
 | Message, annulation | `Root` | `entete` | `ecran` |
 | Saisie de la clé | `KeyForm` | `entete` | `cle` |
 | À faire maintenant ; avec un événement | `Now` | `maintenant` | `maintenant` ; `evenement` |
@@ -32,7 +32,7 @@ Aucun style dans les composants : tout est dans `client/src/ui/style.css`.
 ## Classes
 - **Communes** : `.card` encadré · `.row` rangée de boutons · `.head` icône, texte, liens · `.quiet` gris · `.gold` doré · `.links` wiki et Bus · `.plain` liste à puces · `.worth` gain · `.story` chronique.
 - **En-tête** : `.goal` · `.notice` avertissement · `.toasts` annulation.
-- **Menu** : `.bar` barre · `dialog.menu` · `.panel` · `.read`, `.fetch` compte et données.
+- **Menu** : `.bar` barre (menu, personnage, lieu) · `h1.page` titre · `dialog.menu` · `.panel` · `.read`, `.fetch` compte et données.
 - **Zones** : `main.split` · `.zones` · `.todo` · `.soon` (`.all` tout montré) · `.slots` (`li.running` en cours) · `.when` · `.others`.
 - **Maintenant** : `.now` · `.task` consigne · `.event` et `.chain` événement et suite · `.missing` éléments manquants · `.place` lieu · `.icon` bouton à icône · `.doubt` titre d'un doute.
 - **Propositions** : `.choices` · `.clamp` coupé à deux lignes.
@@ -57,6 +57,7 @@ Aucun style dans les composants : tout est dans `client/src/ui/style.css`.
 
 ## Pièges
 - Balises stylées partout : `header`, `form`, `img`, `small`, `h2` (petites capitales dorées).
+- Toute icône porte une bulle (`title`), sur elle ou un parent.
 - Les boutons du menu restent dans le DOM, panneau fermé : les essais les cliquent sans l'ouvrir.
 - `.map` agrandie passe au-dessus de tout (`z-index: 10`).
 - La CSP interdit toute police ou image externe non déclarée (`client.md`, `vite.config.ts`).

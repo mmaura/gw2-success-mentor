@@ -11,6 +11,7 @@
   import Now from "./Now.svelte";
   import Ask from "./Ask.svelte";
   import Vault from "./Vault.svelte";
+  import VaultTodo from "./VaultTodo.svelte";
 
   const app = new App();
   let page = $state<Page>("now");
@@ -33,7 +34,11 @@
     {#if !app.hasKey || replacing}
       <KeyForm {app} cancel={app.hasKey ? () => (replacing = false) : undefined} saved={() => (replacing = false)} />
     {:else}
-      <Menu {app} bind:page replace={() => (replacing = true)} />
+      <div class="bar">
+        <Menu {app} bind:page replace={() => (replacing = true)} />
+        <Header {app} />
+      </div>
+      <h1 class="page">{t(`tab.${page}`)}</h1>
       {#if app.result && app.content && page === "codex"}
         <Codex {app} content={app.content} objectives={app.result.situation.objectives} />
       {:else if app.content && page === "vault"}
@@ -43,11 +48,11 @@
       {:else if app.content}
         <div class="zones">
           <div class="todo">
-            <Header {app} />
             {#if app.result}
               {@const goal = app.result.goal}
               {#if goal && goal.worth.size === 0}<p class="notice" role="status">{t(`goal.none.${goal.value}`)}</p>{/if}
               <Now {app} content={app.content} result={app.result} />
+              <VaultTodo {app} content={app.content} open={() => (page = "vault")} />
               {#if app.result.question}
                 {#key app.result.question.id}<Ask {app} content={app.content} question={app.result.question} />{/key}
               {/if}
