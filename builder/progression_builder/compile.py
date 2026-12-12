@@ -100,6 +100,20 @@ def compile_pack(root: Path, src: Sources, maps: Maps, pages: dict[str, str]) ->
     return assemble(pack, texts, achievements, details)
 
 
+def write_matches(path: Path, chest: dict[str, Any], titles: dict[str, str], unmatched: dict[str, str]) -> None:
+    """Relecture du lot C : chaque objectif PvE, ses clauses ou la raison de son absence. Fichier généré, hors Git."""
+    lines = ["# Chambre forte → activités (généré)", "", "Règles : `builder/config/vault-matches.json`. Une ligne par clause ; l'une suffit.", ""]
+    for key, o in sorted(chest["objectives"].items(), key=lambda x: titles.get(f"objectives.{x[0]}.title", "")):
+        title = titles.get(f"objectives.{key}.title", key)
+        if "match" in o:
+            text = " · ".join(", ".join(f"{k}={v}" for k, v in c.items()) or "partout" for c in o["match"])
+            lines.append(f"- {key} {title} → {text}")
+        elif key in unmatched:
+            lines.append(f"- {key} {title} → **sans correspondance** : {unmatched[key]}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="progression_builder.compile")
     parser.add_argument("--out", type=Path, default=ROOT / "dist")
@@ -124,7 +138,8 @@ def main(argv: list[str]) -> int:
         data, texts = catalogue.build(src, base.build(src)[0], settings, maps, prices)
         files = {"catalogue/data.json": encode(data), **{f"catalogue/{l}.json": encode(t) for l, t in texts.items()}}
         current = ROOT / "vault"
-        chest, words = vault.build(src, load(ROOT / "builder/config/vault.json"), settings)
+        chest, words, unmatched = vault.build(src, load(ROOT / "builder/config/vault.json"), settings,
+                                              load(ROOT / "builder/config/vault-matches.json"), list(maps.by_id.values()))
         chests = {"vault/data.json": encode(chest), **{f"vault/{l}.json": encode(t) for l, t in words.items()}}
         entries = sorted((entry(p, b) for p, b in made), key=lambda e: e["id"])
         if len({e["id"] for e in entries}) != len(entries):
@@ -138,6 +153,9 @@ def main(argv: list[str]) -> int:
         (args.out / name).write_bytes(body)
     print(f"catalogue : {len(data['objectives'])} succès, {len(data['actions'])} actions, {sum(map(len, files.values()))} octets")
     print(f"chambre forte : {len(chest['objectives'])} objectifs, {len(chest['listings'])} récompenses, {sum(map(len, chests.values()))} octets")
+    matched = sum("match" in o for o in chest["objectives"].values())
+    print(f"chambre forte : {matched} objectifs PvE reliés aux activités, {len(unmatched)} sans correspondance (build/vault/MATCHES.md)")
+    write_matches(ROOT / "build/vault/MATCHES.md", chest, words["en"], unmatched)
     described = lambda found: [{"file": n, "bytes": len(b), "sha256": hashlib.sha256(b).hexdigest()} for n, b in found.items()]
     about = described(files)
     # Le manifeste en dernier : il ne désigne jamais un fichier absent.

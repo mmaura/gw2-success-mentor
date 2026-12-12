@@ -14,7 +14,7 @@ Seul accès à l'extérieur : cache `samples/builder/`, pauses, plafond (D58). `
 Tous les succès (D80), sans guide. `assemble()` : succès, périodes (D81) et actions, pur et testé. `build()` : ordre, icônes, catégories. `rewards()` : noms des récompenses. `market()`, `coins()` : or (D78) ; `estimates()` : coffres liés (D82). `festivals()` : dates des éditions (D83). `wiki_links()` : page du wiki par succès. `config/catalogue.json` : écartés d'office, icônes absentes de l'API (référence : page `File:` du wiki officiel, ex. `File:AP.png`).
 
 ### builder/progression_builder/vault.py
-Chambre forte du sorcier (D84), API publique : `assemble()` (pur, testé) et `build()` ; devise : `config/vault.json` ; remises reprises du catalogue (D81).
+Chambre forte du sorcier (D84), API publique : `assemble()` (pur, testé) et `build()` ; devise : `config/vault.json` ; remises reprises du catalogue (D81). Lot C : `matches()` titre anglais → clauses par les règles de `config/vault-matches.json` ; `places_of()` cartes et régions de l'API ; `aliases_of()` alias vérifiés sur leur page du wiki ; sans correspondance : `build/vault/MATCHES.md` (`compile.write_matches()`).
 ### builder/progression_builder/events.py
 `texts()` : nom officiel, événements précédents, méta-événement, par langue. Page du wiki de chaque événement : `config/events.json` (obligatoire). Nom : API v1 par identifiant, sinon lien français du wiki, sinon anglais signalé.
 

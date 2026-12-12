@@ -5,6 +5,7 @@ Le programme et l'avancement du joueur se lisent dans l'application, avec sa cl�
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from .catalogue import LANGS, clean, icon
@@ -34,8 +35,91 @@ def assemble(season: dict[str, Any], objectives: dict[str, list[dict]], listings
     return data, texts
 
 
-def build(src: Sources, config: dict[str, Any], catalogue_config: dict[str, Any]) -> tuple[dict[str, Any], dict[str, dict[str, str]]]:
-    """`config` : `builder/config/vault.json` ; remises quotidienne et hebdomadaire reprises du catalogue (D81)."""
+class MatchError(ValueError):
+    """Table des correspondances incohérente avec ses sources : rien n'est publié."""
+
+
+def places_of(maps: list[dict]) -> dict[str, list[int]]:
+    """Pur : nom de carte publique ou de région (`region_name`) → identifiants des cartes publiques, triés."""
+    out: dict[str, set[int]] = {}
+    for m in maps:
+        if m.get("type") != "Public":
+            continue
+        for name in (m.get("name"), m.get("region_name")):
+            if name:
+                out.setdefault(name, set()).add(m["id"])
+    return {n: sorted(ids) for n, ids in out.items()}
+
+
+def aliases_of(config: dict[str, Any], places: dict[str, list[int]], pages: dict[str, str]) -> dict[str, list[int]]:
+    """Pur : alias du wiki → cartes. Chaque carte doit figurer en lien sur la page citée, et exister dans l'API (I4)."""
+    out: dict[str, list[int]] = {}
+    for alias, a in config["aliases"].items():
+        text = pages.get(a["wiki"])
+        if text is None:
+            raise MatchError(f"alias {alias} : page du wiki absente ({a['wiki']})")
+        ids: set[int] = set()
+        for name in a["maps"]:
+            if f"[[{name}]]" not in text and f"[[{name}|" not in text:
+                raise MatchError(f"alias {alias} : {name} n'est plus listée sur la page {a['wiki']}")
+            if name not in places:
+                raise MatchError(f"alias {alias} : carte inconnue de l'API : {name}")
+            ids.update(places[name])
+        out[alias] = sorted(ids)
+    return out
+
+
+def matches(objectives: list[dict], config: dict[str, Any], places: dict[str, list[int]]) -> tuple[dict[str, list[dict]], dict[str, str]]:
+    """
+    Pur : titre anglais de chaque objectif PvE → clauses `ObjectiveMatch` (D92), l'une suffit.
+    Clause : `traits` (tous exigés), `kinds` (l'une), `maps`, `target`, `enemies` ; sans rien : « partout ».
+    Rend aussi, par objectif écarté, la raison (aucune règle, lieu inconnu) : rien n'est deviné (I4).
+    """
+    rules = [(re.compile(r["pattern"]), r["clauses"]) for r in config["rules"]]
+    traits, kinds = set(config["traits"]), set(config["kinds"])
+    found: dict[str, list[dict]] = {}
+    left: dict[str, str] = {}
+    for o in objectives:
+        if o["track"] != "PvE":
+            continue
+        key, title = f"wv-{o['id']}", o["title"]
+        hit = next(((m, c) for r, c in rules if (m := r.match(title))), None)
+        if hit is None:
+            left[key] = "aucune règle"
+            continue
+        m, clauses = hit
+        try:
+            found[key] = [clause(c, m.groupdict(), places, traits, kinds) for c in clauses]
+        except MatchError as error:
+            left[key] = str(error)
+    return found, left
+
+
+def clause(template: dict[str, Any], values: dict[str, str], places: dict[str, list[int]], traits: set[str], kinds: set[str]) -> dict[str, Any]:
+    fill = lambda x: x.format(**values).strip()
+    if unknown := (set(template.get("traits", [])) - traits) | (set(template.get("kinds", [])) - kinds):
+        raise MatchError(f"vocabulaire inconnu : {sorted(unknown)}")
+    out: dict[str, Any] = {k: template[k] for k in ("traits", "kinds") if k in template}
+    if "place" in template:
+        name = fill(template["place"])
+        ids = places.get(name) or places.get(f"The {name}")
+        if not ids:
+            raise MatchError(f"lieu inconnu : {name}")
+        out["maps"] = ids
+    if "target" in template:
+        out["target"] = fill(template["target"])
+    if "enemies" in template:
+        out["enemies"] = [fill(template["enemies"])]
+    return out
+
+
+def build(src: Sources, config: dict[str, Any], catalogue_config: dict[str, Any], match_config: dict[str, Any] | None = None,
+          maps: list[dict] | None = None) -> tuple[dict[str, Any], dict[str, dict[str, str]], dict[str, str]]:
+    """
+    `config` : `builder/config/vault.json` ; remises quotidienne et hebdomadaire reprises du catalogue (D81).
+    `match_config` (`config/vault-matches.json`) et `maps` (détails de `/v2/maps`) : correspondances publiées dans `match` (lot C) ;
+    rend aussi les objectifs PvE sans correspondance, avec la raison.
+    """
     season = src.api("/v2/wizardsvault", daily=True)
     objectives = {l: src.api("/v2/wizardsvault/objectives?ids=all", l, daily=True) for l in LANGS}
     listings = src.api("/v2/wizardsvault/listings?ids=all", daily=True)
@@ -44,4 +128,12 @@ def build(src: Sources, config: dict[str, Any], catalogue_config: dict[str, Any]
     currency = {l: src.api(f"/v2/currencies/{config['currency']}", l) for l in LANGS}
     periods = catalogue_config["periods"]
     resets = {"daily": periods["Daily"]["reset"], "weekly": periods["Weekly"]["reset"]}
-    return assemble(season, objectives, listings, items, currency, resets)
+    data, texts = assemble(season, objectives, listings, items, currency, resets)
+    if match_config is not None and maps is not None:
+        places = places_of(maps)
+        places |= aliases_of(match_config, places, src.wiki([a["wiki"] for a in match_config["aliases"].values()]))
+        found, left = matches(objectives["en"], match_config, places)
+        for key, clauses in found.items():
+            data["objectives"][key]["match"] = clauses
+        return data, texts, left
+    return data, texts, {}

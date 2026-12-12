@@ -481,6 +481,41 @@ class Vault(unittest.TestCase):  # chambre forte du sorcier
         self.assertNotIn("items.8.title", texts["fr"])
 
 
+    def test_matches(self):
+        config = json.loads((Path(__file__).parents[1] / "config/vault-matches.json").read_text(encoding="utf-8"))
+        maps = [{"id": 1, "type": "Public", "name": "The Desolation", "region_name": "Crystal Desert"},
+                {"id": 2, "type": "Public", "name": "Caledon Forest", "region_name": "Tarnished Coast"},
+                {"id": 3, "type": "Instance", "name": "Hors carte", "region_name": "Crystal Desert"}]
+        places = vault.places_of(maps)
+        self.assertEqual(places["Crystal Desert"], [1])  # 3 : instance
+        objective = lambda i, title, track="PvE": {"id": i, "title": title, "track": track}
+        found, left = vault.matches([
+            objective(1, "Log In"),
+            objective(2, "Defeat 10 Enemies in the Crystal Desert"),
+            objective(3, "Complete 5 Bounty Missions in the Desolation or Group Events"),
+            objective(4, "Defeat the Shatterer World Boss or Complete Events in Caledon Forest"),
+            objective(5, "Defeat Void Enemies or Sons of Svanir"),
+            objective(6, "Defeat 10 Enemies in Atlantis"),
+            objective(7, "Craft 10 Items"),
+            objective(8, "Log In", "PvP"),
+        ], config, places)
+        self.assertEqual(found["wv-1"], [{}])
+        self.assertEqual(found["wv-2"], [{"traits": ["KILL"], "maps": [1]}])
+        self.assertEqual(found["wv-3"], [{"traits": ["BOUNTY"], "maps": [1]}, {"traits": ["GROUP_EVENTS"]}])  # « the » : The Desolation
+        self.assertEqual(found["wv-4"], [{"kinds": ["WORLD_BOSS"], "target": "Shatterer"}, {"traits": ["EVENTS"], "maps": [2]}])
+        self.assertEqual(found["wv-5"], [{"traits": ["KILL"], "enemies": ["Void"]}, {"traits": ["KILL"], "enemies": ["Sons of Svanir"]}])
+        self.assertEqual(left, {"wv-6": "lieu inconnu : Atlantis", "wv-7": "aucune règle"})  # 8 : hors PvE
+
+    def test_aliases(self):
+        config = {"aliases": {"Maguuma Jungle": {"wiki": "Maguuma Jungle", "maps": ["Caledon Forest"]}}}
+        places = {"Caledon Forest": [2]}
+        self.assertEqual(vault.aliases_of(config, places, {"Maguuma Jungle": "* [[Caledon Forest]] (1-15)"}), {"Maguuma Jungle": [2]})
+        with self.assertRaises(vault.MatchError):
+            vault.aliases_of(config, places, {"Maguuma Jungle": "* [[Metrica Province]]"})  # plus listée : rien n'est publié
+        with self.assertRaises(vault.MatchError):
+            vault.aliases_of(config, {}, {"Maguuma Jungle": "* [[Caledon Forest]]"})
+
+
 class Compile(unittest.TestCase):
     def setUp(self):
         self.pack = {"format": 1, "pack": {"languages": ["fr"], "defaultLanguage": "fr"},

@@ -31,14 +31,23 @@ interface Extra {
   icons: Record<string, string>;
 }
 
+/** Clause d'`ObjectiveMatch` (D92) : `traits` tous exigés, `kinds` l'une, `maps`, cible nommée, ennemis ; vide : partout. */
+export interface VaultClause {
+  traits?: string[];
+  kinds?: string[];
+  maps?: number[];
+  target?: string;
+  enemies?: string[];
+}
+
 /** Chambre forte du sorcier (`dist/vault/data.json`) : saison, objectifs et récompenses publics. */
 export interface Vault {
   season: { start: string; end: string };
   currency: { id: number; icon: string };
   /** Remises quotidienne et hebdomadaire (D81), au format de `periodAt()`. */
   resets: { daily: { period: "DAY"; at: string }; weekly: { period: "WEEK"; at: string } };
-  /** `wv-<id>` ; `track` : PvE, PvP, WvW, Bonus. */
-  objectives: Record<string, { api: number; track: string; acclaim: number }>;
+  /** `wv-<id>` ; `track` : PvE, PvP, WvW, Bonus ; `match` : activités qui le font avancer, l'une suffit (D92, lot C). */
+  objectives: Record<string, { api: number; track: string; acclaim: number; match?: VaultClause[] }>;
   listings: Record<string, { item: number; count: number; type: string; cost: number }>;
   items: Record<string, { icon: string }>;
 }

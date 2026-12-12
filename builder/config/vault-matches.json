@@ -1,0 +1,40 @@
+{
+ "about": "Lot C (D90, D92) : objectif de la chambre forte → ObjectiveMatch. Règles appliquées dans l'ordre au titre anglais de l'API (/v2/wizardsvault/objectives) ; la première qui correspond l'emporte. Une clause sans contrainte = « partout ». {place} : carte ou région de /v2/maps, sinon alias.",
+ "traits": ["EVENTS", "GROUP_EVENTS", "KILL", "VETERANS", "CHAMPIONS", "LEGENDARY", "BREAKBAR", "GATHER", "FISH", "BOUNTY", "RIFT_HUNT", "HEART"],
+ "kinds": ["WORLD_BOSS", "JUMPING_PUZZLE", "FRACTAL", "CONVERGENCE", "RAID"],
+ "aliases": {
+  "Maguuma Jungle": {
+   "wiki": "Maguuma Jungle",
+   "note": "Notes : « For purposes of weekly objectives in the Wizard's Vault, the term \"Maguuma Jungle\" includes the locations listed on this page and excludes the Heart of Maguuma. »",
+   "maps": ["Rata Sum", "The Grove", "Caledon Forest", "Metrica Province", "Brisban Wildlands", "Sparkfly Fen", "Mount Maelstrom", "Labyrinthine Cliffs"]
+  },
+  "Orr": {
+   "wiki": "Orr",
+   "note": "La page Orr redirige vers Ruins of Orr ; zones explorables listées.",
+   "maps": ["Straits of Devastation", "Malchor's Leap", "Cursed Shore", "Siren's Landing"]
+  }
+ },
+ "rules": [
+  {"pattern": "^(Log In|Salvage \\d+ Items|Identify \\d+ Pieces of Unidentified Gear)$", "clauses": [{}]},
+  {"pattern": "^(Dodge \\d+ Enemy Attacks Using a Dodge Roll|Perform \\d+ Combo Skills in Combat|Defeat \\d+ Enemies( While Under an? (Nourishment|Enhancement) Effect)?)$", "clauses": [{"traits": ["KILL"]}]},
+  {"pattern": "^Defeat \\d+ Enemies in (the )?(?P<place>.+?)( Region)?$", "clauses": [{"traits": ["KILL"], "place": "{place}"}]},
+  {"pattern": "^Defeat \\d+ Veteran(-Rank)? Enemies$", "clauses": [{"traits": ["VETERANS"]}]},
+  {"pattern": "^Defeat \\d+ Champion-Rank Enemies$", "clauses": [{"traits": ["CHAMPIONS"]}]},
+  {"pattern": "^Defeat \\d+ Legendary-Rank Enem(y|ies)$", "clauses": [{"traits": ["LEGENDARY"]}]},
+  {"pattern": "^Break \\d+ Enemy's Defiance Bar$", "clauses": [{"traits": ["BREAKBAR"]}]},
+  {"pattern": "^Defeat (the )?(?P<target>.+?)( World Boss)? or Complete Events in (?P<place>.+)$", "clauses": [{"kinds": ["WORLD_BOSS"], "target": "{target}"}, {"traits": ["EVENTS"], "place": "{place}"}]},
+  {"pattern": "^Defeat (?P<a>[A-Z][\\w ]+?)( Enemies)? or (?P<b>[A-Z][\\w ]+?)( Enemies)?$", "clauses": [{"traits": ["KILL"], "enemies": "{a}"}, {"traits": ["KILL"], "enemies": "{b}"}]},
+  {"pattern": "^Complete \\d+ Events$", "clauses": [{"traits": ["EVENTS"]}]},
+  {"pattern": "^Complete a Meta-Event or Events in (the )?(?P<a>.+?) or Events in (the )?(?P<b>.+)$", "clauses": [{"traits": ["EVENTS"], "place": "{a}"}, {"traits": ["EVENTS"], "place": "{b}"}]},
+  {"pattern": "^Complete \\d+ Bounty Missions in (the )?(?P<place>.+?) or Group Events$", "clauses": [{"traits": ["BOUNTY"], "place": "{place}"}, {"traits": ["GROUP_EVENTS"]}]},
+  {"pattern": "^Complete \\d+ Rift Hunts in (the )?(?P<place>.+?) or Group Events$", "clauses": [{"traits": ["RIFT_HUNT"], "place": "{place}"}, {"traits": ["GROUP_EVENTS"]}]},
+  {"pattern": "^Participate in \\d+ Rift Hunt Events?$", "clauses": [{"traits": ["RIFT_HUNT"]}]},
+  {"pattern": "^Complete (\\d+|a) Fractals? in the Fractals of the Mists$", "clauses": [{"kinds": ["FRACTAL"]}]},
+  {"pattern": "^Complete a Convergence or Fractal$", "clauses": [{"kinds": ["CONVERGENCE", "FRACTAL"]}]},
+  {"pattern": "^Complete Any Raid Encounter$", "clauses": [{"kinds": ["RAID"]}]},
+  {"pattern": "^Complete a Renown Heart$", "clauses": [{"traits": ["HEART"]}]},
+  {"pattern": "^Complete the (?P<target>.+) Jumping Puzzle$", "clauses": [{"kinds": ["JUMPING_PUZZLE"], "target": "{target}"}]},
+  {"pattern": "^Catch \\d+ Fish$", "clauses": [{"traits": ["FISH"]}]},
+  {"pattern": "^(Gather \\d+ (Crafting )?Resources.*|Gather \\d+ Resources with a (Mining Pick|Logging Axe)|Harvest \\d+ Resources with a Harvesting Sickle)$", "clauses": [{"traits": ["GATHER"]}]}
+ ]
+}
