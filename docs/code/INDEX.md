@@ -7,7 +7,7 @@ Trouver la tâche, lire **une** fiche, puis seulement le passage utile. Règles 
 | L'ordre des propositions, les alternatives | `engine.md` | `engine/src/choice.ts` | `choice.test.ts` |
 | Ce qui rend une action possible, la priorité des favoris | `engine.md` | `engine/src/actions.ts` | `state.test.ts`, `choice.test.ts` |
 | Les accès déduits, les questions | `engine.md` | `accesses.ts`, `question.ts` | `choice.test.ts` |
-| L'achèvement d'un succès ou d'un méta | `engine.md` | `objectives.ts`, `logic.ts` | `state.test.ts` |
+| L'achèvement d'un succès ou d'un méta-succès | `engine.md` | `objectives.ts`, `logic.ts` | `state.test.ts` |
 | Les horaires d'événement | `engine.md` | `schedule.ts` | `state.test.ts` |
 | **L'apparence** (couleurs, tailles, disposition) | `look.md` | `ui/style.css`, une section | — |
 | L'écran « À faire » | `client.md` | `ui/Now.svelte`, `app/view.ts` | `client/test/state.test.ts` |

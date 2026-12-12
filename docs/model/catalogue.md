@@ -26,6 +26,26 @@ Expressions d'achèvement comme pour `Objective` (R10). Porte la quantité cible
 Activité réalisable : participer à un événement, récolter, fabriquer, explorer, acheter, terminer une instance…
 Attributs : identifiant, description, type, durée estimée, portée d'exécution, `RepeatPolicy`, arbre de conditions `0..1`, `TheoreticalEffect` `0..*`, `Location` et/ou `EventDefinition` éventuelles, objectifs auxquels elle contribue, références de vérification.
 
+## Activity `[V]` (D92)
+Ce que le joueur fait en jeu, et que le moteur propose (D87) : méta-événement, convergence, fractale, world boss, étape d'histoire, tâche de carte.
+Attributs :
+- identifiant, sorte (`META_EVENT`, `CONVERGENCE`, `FRACTAL` : une par fractale, `WORLD_BOSS`, `STORY`, `MAP`), nom exact dans le jeu ;
+- `Location` `0..1` ; la région vient de la carte (API) ;
+- `EventDefinition` `0..1`, quand l'activité a un horaire ;
+- actions incluses `0..*` : actions du pack réalisables pendant l'activité (succès de la Bataille de Tarir) ;
+- `ActivityTrait` `0..*` : ce qu'on y fait, pour les objectifs génériques ;
+- récompenses garanties `0..*`, sourcées (mode *Farm*, D88) ; aucun taux de butin non sourcé (Q33) ;
+- sources.
+
+Une action rattachée à aucune activité est proposée seule, comme une activité implicite : les packs existants restent valables.
+
+## ActivityTrait `[V]`
+Ce qu'une activité fait faire, dans une liste fermée tenue par le projet : `EVENTS`, `KILL`, `CHAMPIONS`, `BOSS`, `GATHER`, `JUMPING_PUZZLE`, `FRACTAL`… Chaque trait est sourcé (wiki, API) ; un trait non sourcé n'est pas déclaré (I4).
+
+## ObjectiveMatch `[V]`
+Pour un objectif générique (chambre forte, certains quotidiens), condition sur les activités qui le font avancer, à la place d'actions déclarées une à une : traits exigés (tous), lieu (région, carte ou sorte d'activité), cible nommée (world boss, puzzle de saut, méta-événement), famille d'ennemis, ou « partout ». Une activité le fait avancer si elle y satisfait ; « partout » : toute activité, en passant.
+Sans quantité : l'activité fait avancer l'objectif, sans dire de combien (I4) ; l'avancement vient de la lecture du compte. Les conditions sont tirées du titre de l'objectif par une table sourcée (lot C, D90) ; un titre non reconnu laisse l'objectif sans activité.
+
 ## AtomicCondition
 Feuille d'un arbre de conditions d'action. Elle porte :
 - une cible typée : objectif atteint, ressource disponible, déblocage acquis, cooldown, disponibilité d'un événement ;

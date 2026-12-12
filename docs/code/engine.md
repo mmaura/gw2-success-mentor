@@ -17,8 +17,8 @@ Types seulement : `Facts` (lecture, accès déclarés, réalisations) et `Contex
 Vrai, faux, inconnu : `all()`, `any()`, `atLeast()`.
 
 ### engine/src/objectives.ts
-`objectiveStates()` : état de chaque succès. `evaluate()` traite les métas.
-- Piège : méta `EQUIVALENT` dont la lecture contredit les membres → `CONFLICTING`, donc inconnu.
+`objectiveStates()` : état de chaque succès. `evaluate()` traite les méta-succès.
+- Piège : méta-succès `EQUIVALENT` dont la lecture contredit les membres → `CONFLICTING`, donc inconnu.
 - Piège : absent de l'API = zéro seulement si la règle dit `absent: NOT_STARTED`.
 
 ### engine/src/accesses.ts
@@ -43,7 +43,7 @@ Objectifs périodiques (D81). `current()` : oublie la progression lue avant la r
 - Nouveau code `Why` : mêmes suites que `Reason`.
 
 ### engine/src/goal.ts
-`worthOf()` : gain d'une action selon le but (D78), métas compris ; `ranks()` : ordre de préférence.
+`worthOf()` : gain d'une action selon le but (D78), méta-succès compris ; `ranks()` : ordre de préférence.
 
 ### engine/src/question.ts
 `questionFor()` : une question au plus. `access()` cherche celle qui libère le plus d'actions.
@@ -52,4 +52,4 @@ Objectifs périodiques (D81). `current()` : oublie la progression lue avant la r
 Bilan en ligne de commande, lit `samples/account/` (accord du propriétaire requis pour relire le compte). Heure au format `2026-12-11T20:00`.
 
 ## Tests
-`engine/test/helpers.ts` fabrique pack, faits et contexte. Dans `choice.test.ts`, `world` donne deux métas A et B (actions a1–a4, b1–b2) et `choice` résume un résultat. `real-pack.test.ts` exige `dist/`.
+`engine/test/helpers.ts` fabrique pack, faits et contexte. Dans `choice.test.ts`, `world` donne deux méta-succès A et B (actions a1–a4, b1–b2) et `choice` résume un résultat. `real-pack.test.ts` exige `dist/`.

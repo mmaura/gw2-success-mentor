@@ -22,9 +22,11 @@ Statut : `[V]` (D40).
 | Entité | Domaine | Rôle | Fichier |
 |---|---|---|---|
 | `Pack` | Catalogue | Ensemble distribuable de contenus | catalogue |
-| `Objective` | Catalogue | Résultat à atteindre (succès, méta, collection…) | catalogue |
+| `Objective` | Catalogue | Résultat à atteindre (succès, méta-succès, collection…) | catalogue |
 | `ObjectiveTier` | Catalogue | Seuil quantifié d'un objectif | catalogue |
-| `Action` | Catalogue | Activité réalisable par le joueur | catalogue |
+| `Activity` | Catalogue | Ce que le joueur fait en jeu ; réunit des actions (D87) | catalogue |
+| `ActivityTrait` / `ObjectiveMatch` | Catalogue | Ce qu'on fait dans une activité / activités qui font avancer un objectif générique | catalogue |
+| `Action` | Catalogue | Geste précis qui fait avancer un objectif | catalogue |
 | `AtomicCondition` | Catalogue | Feuille d'un arbre de conditions d'action | catalogue |
 | `RepeatPolicy` | Catalogue | Répétitions autorisées d'une action | catalogue |
 | `CooldownRule` | Catalogue | Règle statique de recharge | catalogue |
@@ -57,10 +59,11 @@ Statut : `[V]` (D40).
 | Cooldown ≠ durée d'exécution ; `CooldownRule` ≠ `AvailabilityState` | R08 |
 | `EventDefinition` ≠ `EventOccurrence` ≠ `Participation` ≠ validation | R13, R14 |
 | `UNKNOWN` ≠ faux, zéro ou disponible | R15 |
+| `Activity` (ce qu'on fait) ≠ `Objective` (ce qui se remplit) ; méta-événement ≠ méta-succès | D87, R21 |
 | Identité d'une source ≠ fraîcheur ou confiance de l'affirmation | `logic.md` |
 
 ## Glossaire FR → identifiant (D16)
-Objectif `Objective` · Palier `ObjectiveTier` · Règle d'achèvement `CompletionRule` · Politique de répétition `RepeatPolicy` ·
+Activité `Activity` · Trait d'activité `ActivityTrait` · Condition d'objectif générique `ObjectiveMatch` · Objectif `Objective` · Palier `ObjectiveTier` · Règle d'achèvement `CompletionRule` · Politique de répétition `RepeatPolicy` ·
 Règle de cooldown `CooldownRule` · Effet théorique `TheoreticalEffect` · Déblocage `Unlock` · Localisation `Location` ·
 Règle de validation `ValidationRule` · Compte `Account` · Personnage `Character` · Preuve `Evidence` · État d'objectif `ObjectiveState` ·
 Portée `Scope` (`ACCOUNT`, `CHARACTER`).

@@ -16,7 +16,7 @@ Tous les succès (D80), sans guide. `assemble()` : succès, périodes (D81) et a
 ### builder/progression_builder/vault.py
 Chambre forte du sorcier (D84), API publique : `assemble()` (pur, testé) et `build()` ; devise : `config/vault.json` ; remises reprises du catalogue (D81).
 ### builder/progression_builder/events.py
-`texts()` : nom officiel, événements précédents, méta, par langue. Page du wiki de chaque événement : `config/events.json` (obligatoire). Nom : API v1 par identifiant, sinon lien français du wiki, sinon anglais signalé.
+`texts()` : nom officiel, événements précédents, méta-événement, par langue. Page du wiki de chaque événement : `config/events.json` (obligatoire). Nom : API v1 par identifiant, sinon lien français du wiki, sinon anglais signalé.
 
 ### builder/progression_builder/generate.py
 Guide « Return » depuis l'API et le wiki. Le plus gros fichier : ne lire que la méthode utile. `run()` : déroulé ; `_action()` : une action ; `_event()` : événement et horaire ; `_access()`, `_unlocks()` : accès ; `_episode()` : épisode, offert selon `seasonAccess` de la config (D85) ; `_place()` : lieu (coordonnées du wiki, sinon centre du secteur) ; `classify()` : modèle d'action d'après le texte.
@@ -53,7 +53,7 @@ API : histoires et étapes.
 ### builder/progression_builder/wrappers/timers.py
 Wiki : horaires d'événements.
 ### builder/progression_builder/wrappers/wiki_achievements.py
-Wiki : lignes de succès, composition des métas.
+Wiki : lignes de succès, composition des méta-succès.
 ### builder/progression_builder/wrappers/wiki_contents.py
 Wiki : contenu moyen des conteneurs (`parse()`, règles en tête du fichier), identifiants d'objet par page. Requêtes sémantiques par 15.
 ### builder/progression_builder/wrappers/wiki_pages.py

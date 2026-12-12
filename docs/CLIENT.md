@@ -22,7 +22,7 @@ Quotidiens et hebdomadaires : proposés selon le programme du jour et le but (D8
 Plus tard : historique au-delà du journal (§5), sauvegarde, notifications d'événement.
 
 ## 3. Écran Maintenant
-Mise en avant, dans l'ordre : nom exact du succès et son icône ; favori servi ; ce qu'il faut faire ; événement du jeu (nom exact, horaire, suite) ; éléments manquants  ; carte (D76) ; point de passage. Puis : métas dont il fait partie, pourquoi cette proposition, ce qui reste à vérifier.
+Mise en avant, dans l'ordre : nom exact du succès et son icône ; favori servi ; ce qu'il faut faire ; événement du jeu (nom exact, horaire, suite) ; éléments manquants  ; carte (D76) ; point de passage. Puis : méta-succès dont il fait partie, pourquoi cette proposition, ce qui reste à vérifier.
 
 Disposition, menu et « Dans l'heure » : D86. Activités et modes, à venir (D87, D88, lots B à D de D90). Type de jeu actuel (D78, D86) : *Non spécifié*, *Points de succès*, *Or* ; gain affiché sur chaque proposition, date des prix pour l'or. Le choix est conservé. Points et or d'un succès entier, en icônes (celle du comptoir en plus pour la revente), sur toutes les vues où il figure.
 

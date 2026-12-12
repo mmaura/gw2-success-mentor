@@ -21,6 +21,10 @@ La structure interne des arbres (nœuds, parents, partage) est définie dans `lo
 | Action — TheoreticalEffect | `0..*` ; chaque effet appartient à `1` action et cible une entité typée. |
 | Action — Location | `0..1` localisation principale ; une localisation sert à `0..*` actions. |
 | Action — EventDefinition | `0..1` ; une définition concerne `0..*` actions. |
+| Activity — Action | `0..*` dans les deux sens : une action peut se faire pendant plusieurs activités. |
+| Activity — Location / EventDefinition | `0..1` chacune ; une localisation ou une définition sert `0..*` activités. |
+| Activity — ActivityTrait | `0..*` ; un trait qualifie `0..*` activités. |
+| Objective — ObjectiveMatch | `0..1` ; une condition appartient à `1` objectif. |
 | Source — donnée/assertion | `0..*` références par donnée, chacune avec son origine et ses dates. |
 
 ## Personnel, planification, constat
