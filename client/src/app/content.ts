@@ -53,6 +53,10 @@ export function activityPack(data: Activities, texts: Texts, language: string): 
   const out = { format: 1, validations: {}, unlocks: {}, objectives: {}, locations: {}, events: {}, actions: {}, waypoints: {}, texts: { [language]: {} } } as unknown as RawPack & Extra;
   // Noms des cartes et points de passage, tels que compilés ; titres des activités repris pour l'événement et l'action.
   const words: Texts = { ...texts };
+  const titleOf = (id: string, a: Activity): string => texts[`activities.${id}.title`] ?? a.wiki;
+  // Un même titre sur plusieurs cartes (incursions, anomalies) : le nom de la carte les distingue (D95).
+  const seen = Object.entries(data.activities).map(([id, a]) => titleOf(id, a));
+  const shared = new Set(seen.filter((t, i) => seen.indexOf(t) !== i));
   for (const [id, a] of Object.entries(data.activities)) {
     const place = `place:${id}`;
     // Sans position, le point de passage n'est pas repris : l'application propose alors ceux de la carte.
@@ -61,7 +65,8 @@ export function activityPack(data: Activities, texts: Texts, language: string): 
     if (point) out.waypoints[String(point.id)] = { code: point.code, coord: point.coord };
     out.events[id] = { availability: "RECURRING", confidence: "PROBABLE", cycle: a.cycle, location: place };
     out.actions[id] = { type: a.kind, scope: "ACCOUNT", repeat: { limit: "UNLIMITED" }, conditions: { all: [] }, contributes: [], event: id } as never;
-    const title = texts[`activities.${id}.title`] ?? a.wiki;
+    const map = texts[`maps.${a.map}.title`];
+    const title = shared.has(titleOf(id, a)) && map ? `${titleOf(id, a)} (${map})` : titleOf(id, a);
     words[`activities.${id}.title`] = title;
     words[`events.${id}.title`] = title;
     words[`actions.${id}.title`] = title;

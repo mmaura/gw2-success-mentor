@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ActionState } from "../../engine/src/index.ts";
 import { farmSlots, slotsAt } from "../src/app/calendar.ts";
-import { contentOf, type Activities, type RawCatalogue, type RawPack } from "../src/app/content.ts";
+import { activityPack, contentOf, type Activities, type RawCatalogue, type RawPack } from "../src/app/content.ts";
 
 const base = { format: 1, validations: {}, unlocks: {}, locations: {}, events: {}, waypoints: {}, objectives: {}, actions: {} };
 const cycle = (lead: [boolean, number][], pattern: [boolean, number][]) => ({
@@ -74,6 +74,16 @@ test("activités : pack du moteur, titre traduit sinon nom du wiki, point de pas
   assert.equal((farming.pack.locations["place:act-shatterer"] as { waypoints?: number[] } | undefined)?.waypoints, undefined);
   assert.deepEqual(Object.keys(farming.activities ?? {}).sort(), ["act-shatterer", "act-tarir"]);
   assert.equal(farming.texts["waypoints.2.title"], "Près");
+});
+
+test("activités : un titre partagé par plusieurs cartes porte le nom de la carte", () => {
+  const twin = { activities: { "act-a-5": { ...activities.activities["act-shatterer"]! }, "act-a-6": { ...activities.activities["act-shatterer"]!, map: 6 }, ...activities.activities } } as Activities;
+  const texts = { "maps.5.title": "Plaines", "maps.6.title": "Collines", "activities.act-tarir.title": "Bataille de Tarir", "maps.7.title": "Inutile" };
+  const pack = activityPack(twin, texts, "fr");
+  const words = pack.texts["fr"] as Record<string, string>;
+  assert.equal(words["actions.act-a-5.title"], "The Shatterer (Plaines)");
+  assert.equal(words["actions.act-a-6.title"], "The Shatterer (Collines)");
+  assert.equal(words["actions.act-tarir.title"], "Bataille de Tarir");
 });
 
 test("« Dans l'heure » ignore une activité qui ne fait avancer aucun objectif ; le mode Farm la montre", () => {
