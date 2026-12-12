@@ -10,6 +10,7 @@
   "byName": "Daily Tier \\d (.+)",
   "byScale": "Daily Recommended Fractal—Scale (\\d+)"
  },
+ "rewardLimits": {"once per day per account": "DAY", "once per week per account": "WEEK"},
  "skipEntries": {
   "t": "modèle vide",
   "core-dn": "cycle jour et nuit, pas une activité",

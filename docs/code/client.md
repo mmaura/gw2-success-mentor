@@ -29,7 +29,7 @@ Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `content`
 ### client/src/app/vault.ts
 Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attribués ajoutés au pack, valeur `acclaim` ; `fillers()` : actions des guides et activités qui remplissent un objectif en passant (type, traits, carte) ; `vaultFacts()` : avancement et programme, sauf période commencée après la lecture ; `vaultView()` : onglet ; `routineLeft()` : routine pas finie (D88). Spéciaux : affichés seulement.
 ### client/src/app/calendar.ts
-« Dans l'heure » (D86). `slotsAt()` : événements à horaire (`cycle`) en cours ou ouvrant avant `HORIZON`, avec carte, point de passage le plus proche et succès servis ; une activité seulement si elle sert un objectif. `farmSlots()` : mode *Farm*, dans l'ordre du moteur (`engine.md`), sur `FARM_HORIZON`.
+« Dans l'heure » (D86). `slotsAt()` : événements à horaire (`cycle`) en cours ou ouvrant avant `HORIZON`, avec carte, point de passage le plus proche et succès servis ; une activité seulement si elle sert un objectif. `farmSlots()` : mode *Farm*, dans l'ordre du moteur (`engine.md`), sur `FARM_HORIZON`. `rewards` d'un créneau : récompenses garanties (D97), nom de l'API sinon du wiki.
 ### client/src/app/map.ts
 `frame()` : cadrage d'office ; `tilesOf()` : tuiles visibles ; `zoom()`, `pan()`.
 ### client/src/app/codex.ts
@@ -41,7 +41,7 @@ Page courante, messages d'erreur, clé ; barre (menu, personnage, lieu, lecture)
 ### client/src/ui/Menu.svelte
 Bouton et panneau du menu (`dialog`) : pages (`Page`), festivals, relecture du compte et des données publiées, clé.
 ### client/src/ui/Calendar.svelte
-« Dans l'heure » : icône, gains, chronique, liens et étoile du premier succès servi, comme « À faire » ; en cours marqué à part, copie du point de passage ; deux lignes au téléphone. `farm` : liste du mode *Farm*, tout montrée. Apparence de tous les écrans : `look.md`.
+« Dans l'heure » : icône, gains, chronique, liens et étoile du premier succès servi, comme « À faire » ; en cours marqué à part, copie du point de passage ; deux lignes au téléphone. `farm` : liste du mode *Farm*, tout montrée, avec la ligne « Garanti » ; `quantity()` : quantité libre du wiki entre parenthèses. Apparence de tous les écrans : `look.md`.
 ### client/src/ui/Header.svelte — Personnage, lieu.
 ### client/src/ui/ReadState.svelte — Dans la barre : âge, « à relire », échec de la lecture ; un clic relit (D89).
 ### client/src/ui/KeyForm.svelte — Saisie de la clé.

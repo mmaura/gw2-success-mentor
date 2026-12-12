@@ -114,6 +114,17 @@ def write_matches(path: Path, chest: dict[str, Any], titles: dict[str, str], unm
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def write_rewards(path: Path, acts: dict[str, Any], review: dict[str, list[str]]) -> None:
+    """Relecture de D97 : par page d'activité, récompenses garanties retenues, lignes écartées. Fichier généré, hors Git."""
+    lines = ["# Récompenses garanties des activités (généré)", "", "Règles : `builder/config/activities.json` `rewardLimits`.", ""]
+    kept = {a["wiki"]: a.get("rewards", []) for a in acts.values() if "cycle" in a}
+    for page in sorted(review):
+        shown = ", ".join(f"{r['name']} ×{r['qty']}" + (f" ({r['limit']})" if "limit" in r else "") for r in kept.get(page, []))
+        lines.append(f"- {page} → {shown or '—'}" + (f" ; écartées : {'; '.join(review[page])}" if review[page] else ""))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="progression_builder.compile")
     parser.add_argument("--out", type=Path, default=ROOT / "dist")
@@ -138,7 +149,7 @@ def main(argv: list[str]) -> int:
         data, texts = catalogue.build(src, base.build(src)[0], settings, maps, prices)
         files = {"catalogue/data.json": encode(data), **{f"catalogue/{l}.json": encode(t) for l, t in texts.items()}}
         current = ROOT / "activities"
-        acts, act_words, act_left = activities.build(src, load(ROOT / "builder/config/activities.json"), maps, data, texts["en"])
+        acts, act_words, act_left, act_review = activities.build(src, load(ROOT / "builder/config/activities.json"), maps, data, texts["en"])
         act_files = {"activities/data.json": encode(acts), **{f"activities/{l}.json": encode(t) for l, t in act_words.items()}}
         current = ROOT / "vault"
         chest, words, unmatched = vault.build(src, load(ROOT / "builder/config/vault.json"), settings,
@@ -160,6 +171,9 @@ def main(argv: list[str]) -> int:
     matched = sum("match" in o for o in chest["objectives"].values())
     print(f"chambre forte : {matched} objectifs PvE reliés aux activités, {len(unmatched)} sans correspondance (build/vault/MATCHES.md)")
     write_matches(ROOT / "build/vault/MATCHES.md", chest, words["en"], unmatched)
+    write_rewards(ROOT / "build/activities/REWARDS.md", acts["activities"], act_review)
+    given = sum("rewards" in a for a in acts["activities"].values())
+    print(f"activités : {given} avec récompenses garanties, {len(act_review) - given} sans (build/activities/REWARDS.md)")
     described = lambda found: [{"file": n, "bytes": len(b), "sha256": hashlib.sha256(b).hexdigest()} for n, b in found.items()]
     about = described(files)
     # Le manifeste en dernier : il ne désigne jamais un fichier absent.

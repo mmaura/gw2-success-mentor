@@ -19,6 +19,8 @@ export interface Slot {
   waypoint?: Waypoint;
   /** Succès que l'événement fait avancer, d'après les actions du pack, dans l'ordre du pack. */
   achievements: string[];
+  /** Récompenses garanties de l'activité (D97), nommées dans la langue si l'objet est connu. */
+  rewards: { name: string; qty: string; limit?: "DAY" | "WEEK" }[];
 }
 
 /** Événements en cours, puis ceux qui ouvrent avant `now + horizon`, par heure d'ouverture. */
@@ -39,6 +41,9 @@ function slotOf(content: Content, id: string, window: Window, now: number): Slot
     probable: event.confidence !== "VERIFIED",
     ...(spot.sorted && spot.list[0] ? { waypoint: spot.list[0] } : {}),
     achievements: [...new Set(Object.values(content.pack.actions).filter((a) => a.event === id).flatMap((a) => a.contributes.map((c) => c.objective)))],
+    rewards: (content.activities?.[id]?.rewards ?? []).map((r) => ({
+      name: (r.item !== undefined && content.texts[`items.${r.item}.title`]) || r.name, qty: r.qty, ...(r.limit ? { limit: r.limit } : {}),
+    })),
   };
 }
 

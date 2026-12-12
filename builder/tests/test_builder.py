@@ -600,6 +600,15 @@ class Activities(unittest.TestCase):
         self.assertEqual(titles["activities.act-the-shatterer.title"], "The Shatterer")  # world boss : nom du boss
         self.assertEqual(left, {"wb/Nowhere": "carte inconnue"})  # rien n'est deviné (I4)
 
+    def test_guaranteed(self):
+        row = lambda item, chance="Guaranteed", notes=(), qty=("1",), avail=("Current",): {
+            "item": [item], "chance": [chance], "notes": list(notes), "qty": list(qty), "availability": list(avail)}
+        rows = [row("Chest", notes=["Once per day per account"]), row("Bag", qty=["1-5"]), row("Bag", qty=["1-5"]),  # doublon
+                row("Box", notes=["Event failure"]), row("Rare", chance="Chance"), row("Old", avail=["Historical"])]
+        found, left = activities.guaranteed(rows, {"once per day per account": "DAY"})
+        self.assertEqual(found, [{"name": "Chest", "qty": "1", "limit": "DAY"}, {"name": "Bag", "qty": "1-5"}])
+        self.assertEqual(left, ["Box (Event failure)"])  # condition : écartée, à relire
+
     def test_fractals(self):
         # Modèle fictif : deux fractales qui couvrent à elles deux les échelles 1 à 100.
         low, high = ", ".join(map(str, range(1, 51))), ", ".join(map(str, range(51, 101)))

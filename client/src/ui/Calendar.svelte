@@ -16,6 +16,8 @@
   const slots = $derived(farm ? farmSlots(content, app.result?.situation.actions ?? [], app.now) : slotsAt(content, app.now));
   const key = $derived(farm ? "farm" : "soon");
   const pin = $derived(content.icons.waypoint && iconUrl(content.icons.waypoint));
+  // Quantité du wiki, en texte libre (« 2-8, 10 ») : entre parenthèses si ce n'est ni un nombre ni une fourchette.
+  const quantity = (q: string): string => (q === "1" ? "" : /^\d+(-\d+)?$/.test(q) ? ` ×${q}` : ` (${q})`);
   let all = $state(false);
   let copied = $state("");
 
@@ -55,6 +57,9 @@
               <Star {app} id={first} name={name(content, `objectives.${first}`)} />
             {/if}
           </div>
+          {#if farm && s.rewards.length > 0}
+            <small class="rewards">{t("farm.rewards")} {s.rewards.map((r) => `${r.name}${quantity(r.qty)}${r.limit ? ` (${t(`farm.limit.${r.limit}`)})` : ""}`).join(" · ")}</small>
+          {/if}
           {#if s.waypoint}<button class="icon" onclick={() => s.waypoint && copy(s.waypoint)}><Icon src={pin} size={24} label={t("waypoint")} />{t("now.copy", { name: s.waypoint.name })}</button>{/if}
         </li>
       {/each}

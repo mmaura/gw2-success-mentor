@@ -41,6 +41,8 @@ export interface Activity {
   scales?: number[];
   /** Actions du catalogue faites pendant l'activité : elles prennent son lieu (D96). */
   actions?: string[];
+  /** Récompenses garanties (D97) : nom du wiki, objet de l'API s'il est connu, quantité ou fourchette, limite par compte. */
+  rewards?: { name: string; item?: number; qty: string; limit?: "DAY" | "WEEK" }[];
   names: string[];
   wiki: string;
   waypoint?: { id: number; code: string; coord?: [number, number] };

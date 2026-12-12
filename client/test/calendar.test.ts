@@ -95,6 +95,13 @@ test("fractale : sans horaire ni place en Farm, ses quotidiennes prennent son li
   assert.equal((pack.actions["cat-9"] as { type?: string }).type, "OTHER");
 });
 
+test("mode Farm : récompenses garanties nommées dans la langue si l'objet est connu, sinon par le wiki", () => {
+  const rewarded = { activities: { "act-tarir": { ...activities.activities["act-tarir"]!, rewards: [{ name: "Bag of Gear", item: 7, qty: "1-5" }, { name: "Chest", qty: "1", limit: "DAY" as const }] } } };
+  const content = contentOf([guide], catalogue, {}, "fr", undefined, { data: rewarded, texts: { "items.7.title": "Sac d'équipement" } });
+  const tarir = farmSlots(content, [], at("00:40")).find((s) => s.event === "act-tarir");
+  assert.deepEqual(tarir?.rewards, [{ name: "Sac d'équipement", qty: "1-5" }, { name: "Chest", qty: "1", limit: "DAY" }]);
+});
+
 test("« Dans l'heure » ignore une activité qui ne fait avancer aucun objectif ; le mode Farm la montre", () => {
   assert.deepEqual(slotsAt(farming, at("00:40")).map((s) => s.event), ["dragon"]);
   const slots = farmSlots(farming, [], at("00:40"));

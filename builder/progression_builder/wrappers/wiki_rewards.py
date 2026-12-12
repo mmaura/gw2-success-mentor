@@ -6,6 +6,7 @@ from typing import Any
 from ..sources import Sources
 
 REWARD = ["Rewards item", "Rewarded by", "Has rewarded item quantity", "Has rewarded item chance", "Has availability"]
+GIVEN = ["Rewards item", "Rewarded by", "Has rewarded item quantity", "Has rewarded item chance", "Has rewarded item notes", "Has availability"]
 CONTAINED = ["Contains item", "Contained in", "Has contained item quantity", "Has contained item chance", "Has availability"]
 
 
@@ -32,4 +33,13 @@ class Rewards:
             for page, results in self.src.wiki_ask_each("", field, [p for p in pages if not out[p]], fields).items():
                 found = [o for k, v in sorted(results.items()) if (o := parse(k, v, place, kind))]
                 out[page] += [o for n, o in enumerate(found) if o not in found[:n]]
+        return out
+
+    def given_by(self, pages: list[str]) -> dict[str, list[dict[str, Any]]]:
+        """Récompenses que chaque page donne (D97), telles que le wiki les enregistre : objet, quantité, chance, notes, disponibilité."""
+        plain = lambda vs: [v["fulltext"] if isinstance(v, dict) else str(v) for v in vs]
+        out: dict[str, list[dict[str, Any]]] = {}
+        for page, results in self.src.wiki_ask_each("[[Has context::Rewarded item]]", "Rewarded by", pages, GIVEN).items():
+            out[page] = [{"item": plain(v["Rewards item"]), "qty": plain(v["Has rewarded item quantity"]), "chance": plain(v["Has rewarded item chance"]),
+                          "notes": plain(v["Has rewarded item notes"]), "availability": plain(v["Has availability"])} for _, v in sorted(results.items())]
         return out

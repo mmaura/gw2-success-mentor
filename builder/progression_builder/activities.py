@@ -16,6 +16,8 @@ from .sources import Sources
 from .wrappers.maps import Maps
 from .wrappers import fractals
 from .wrappers.timers import URL, cycle_of
+from .wrappers.wiki_contents import WikiContents
+from .wrappers.wiki_rewards import Rewards
 
 
 def waypoint_id(code: str) -> int | None:
@@ -97,6 +99,27 @@ def targets(activities: dict[str, dict], kinds: list[str], target: str | None) -
     return found
 
 
+def guaranteed(rows: list[dict[str, Any]], limits: dict[str, str]) -> tuple[list[dict[str, Any]], list[str]]:
+    """
+    Pur (D97) : récompenses garanties d'une page. Ligne `Guaranteed` seulement, encore disponible ; une note est une condition
+    (échec, CM, participation, maîtrise) qui l'écarte, sauf une limite connue (`limits` : note en minuscules → période).
+    Rend les récompenses `{name, qty, limit?}` sans doublon, et les lignes écartées pour relecture.
+    """
+    out: list[dict[str, Any]] = []
+    left: list[str] = []
+    for r in rows:
+        if r["chance"] != ["Guaranteed"] or len(r["item"]) != 1 or any(a.lower() != "current" for a in r["availability"]):
+            continue
+        notes = [n.strip().lower() for n in r["notes"] if n.strip()]
+        if any(n not in limits for n in notes):
+            left.append(f"{r['item'][0]} ({'; '.join(r['notes'])})")
+            continue
+        found = {"name": r["item"][0], "qty": r["qty"][0] if r["qty"] else "1", **({"limit": limits[notes[0]]} if notes else {})}
+        if found not in out:
+            out.append(found)
+    return out, left
+
+
 def fractal_scales(text: str) -> dict[str, list[int]]:
     """
     Pur : échelles de chaque fractale, lues dans le premier `#switch` de `Template:Fractal info` (« | Nom = 1, 28, 52, 91 »).
@@ -144,9 +167,10 @@ def fractal_activities(scales: dict[str, list[int]], entry: int, titles: dict[st
 
 
 def build(src: Sources, config: dict[str, Any], maps: Maps, catalogue: dict[str, Any], english: dict[str, str]
-          ) -> tuple[dict[str, Any], dict[str, dict[str, str]], dict[str, str]]:
+          ) -> tuple[dict[str, Any], dict[str, dict[str, str]], dict[str, str], dict[str, list[str]]]:
     """
     Fichier d'horaires du wiki (relu chaque jour) ; points de passage et cartes de l'API, comme le catalogue.
+    Rend aussi, par page d'activité à horaire, les récompenses écartées à relire (D97).
     Fractales (D96) : échelles du wiki anglais, carte d'entrée publique de l'API, quotidiennes du catalogue (`english` : ses textes anglais).
     """
     timers = src.get(URL, daily=True)
@@ -169,12 +193,31 @@ def build(src: Sources, config: dict[str, Any], maps: Maps, catalogue: dict[str,
         raise ValueError(f"activité en double : {sorted(clash)[0]}")
     activities.update(frac)
     titles.update({f"activities.{i}.title": a["wiki"] for i, a in frac.items()})
+    # Récompenses garanties (D97) des activités à horaire, d'après les sous-objets du wiki ; objet nommé par l'API si sa page a un seul identifiant.
+    given = Rewards(src).given_by(sorted({a["wiki"] for a in activities.values() if "cycle" in a}))
+    review: dict[str, list[str]] = {}
+    for ident, a in activities.items():
+        if "cycle" not in a:
+            continue
+        found, dropped = guaranteed(given.get(a["wiki"], []), config["rewardLimits"])
+        if found:
+            a["rewards"] = found
+        review[a["wiki"]] = dropped if found or dropped else ["aucune récompense garantie enregistrée"]
+    # Identifiant du wiki absent de l'API : objet nommé par le wiki seul.
+    known = set(src.api("/v2/items"))
+    ids = WikiContents(src).ids(sorted({r["name"] for a in activities.values() for r in a.get("rewards", [])}))
+    for a in activities.values():
+        for r in a.get("rewards", []):
+            if len(ids.get(r["name"], [])) == 1 and ids[r["name"]][0] in known:
+                r["item"] = ids[r["name"]][0]
+    items = sorted({r["item"] for a in activities.values() for r in a.get("rewards", []) if "item" in r})
+    item_names = {l: {i: x["name"] for i, x in src.api_ids("/v2/items", items, l).items()} for l in LANGS}
     used = sorted({a["map"] for a in activities.values()})
     map_names = {l: {i: m["name"] for i, m in src.api_ids("/v2/maps", used, l).items()} for l in LANGS}
     texts: dict[str, dict[str, str]] = {}
     for l in LANGS:
         # Noms d'activités : ceux du wiki anglais ; le français reste à sourcer (affiché en anglais, D43).
-        words = {**titles, **{f"maps.{i}.title": map_names[l][i] for i in used}}
+        words = {**titles, **{f"maps.{i}.title": map_names[l][i] for i in used}, **{f"items.{i}.title": n for i, n in item_names[l].items()}}
         if l == "fr":
             # Nom français des fractales : liens entre langues (D96), sinon l'anglais.
             words.update({f"activities.{i}.title": t for i, a in frac.items() if (t := french_title(pages.get(a["wiki"]), linked, a["wiki"]))})
@@ -183,4 +226,4 @@ def build(src: Sources, config: dict[str, Any], maps: Maps, catalogue: dict[str,
             if w and w["id"] in places[l]:
                 words[f"waypoints.{w['id']}.title"] = places[l][w["id"]][1]["name"]
         texts[l] = words
-    return {"activities": activities}, texts, left
+    return {"activities": activities}, texts, left, review
