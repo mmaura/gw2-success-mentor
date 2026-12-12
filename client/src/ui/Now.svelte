@@ -2,7 +2,7 @@
   import type { Recommendation } from "../../../engine/src/index.ts";
   import type { App } from "../app/app.svelte.ts";
   import type { Content } from "../app/content.ts";
-  import { cardOf, doubtTexts, eventOf, iconUrl, isMap, labelOf, lineagesOf, name, placeName, waypointsOf, whyTexts, type Waypoint } from "../app/view.ts";
+  import { cardOf, doubtTexts, eventOf, focusText, iconUrl, isMap, labelOf, lineagesOf, name, passingText, placeName, waypointsOf, whyTexts, type Waypoint } from "../app/view.ts";
   import { hour, t } from "../i18n/i18n.ts";
   import Choice from "./Choice.svelte";
   import Gains from "./Gains.svelte";
@@ -66,7 +66,8 @@
       <h1>{label.title}</h1>
     {/each}
     {#if next.state.favorites.length > 0}
-      <p class="gold">★ {t("now.forFavorite", { objectives: next.state.favorites.map(title).join(", ") })}</p>
+      <p class="gold">{focusText(content, app.mode, next.state.favorites)}</p>
+      {#if next.state.passing.length > 0}<p class="passing">{passingText(content, next.state.passing)}</p>{/if}
     {/if}
 
     {#if result.goal && worth}<p class="gold"><Worth {content} goal={result.goal.value} {worth} action={next.state.action} /></p>{/if}

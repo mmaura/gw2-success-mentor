@@ -9,6 +9,7 @@ import { get, type Pack } from "./pack.ts";
 export type Why =
   | { code: "FOR_FAVORITES"; objectives: string[] }
   | { code: "FOR_GOAL"; value: string; worth: Worth }
+  | { code: "IN_PASSING"; objectives: string[] }
   | { code: "CHOSEN" }
   | { code: "SAME_PLACE"; place: string }
   | { code: "EVENT_OPEN" | "EVENT_SOON"; from: number; until: number }
@@ -25,7 +26,7 @@ export type WhyNot =
   | { code: "OTHER_PLACE"; place: string }
   | { code: "RANKED_AFTER"; criterion: "CHOSEN" | "EVENT_FIRST" | "EVENT_ORDER" | Criterion };
 
-type Criterion = "FAVORITE" | "GOAL" | "CERTAINTY" | "COMPLETES_OBJECTIVES" | "UNLOCKS_ACTIONS" | "PLACE_KNOWN" | "ORDER";
+type Criterion = "FAVORITE" | "GOAL" | "PASSING" | "CERTAINTY" | "COMPLETES_OBJECTIVES" | "UNLOCKS_ACTIONS" | "PLACE_KNOWN" | "ORDER";
 
 export interface Proposal {
   state: ActionState;
@@ -76,6 +77,8 @@ interface Candidate {
   /** Rang selon le but ; nul sans but. */
   ranks: [number, number];
   started: boolean;
+  /** Objectifs remplis en passant (D87). */
+  passing: number;
 }
 
 export function choose(pack: Pack, context: Context, objectives: ObjectiveStates, actions: readonly ActionState[]): Choice {
@@ -247,6 +250,7 @@ function describe(pack: Pack, { goal }: Context, wanted: ReadonlySet<string>, ob
     worth,
     ranks: goal === undefined ? [0, 0] : ranks(goal, worth),
     started: state.gains.some((g) => (objectives.get(g.objective)?.current ?? 0) > 0),
+    passing: state.passing.length,
   };
 }
 
@@ -271,11 +275,14 @@ const byId: Order<Candidate> = (a, b) => compare(a.state.action, b.state.action)
 
 const byFavorite: Order<Candidate> = by((c) => (c.state.favorites.length > 0 ? 0 : 1));
 const byGoal = ordered<Candidate>(by((c) => -c.ranks[0]), by((c) => -c.ranks[1]));
+/** À gain égal, ce qui remplit le plus d'objectifs en passant (D87). */
+const byPassing: Order<Candidate> = by((c) => -c.passing);
 
 /** Critères 4 et 5, dans l'ordre. */
 const CRITERIA: [Criterion, Order<Candidate>][] = [
   ["FAVORITE", byFavorite],
   ["GOAL", byGoal],
+  ["PASSING", byPassing],
   ["CERTAINTY", by((c) => (c.state.class === "READY" ? 0 : 1))],
   ["COMPLETES_OBJECTIVES", by((c) => -c.completes.length)],
   ["UNLOCKS_ACTIONS", by((c) => -c.frees)],
@@ -288,6 +295,7 @@ const byClosing = ordered<Candidate>(by((c) => c.state.window?.until ?? Infinity
 const byPlace = ordered<Candidate[]>(
   (a, b) => byFavorite(a[0]!, b[0]!),
   (a, b) => byGoal(a[0]!, b[0]!),
+  (a, b) => byPassing(a[0]!, b[0]!),
   // Sans guide, « une étape restante » ne dit pas si elle est facile : le guidé d'abord, puis ce qui est commencé.
   by((g) => (g.some((c) => c.guided) ? 0 : 1)),
   by((g) => (g.some((c) => c.guided || c.started) ? 0 : 1)),
@@ -300,6 +308,7 @@ function whyOf(c: Candidate, because: Proposal["because"], { place: here, goal }
   const why: Why[] = because === "CHOSEN" ? [{ code: "CHOSEN" }] : [];
   if (c.state.favorites.length > 0) why.push({ code: "FOR_FAVORITES", objectives: c.state.favorites });
   if (goal && c.worth.next > 0) why.push({ code: "FOR_GOAL", value: goal.value, worth: c.worth });
+  if (c.state.favorites.length > 0 && c.state.passing.length > 0) why.push({ code: "IN_PASSING", objectives: c.state.passing });
   const { window } = c.state;
   if (because === "CHOSEN" && window) why.push({ code: proposable(c.state) ? "EVENT_OPEN" : "EVENT_SOON", ...window });
   if ((because === "EVENT_OPEN" || because === "EVENT_SOON") && window) why.push({ code: because, ...window });

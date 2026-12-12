@@ -2,6 +2,7 @@
  "about": "Lot C (D90, D92) : objectif de la chambre forte → ObjectiveMatch. Règles appliquées dans l'ordre au titre anglais de l'API (/v2/wizardsvault/objectives) ; la première qui correspond l'emporte. Une clause sans contrainte = « partout ». {place} : carte ou région de /v2/maps, sinon alias.",
  "traits": ["EVENTS", "GROUP_EVENTS", "KILL", "VETERANS", "CHAMPIONS", "LEGENDARY", "BREAKBAR", "GATHER", "FISH", "BOUNTY", "RIFT_HUNT", "HEART"],
  "kinds": ["WORLD_BOSS", "JUMPING_PUZZLE", "FRACTAL", "CONVERGENCE", "RAID"],
+ "actionTypes": {"EVENT": ["EVENTS"], "KILL": ["KILL"], "BOUNTY": ["BOUNTY"], "HEART": ["HEART"], "GATHER": ["GATHER"]},
  "aliases": {
   "Maguuma Jungle": {
    "wiki": "Maguuma Jungle",

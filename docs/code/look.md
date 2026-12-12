@@ -16,7 +16,7 @@ Aucun style dans les composants : tout est dans `client/src/ui/style.css`.
 | Encadré, rangée, pastilles de liens | tous | `commun` | `ecran` |
 | Personnage, lieu (dans la barre) | `Header` | `entete`, `menu` | `entete` |
 | Barre, titre de la page ; panneau du menu, mises à jour | `Root`, `Menu` | `menu` | `barre` ; `menu` |
-| Type de jeu | `Goal` | `entete` | `but` |
+| Modes de jeu, récompense visée | `Modes` | `entete` | `modes` |
 | Deux zones ; « Dans l'heure » ; chambre forte dans « À faire » | `Root`, `Calendar`, `VaultTodo` | `zones` | `ecran` ; `calendrier` ; `chambre` |
 | Message, annulation | `Root` | `entete` | `ecran` |
 | Saisie de la clé | `KeyForm` | `entete` | `cle` |

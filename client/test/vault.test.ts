@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { recommend } from "../../engine/src/index.ts";
 import { read, type Fetch, type Reading, type VaultReading } from "../src/api/gw2.ts";
-import { contentOf, type RawCatalogue, type Vault } from "../src/app/content.ts";
+import { contentOf, type RawCatalogue, type RawPack, type Vault } from "../src/app/content.ts";
 import * as S from "../src/app/state.ts";
-import { vaultView, withVault } from "../src/app/vault.ts";
+import { fillers, routineLeft, vaultView, withVault } from "../src/app/vault.ts";
 import { cardOf, gainsOf } from "../src/app/view.ts";
 
 const NOW = Date.parse("2026-12-11T18:00Z");
@@ -30,7 +30,7 @@ const vault = (over: Partial<VaultReading> = {}): VaultReading => ({
 const reading = (v: VaultReading | null = vault(), at = NOW): Reading => ({ at, account: "acc", achievements: [], masteries: [], characters: [], quests: {}, ...(v ? { vault: v } : {}) });
 const decide = (r: Reading, goal?: S.GoalName, now = NOW) => {
   const content = withVault(base, r);
-  const state = goal ? S.playFor(S.initial(), goal) : S.initial();
+  const state = goal ? S.playMode(S.playFor(S.initial(), goal), "rewards") : S.initial();
   return { content, result: recommend(content.pack, S.factsOf(content, state.saved, r), S.contextOf(content, state, now)) };
 };
 
@@ -112,4 +112,38 @@ describe("lecture de la chambre forte", () => {
     assert.equal(await get({ "/v2/account/wizardsvault/weekly": 503 }), undefined);
     assert.equal(await get({}, null), undefined);
   });
+});
+
+describe("en passant : actions des guides (lot D)", () => {
+  const guide = {
+    format: 1, validations: { c: { absent: "NOT_STARTED" } }, unlocks: {}, events: {}, waypoints: {},
+    locations: { here: { kind: "POINT", map: 5 }, there: { kind: "POINT", map: 6 } },
+    objectives: { "ach-1": { api: 1, tiers: [1], validation: "c" } },
+    actions: {
+      fight: { type: "EVENT", scope: "CHARACTER", repeat: { limit: "UNLIMITED" }, conditions: { all: [] }, contributes: [{ objective: "ach-1", amount: 1 }], location: "here" },
+      far: { type: "EVENT", scope: "CHARACTER", repeat: { limit: "UNLIMITED" }, conditions: { all: [] }, contributes: [{ objective: "ach-1", amount: 1 }], location: "there" },
+      talk: { type: "TALK", scope: "CHARACTER", repeat: { limit: "UNLIMITED" }, conditions: { all: [] }, contributes: [{ objective: "ach-1", amount: 1 }], location: "here" },
+    },
+    texts: { fr: {} },
+  } as unknown as RawPack;
+  const matched: Vault = {
+    ...data, types: { EVENT: ["EVENTS"] },
+    objectives: { ...data.objectives, "wv-1": { ...data.objectives["wv-1"]!, match: [{ traits: ["EVENTS"], maps: [5] }] } },
+  };
+  const content = contentOf([guide], catalogue, {}, "fr", { data: matched, texts: {} });
+  test("type et carte : seules les actions qui satisfont une clause", () => assert.deepEqual(fillers(content, matched.objectives["wv-1"]!.match!), ["fight"]));
+  test("partout, ou sorte d'activité : en attente des activités", () => {
+    assert.deepEqual(fillers(content, [{}]), []);
+    assert.deepEqual(fillers(content, [{ kinds: ["FRACTAL"] }]), []);
+  });
+  test("l'objectif attribué s'ajoute à l'action, qui le remplit en passant", () => {
+    const c = withVault(content, reading());
+    assert.deepEqual(c.pack.actions.fight!.contributes.map((x) => x.objective), ["ach-1", "wv-1"]);
+    assert.deepEqual(c.pack.actions.far!.contributes.map((x) => x.objective), ["ach-1"]);
+  });
+});
+
+test("routine pas finie : quotidiens et hebdomadaires encore à faire (D88)", () => {
+  assert.equal(routineLeft(base, reading()), 1); // wv-1 à 1/3 ; wv-2 à réclamer ; spécial ignoré
+  assert.equal(routineLeft(base, undefined), 0);
 });

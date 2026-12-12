@@ -58,8 +58,11 @@ header select { color: var(--text); width: 100%; font-size: 1rem; }
 form { width: 100%; display: grid; gap: .6rem; }
 .toasts { position: fixed; inset: auto 0 0; display: grid; justify-items: center; pointer-events: none; }
 .toasts p { pointer-events: auto; background: #303a4a; border: 1px solid var(--line); border-radius: 10px; padding: .5rem .9rem; margin: .8rem; }
-.goal { display: grid; gap: .5rem; }
-.goal .row { align-items: center; }
+.modes { display: flex; flex-wrap: wrap; gap: .4rem; }
+.modes [aria-pressed="true"], .goal [aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.goal { align-items: center; }
+.passing { color: var(--quiet); }
+.festivals { display: grid; gap: .4rem; }
 
 
 /* === maintenant === À faire : l'action en cours */

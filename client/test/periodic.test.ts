@@ -78,3 +78,14 @@ describe("festivals (D83)", () => {
     assert.equal(festivalOf(content, "ach-6", NOW), undefined);
   });
 });
+
+describe("mode Routine (D88)", () => {
+  const listed = { "ach-6": true, "ach-7": true, "ach-8": false };
+  const routine = (over: Partial<S.Saved> = {}) => S.focusOf(content, { ...S.initial().saved, mode: "routine", ...over }, listed);
+  test("périodiques au programme seulement", () => assert.deepEqual(routine(), ["ach-6", "ach-7"]));
+  test("festival désactivé : ses quotidiens sortent de la routine et ne sont plus proposés", () => {
+    assert.deepEqual(routine({ festivalsOff: ["fest"] }), ["ach-6"]);
+    assert.deepEqual(S.contextOf(content, S.toggleFestival(S.initial(), "fest"), NOW).festivalsOff, ["fest"]);
+    assert.equal(S.contextOf(content, S.toggleFestival(S.toggleFestival(S.initial(), "fest"), "fest"), NOW).festivalsOff, undefined);
+  });
+});

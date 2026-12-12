@@ -307,3 +307,22 @@ describe("question", () => {
     assert.equal(choice(world(), { postponed: ["confirm:a1"] }, done(0)).question, null);
   });
 });
+
+describe("en passant (D87)", () => {
+  // a1 et a2 servent le favori A ; a2 remplit aussi « extra » en passant.
+  const p = () => {
+    const w = world();
+    return asPack({ ...w, objectives: { ...w.objectives, extra: objective(1) }, actions: { ...w.actions, a2: { ...w.actions.a2!, contributes: [{ objective: "a2", amount: 1 }, { objective: "extra", amount: 1 }] } } });
+  };
+  test("à priorité égale, l'action qui remplit le plus en passant d'abord, et elle le dit", () => {
+    const r = recommend(p(), facts(), context({ active: ["goal", "extra"], favorites: ["A"], place: "map:1" }));
+    assert.equal(r.next?.state.action, "a2");
+    assert.deepEqual(r.next?.state.passing, ["extra"]);
+    assert.deepEqual(r.next?.why.find((x) => x.code === "IN_PASSING"), { code: "IN_PASSING", objectives: ["extra"] });
+  });
+  test("sans favori : tout ce qu'elle fait avancer compte", () => {
+    const r = recommend(p(), facts(), context({ active: ["goal", "extra"], place: "map:1" }));
+    assert.deepEqual([r.next?.state.action, r.next?.state.passing], ["a2", ["a2", "extra"]]);
+    assert.equal(r.next?.why.some((x) => x.code === "IN_PASSING"), false);
+  });
+});

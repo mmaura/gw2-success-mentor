@@ -183,13 +183,21 @@ describe("affichage", () => {
 });
 
 describe("but du joueur", () => {
-  test("transmis au moteur, gardé avec le compte, retiré par « Tout »", () => {
-    const s = S.playFor(S.choose(start, "near", "map:5"), "points");
+  test("transmis au moteur en mode Récompenses seulement, gardé avec le compte", () => {
+    const s = S.playMode(S.playFor(S.choose(start, "near", "map:5"), "points"), "rewards");
     assert.equal(s.session.chosen, undefined);
     assert.deepEqual(S.contextOf(content, s, NOW).goal, { value: "points", prefer: "NOW" });
+    assert.equal(S.contextOf(content, S.playMode(s, "objective"), NOW).goal, undefined);
+    assert.deepEqual(S.contextOf(content, S.playFor(s, undefined), NOW).goal, { value: "points", prefer: "NOW" });
     assert.equal(decide(s).next?.state.action, "cat-3");
     assert.equal(S.reconcile(s, reading(), reading({ account: "autre" })).saved.goal, "points");
     assert.equal("goal" in S.playFor(s, undefined).saved, false);
+  });
+  test("modes (D88) : priorités transmises au moteur", () => {
+    const fav = S.toggleFavorite(start, "ach-3");
+    assert.deepEqual(S.focusOf(content, fav.saved), ["ach-3"]);
+    assert.deepEqual(S.focusOf(content, S.playMode(fav, "rewards").saved), []);
+    assert.equal(S.modeOf(start.saved), "objective");
   });
   test("gain affiché", () => {
     const show = (goal: string, now: number, next: number) => worthOf(goal, { now, next }).text.replace(/\s/gu, " ");

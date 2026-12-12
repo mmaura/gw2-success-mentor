@@ -15,7 +15,7 @@ const ZONES = {
   entete: ["À faire", "header"],
   barre: ["À faire", ".bar"],
   menu: ["À faire", "dialog.menu"],
-  but: ["À faire", ".goal"],
+  modes: ["À faire", ".modes"],
   calendrier: ["À faire", ".soon"],
   chambre: ["À faire", ".vault-todo"],
   maintenant: ["À faire", ".now"],
@@ -67,8 +67,8 @@ try {
       await b.run(`document.querySelector(".map").scrollIntoView()`);
       await pause(2500);
     }
-    // Le menu porte le but et les mises à jour.
-    if (zone === "menu" || zone === "but") await b.run(`document.querySelector(".bar .open").click()`);
+    // Le menu porte les festivals et les mises à jour.
+    if (zone === "menu") await b.run(`document.querySelector(".bar .open").click()`);
     // Succès d'un festival désactivé (D83).
     if (zone === "festival") await b.fill("#codex-search", "halloween");
     await pause(800);

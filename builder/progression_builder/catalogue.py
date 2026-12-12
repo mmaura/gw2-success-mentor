@@ -224,6 +224,16 @@ def wiki_links(records: list[dict[str, Any]], pages: WikiPages) -> dict[str, dic
     return out
 
 
+def modes_of(config: dict[str, Any], categories: dict[str, dict]) -> dict[str, list[int]]:
+    """Pur : catégories de chaque mode (D88), par groupe ou une à une (`config/catalogue.json`) ; une catégorie inconnue est une erreur."""
+    out: dict[str, list[int]] = {}
+    for mode, m in config.get("modes", {}).items():
+        if missing := [c for c in m.get("categories", {}) if c not in categories]:
+            raise ValueError(f"mode {mode} : catégories inconnues {missing}")
+        out[mode] = sorted({int(k) for k, c in categories.items() if c["group"] in m.get("groups", {})} | {int(c) for c in m.get("categories", {})})
+    return out
+
+
 def build(src: Sources, records: list[dict[str, Any]], config: dict[str, Any], maps: Maps, prices: Sources) -> tuple[dict[str, Any], dict[str, dict[str, str]]]:
     """`prices` : source des prix, à l'âge maximal propre."""
     places = {l: waypoints(src, maps, l) for l in LANGS}
@@ -245,6 +255,7 @@ def build(src: Sources, records: list[dict[str, Any]], config: dict[str, Any], m
     files = {f["id"]: f["icon"] for f in src.api("/v2/files?ids=all")}
     pack["icons"] = {k: icon(files[f"map_{k}"]) for k in ("waypoint", "special_event", "story", "trading_post")} | {k: icon(files[f"ui_{k}"]) for k in ("coin_gold", "coin_silver")} | config["icons"]
     pack["festivals"] = festivals(src, config, texts)
+    pack["modes"] = modes_of(config, pack["categories"])
     items = rewards(src, pack, texts)
     coins(pack, market(prices, items), config["saleFeePercent"], estimates(src, prices, items, config["saleFeePercent"]))
     pack["pricedAt"] = prices.oldest(f"{API}/v2/commerce/")

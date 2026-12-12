@@ -8,6 +8,7 @@
   import Journal from "./Journal.svelte";
   import KeyForm from "./KeyForm.svelte";
   import Menu, { type Page } from "./Menu.svelte";
+  import Modes from "./Modes.svelte";
   import Now from "./Now.svelte";
   import Ask from "./Ask.svelte";
   import ReadState from "./ReadState.svelte";
@@ -50,6 +51,7 @@
         <ReadState {app} />
       </div>
       <h1 class="page">{t(`tab.${page}`)}</h1>
+      {#if page === "now"}<Modes {app} />{/if}
       {#if app.result && app.content && page === "codex"}
         <Codex {app} content={app.content} objectives={app.result.situation.objectives} />
       {:else if app.content && page === "vault"}

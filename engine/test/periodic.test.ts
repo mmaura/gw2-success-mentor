@@ -59,6 +59,11 @@ describe("festivals (D83)", () => {
 
   test("ouvert : proposé comme les autres quotidiens", () => assert.equal(ready([["2026-12-08", "2027-01-05"]]), true));
 
+  test("désactivé par le joueur : plus proposé d'office (D88)", () => {
+    const off = situation(festive([["2026-12-08", "2027-01-05"]]), facts({ offers: offers(true) }), context({ festivalsOff: ["fest"] }));
+    assert.equal(off.actions.some((a) => a.action === "da"), false);
+  });
+
   test("fermé : visible en favori, bloqué jusqu'à la prochaine ouverture connue", () => {
     assert.equal(ready([["2026-10-13", "2026-11-03"]]), false);
     const a = one(festive([["2026-10-13", "2026-11-03"], ["2027-10-12", "2027-11-02"]]), facts({ offers: offers(true) }), context({ favorites: ["d"] }), "da");

@@ -6,9 +6,9 @@ Produites par le générateur, lues par le moteur et l'application. Ne jamais af
 |---|---|
 | `manifest.json` | Liste des fichiers, avec taille et empreinte SHA-256 ; `updated` : heure UTC du dernier changement de l'un d'eux (D86) |
 | `packs/<id>.json` | Un guide, textes compris (`texts.fr`, `texts.en`) |
-| `catalogue/data.json` | Tous les succès, sans textes |
+| `catalogue/data.json` | Tous les succès, sans textes ; `modes` : catégories de chaque mode (D88), `fractals` |
 | `catalogue/fr.json`, `en.json` | Textes du catalogue, à plat |
-| `vault/data.json`, `fr.json`, `en.json` | Chambre forte du sorcier (D84) : `season`, `currency` (id, icon), `resets` (`daily`, `weekly`), `objectives` `wv-<id>` (`api`, `track`, `acclaim`, `match` : clauses `traits`, `kinds`, `maps`, `target`, `enemies`, l'une suffit, vide = partout ; lot C, D92), `listings` (`item`, `count`, `type`, `cost`), `items` ; textes `vault.season.title`, `vault.currency.title`, `objectives.wv-<id>.title`, `items.<id>.title` |
+| `vault/data.json`, `fr.json`, `en.json` | Chambre forte du sorcier (D84) : `season`, `currency` (id, icon), `resets` (`daily`, `weekly`), `objectives` `wv-<id>` (`api`, `track`, `acclaim`, `match` : clauses `traits`, `kinds`, `maps`, `target`, `enemies`, l'une suffit, vide = partout ; lot C, D92), `types` (traits qu'apporte une action d'un guide selon son type), `listings` (`item`, `count`, `type`, `cost`), `items` ; textes `vault.season.title`, `vault.currency.title`, `objectives.wv-<id>.title`, `items.<id>.title` |
 
 ## Structure (guide et catalogue)
 | Table | Champs | Seulement |

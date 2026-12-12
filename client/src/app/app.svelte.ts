@@ -49,7 +49,8 @@ export class App {
   readonly result: Recommendation | undefined = $derived.by(() => {
     const { content, state, reading, now } = this;
     if (!content || !reading) return undefined;
-    return recommend(content.pack, S.factsOf(content, state.saved, reading, now), S.contextOf(content, state, now));
+    const facts = S.factsOf(content, state.saved, reading, now);
+    return recommend(content.pack, facts, S.contextOf(content, state, now, facts.offers?.listed));
   });
   /** État de la lecture du compte, dans la barre (D89). */
   readonly freshness = $derived.by(() => {
@@ -274,6 +275,12 @@ export class App {
   choose = (action: string, place: string): void => this.gesture(S.choose(this.state, action, place));
   moveTo = (place: string | undefined): void => this.gesture(S.moveTo(this.state, place));
   playFor = (goal: S.GoalName | undefined): void => this.gesture(S.playFor(this.state, goal));
+  playMode = (mode: S.ModeName): void => this.gesture(S.playMode(this.state, mode));
+  toggleFestival = (festival: string): void => this.gesture(S.toggleFestival(this.state, festival));
+  /** Mode en cours (D88). */
+  get mode(): S.ModeName {
+    return S.modeOf(this.saved);
+  }
   postpone = (q: Question): void => this.gesture(S.postpone(this.state, q));
   answer = (answers: Record<string, boolean>): void => this.gesture(S.answer(this.state, this.content!, answers, Date.now()), t("undo.answered"));
   withdraw = (action: string): void => this.gesture(S.withdraw(this.state, action));

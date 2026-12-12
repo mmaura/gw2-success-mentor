@@ -44,6 +44,12 @@ try {
   expect("droits en trop signalés, sauf wallet demandé", (await b.text("main")).includes("inventories") && !(await b.text(".notice")).includes("wallet"));
   await b.click("Compris");
 
+  expect("modes : toujours visibles, Objectif par défaut", (await b.run(`return document.querySelector('.modes [aria-pressed="true"]')?.textContent`)) === "Objectif");
+  expect("lecture : état dans la barre", /^↻ Lu /.test((await b.text("button.reading")).trim()), await b.text("button.reading"));
+  await b.click("Routine");
+  await pause(300);
+  expect("mode Routine : la proposition sert la routine", (await b.text(".now")).includes("Routine :"), await b.text(".now"));
+  await b.click("Récompenses");
   await b.click("Points de succès");
   await pause(300);
   expect("but : points, gain affiché", /(Rapporte|À la clé) ?:? \d+ points? de succès/.test(await b.run(`return document.querySelector(".now .gold .worth")?.title ?? ""`)), await b.text(".now"));
@@ -56,7 +62,7 @@ try {
   await b.until(`document.querySelector(".now")`);
   expect("but gardé après rechargement", (await b.run(`return document.querySelector('.goal [aria-pressed="true"]').textContent`)) === "Or");
   await b.until(`!document.querySelector(".read button").disabled`);
-  await b.click("Non spécifié");
+  await b.click("Objectif");
   await pause(300);
   expect("menu : date du compte et des données", await b.run(`const u = document.querySelector(".updates").textContent; return u.includes("Lu à") && u.includes("Mises à jour le")`), await b.run(`return document.querySelector(".updates").textContent`));
   await b.click("Recharger les données");

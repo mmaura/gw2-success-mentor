@@ -180,8 +180,8 @@ export function waypointsAt(content: Content, id: string | undefined): Waypoints
 
 export function whyTexts(content: Content, p: Proposal): string[] {
   const quote = (id: string): string => `« ${name(content, `objectives.${id}`)} »`;
-  // Favoris, but et horaires ont leur propre place à l'écran.
-  return p.why.filter((x) => x.code !== "FOR_FAVORITES" && x.code !== "FOR_GOAL" && x.code !== "EVENT_OPEN" && x.code !== "EVENT_SOON").map((x) => {
+  // Favoris, but, « en passant » et horaires ont leur propre place à l'écran.
+  return p.why.filter((x) => x.code !== "FOR_FAVORITES" && x.code !== "FOR_GOAL" && x.code !== "IN_PASSING" && x.code !== "EVENT_OPEN" && x.code !== "EVENT_SOON").map((x) => {
     const key = `why.${x.code}`;
     switch (x.code) {
       case "COMPLETES_OBJECTIVES": return t(key, { objectives: x.objectives.map(quote).join(", ") });
@@ -363,6 +363,23 @@ export function changeLine(content: Content, change: Change): ChangeLine {
 }
 
 /** Festival d'un succès (D83) : texte, et vrai s'il est désactivé. Rien pour un succès hors festival. */
+/** Festivals ouverts ou d'ouverture incertaine (D83), pour choisir ceux qu'on fait (D88). */
+export function festivalsNow(content: Content, now: number): { id: string; name: string }[] {
+  return Object.keys(content.pack.festivals ?? {})
+    .filter((id) => festivalAt(content.pack, id, now).truth !== "FALSE")
+    .map((id) => ({ id, name: name(content, `festivals.${id}`) }));
+}
+
+/** Ce que la proposition sert dans le mode (D88) : favoris, routine ou fractales. */
+export function focusText(content: Content, mode: string, ids: readonly string[]): string {
+  return t(`now.for.${mode}`, { objectives: ids.map((id) => name(content, `objectives.${id}`)).join(", ") });
+}
+
+/** Ce que la proposition remplit en passant (D87). */
+export function passingText(content: Content, ids: readonly string[]): string {
+  return t("now.passing", { objectives: ids.map((id) => name(content, `objectives.${id}`)).join(", ") });
+}
+
 export function festivalOf(content: Content, id: string, now: number): { text: string; closed: boolean } | undefined {
   const festival = content.objectives[id]?.festival;
   if (festival === undefined) return undefined;

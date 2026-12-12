@@ -505,6 +505,16 @@ class Vault(unittest.TestCase):  # chambre forte du sorcier
         self.assertEqual(found["wv-4"], [{"kinds": ["WORLD_BOSS"], "target": "Shatterer"}, {"traits": ["EVENTS"], "maps": [2]}])
         self.assertEqual(found["wv-5"], [{"traits": ["KILL"], "enemies": ["Void"]}, {"traits": ["KILL"], "enemies": ["Sons of Svanir"]}])
         self.assertEqual(left, {"wv-6": "lieu inconnu : Atlantis", "wv-7": "aucune règle"})  # 8 : hors PvE
+        self.assertEqual(vault.types_of(config)["EVENT"], ["EVENTS"])
+        with self.assertRaises(vault.MatchError):
+            vault.types_of({**config, "actionTypes": {"EVENT": ["DANCE"]}})
+
+    def test_modes(self):
+        config = {"modes": {"fractals": {"groups": {"G": "Fractals"}, "categories": {"88": "Daily Fractals"}}}}
+        categories = {"30": {"group": "G"}, "88": {"group": "D"}, "5": {"group": "X"}}
+        self.assertEqual(catalogue.modes_of(config, categories), {"fractals": [30, 88]})
+        with self.assertRaises(ValueError):
+            catalogue.modes_of(config, {"30": {"group": "G"}})
 
     def test_aliases(self):
         config = {"aliases": {"Maguuma Jungle": {"wiki": "Maguuma Jungle", "maps": ["Caledon Forest"]}}}

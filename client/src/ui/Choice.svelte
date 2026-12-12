@@ -2,7 +2,7 @@
   import type { ActionState, Proposal, Recommendation } from "../../../engine/src/index.ts";
   import type { App } from "../app/app.svelte.ts";
   import type { Content } from "../app/content.ts";
-  import { episodeOf, eventOf, iconOf, isMap, labelOf, name, placeName } from "../app/view.ts";
+  import { episodeOf, eventOf, focusText, iconOf, isMap, labelOf, name, passingText, placeName } from "../app/view.ts";
   import { hour, t } from "../i18n/i18n.ts";
   import Gains from "./Gains.svelte";
   import Icon from "./Icon.svelte";
@@ -23,7 +23,10 @@
   <div>
     <b>{label.title}</b>{#if label.achievements.length > 1}<span class="quiet">&nbsp;{t("now.others", { n: label.achievements.length - 1 })}</span>{/if}
     <Gains {content} ids={label.achievements} />
-    {#if state.favorites.length > 0}<small class="gold">★ {t("now.forFavorite", { objectives: state.favorites.map((f) => name(content, `objectives.${f}`)).join(", ") })}</small>{/if}
+    {#if state.favorites.length > 0}
+      <small class="gold">{focusText(content, app.mode, state.favorites)}</small>
+      {#if state.passing.length > 0}<small class="passing">{passingText(content, state.passing)}</small>{/if}
+    {/if}
     {#if goal && worth}<small class="gold"><Worth {content} goal={goal.value} {worth} action={state.action} /></small>{/if}
     {#if episode}<small>{episode}</small>{/if}
     {#if event}<small>{t("event")} : {event.name}</small>{/if}

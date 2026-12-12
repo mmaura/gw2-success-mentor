@@ -95,6 +95,15 @@ def matches(objectives: list[dict], config: dict[str, Any], places: dict[str, li
     return found, left
 
 
+def types_of(config: dict[str, Any]) -> dict[str, list[str]]:
+    """Pur : traits qu'apporte une action d'un guide selon son type (modèles du générateur, D54) ; vocabulaire contrôlé."""
+    known = set(config["traits"])
+    for kind, traits in config["actionTypes"].items():
+        if unknown := set(traits) - known:
+            raise MatchError(f"type {kind} : traits inconnus {sorted(unknown)}")
+    return config["actionTypes"]
+
+
 def clause(template: dict[str, Any], values: dict[str, str], places: dict[str, list[int]], traits: set[str], kinds: set[str]) -> dict[str, Any]:
     fill = lambda x: x.format(**values).strip()
     if unknown := (set(template.get("traits", [])) - traits) | (set(template.get("kinds", [])) - kinds):
@@ -135,5 +144,6 @@ def build(src: Sources, config: dict[str, Any], catalogue_config: dict[str, Any]
         found, left = matches(objectives["en"], match_config, places)
         for key, clauses in found.items():
             data["objectives"][key]["match"] = clauses
+        data["types"] = types_of(match_config)
         return data, texts, left
     return data, texts, {}

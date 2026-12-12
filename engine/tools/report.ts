@@ -47,6 +47,7 @@ function say(x: Why | WhyNot | Reason | { code: "PLACE_UNKNOWN" }): string {
   switch (x.code) {
     case "FOR_FAVORITES": return `★ ${x.objectives.map((o) => title(`objectives.${o}`)).join(", ")}`;
     case "FOR_GOAL": return `${x.value} : ${x.worth.now} tout de suite, ${x.worth.next} à la clé`;
+    case "IN_PASSING": return `en passant : ${x.objectives.map((o) => title(`objectives.${o}`)).join(", ")}`;
     case "NOT_GOAL": return "ne sert pas le but";
     case "NOT_FAVORITE": return "pas un favori";
     case "NO_GUIDE": return "pas encore de guide : accès et lieu à vérifier";

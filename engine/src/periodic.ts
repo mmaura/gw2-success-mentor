@@ -61,7 +61,7 @@ export function offered(pack: Pack, facts: Facts, id: string, now: number): Trut
 export function periodicRoots(pack: Pack, facts: Facts, context: Context, states: ObjectiveStates): string[] {
   return Object.entries(pack.objectives)
     .filter(([id, o]) => o.reset && states.get(id)?.status !== "ACHIEVED" && offered(pack, facts, id, context.now) === "TRUE")
-    .filter(([, o]) => o.festival === undefined || festivalAt(pack, o.festival, context.now).truth === "TRUE")
+    .filter(([, o]) => o.festival === undefined || (festivalAt(pack, o.festival, context.now).truth === "TRUE" && !context.festivalsOff?.includes(o.festival)))
     .filter(([, o]) => Object.entries(o.values ?? {}).some(([name, values]) => (context.goal === undefined || context.goal.value === name) && values.some((v) => v > 0)))
     .map(([id]) => id);
 }

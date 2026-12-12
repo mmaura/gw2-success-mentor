@@ -15,7 +15,7 @@ Sert et copie `dist/` (données) sous `data/` ; écrit la CSP, seulement à la c
 ### client/src/app/content.ts
 `loadContent()` télécharge et vérifie les empreintes, garde `updated` du manifeste ; `contentOf()` fusionne guides, catalogue et chambre forte (`vault`) ; `offered` : catégories dont lire le programme. Type `Content`. Champ nouveau : voir `data.md`.
 ### client/src/app/state.ts
-Gestes purs (`complete()`, `refuse()`, `choose()`, `answer()`, `toggleFavorite()`…), `factsOf()` et `contextOf()` pour le moteur ; accès déduits des maîtrises et des contenus possédés (`owned()`, D85). `reconcile()` : changement de compte. Lecture (D89) : `readingDue()` cadences (`EVERY`, `BACK`, `AFTER_RESET`, « C'est fait »), `freshnessOf()` état affiché (`OLD`), `lastReset()`. `factsOf(…, now)` ignore un programme d'avant la remise.
+Gestes purs (`complete()`, `refuse()`, `choose()`, `answer()`, `toggleFavorite()`, `playMode()`, `toggleFestival()`…), `factsOf()` et `contextOf()` pour le moteur ; modes (D88) : `MODES`, `modeOf()`, `focusOf()` priorités passées comme favoris ; accès déduits des maîtrises et des contenus possédés (`owned()`, D85). `reconcile()` : changement de compte. Lecture (D89) : `readingDue()` cadences (`EVERY`, `BACK`, `AFTER_RESET`, « C'est fait »), `freshnessOf()` état affiché (`OLD`), `lastReset()`. `factsOf(…, now)` ignore un programme d'avant la remise.
 - `API_DELAY` : une lecture ne dément que ce qui a plus de 10 min.
 ### client/src/app/app.svelte.ts
 Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `content` : publié (`loaded`) plus la chambre forte lue. `reload()` : données publiées retéléchargées, les précédentes gardées en cas d'échec (D86). `gesture()` applique un geste et prépare « Annuler » ; `tick()` relit selon les cadences de `state.ts`, page visible, sauf clé refusée (`halted`) ; `load()` lit le compte, `tell()` montre `news` ; `freshness` : état de la lecture ; `run()` gère erreurs et attente ; `plan()` retente après une panne.
@@ -23,11 +23,11 @@ Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `content`
 - Gros objets en `$state.raw`.
 ### client/src/app/view.ts
 `labelOf()` : succès, tâche, éléments manquants. `eventOf()` : événement et suite. `lineagesOf()` : méta-succès parents. `cardOf()` : progression. `whyTexts()`, `doubtTexts()` : raisons en français ; `worthOf()` : gain selon le but (D78) ; `gainsOf()` : points, pièces et revente d'un succès entier ; `resoldBy()`, `chestBy()` : l'or d'une action vient-il de la revente, d'un coffre estimé (D82). `inStory()` : à faire dans un épisode ; `episodeOf()` : nom de l'épisode d'une action d'histoire ; `iconOf()`, `waypointsOf()`, `searchIn()`, `plain()` (sans accents).
-`wikiOf()`, `busOf()` : guides. `waypointsOf()` d'une action, `waypointsAt()` d'un lieu : `sorted` faux = position inconnue, aucun point mis en avant. `changeLine()` : ligne du journal. `festivalOf()` : festival d'un succès (D83).
+`wikiOf()`, `busOf()` : guides. `focusText()`, `passingText()` : ce que sert la proposition dans le mode, et en passant ; `festivalsNow()` : festivals ouverts. `waypointsOf()` d'une action, `waypointsAt()` d'un lieu : `sorted` faux = position inconnue, aucun point mis en avant. `changeLine()` : ligne du journal. `festivalOf()` : festival d'un succès (D83).
 ### client/src/app/journal.ts
 `changesOf()` compare deux lectures ; `record()` ajoute une entrée (200 au plus), oublie tout si le compte change ; `newsOf()` : nombre de changements et d'objectifs de la chambre forte avancés (D89).
 ### client/src/app/vault.ts
-Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attribués ajoutés au pack, valeur `acclaim` ; `vaultFacts()` : avancement et programme, sauf période commencée après la lecture ; `vaultView()` : onglet. Spéciaux : affichés seulement.
+Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attribués ajoutés au pack, valeur `acclaim` ; `fillers()` : actions des guides qui remplissent un objectif en passant (type, carte) ; `vaultFacts()` : avancement et programme, sauf période commencée après la lecture ; `vaultView()` : onglet ; `routineLeft()` : routine pas finie (D88). Spéciaux : affichés seulement.
 ### client/src/app/calendar.ts
 « Dans l'heure » (D86). `slotsAt()` : événements à horaire (`cycle`) en cours ou ouvrant avant `HORIZON`, avec carte, point de passage le plus proche et succès servis (`achievements`).
 ### client/src/app/map.ts
@@ -39,7 +39,7 @@ Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attr
 ### client/src/ui/Root.svelte
 Page courante, messages d'erreur, clé ; barre (menu, personnage, lieu, lecture) puis titre de la page ; zones « À faire » et « Dans l'heure » (D86) ; nouveautés d'une lecture en bas.
 ### client/src/ui/Menu.svelte
-Bouton et panneau du menu (`dialog`) : pages (`Page`), type de jeu, relecture du compte et des données publiées, clé.
+Bouton et panneau du menu (`dialog`) : pages (`Page`), festivals, relecture du compte et des données publiées, clé.
 ### client/src/ui/Calendar.svelte
 « Dans l'heure » : icône, gains, chronique, liens et étoile du premier succès servi, comme « À faire » ; en cours marqué à part, copie du point de passage ; deux lignes au téléphone. Apparence de tous les écrans : `look.md`.
 ### client/src/ui/Header.svelte — Personnage, lieu.
@@ -47,8 +47,9 @@ Bouton et panneau du menu (`dialog`) : pages (`Page`), type de jeu, relecture du
 ### client/src/ui/KeyForm.svelte — Saisie de la clé.
 ### client/src/ui/Now.svelte
 « À faire maintenant », « ici », « ailleurs ».
-### client/src/ui/Goal.svelte
-Type de jeu (D78, D86), dans le menu ; l'avis « aucune action » reste dans `Root`.
+### client/src/ui/Modes.svelte
+Modes (D88) sous le titre de « À faire », routine pas finie signalée ; en *Récompenses*, points ou or (D78). L'avis « aucune action » reste dans `Root`.
+### client/src/ui/Festivals.svelte — Dans le menu : festivals ouverts, faits ou non (D88).
 ### client/src/ui/Choice.svelte
 Une ligne de proposition ; nom de l'épisode pour une étape d'histoire.
 ### client/src/ui/Ask.svelte — La question.

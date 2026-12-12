@@ -50,7 +50,9 @@ Constat : toute action utile dépend d'au moins un fait que le joueur n'a pas en
 Sur le compte d'essai, en partie avancé, la déduction seule en donne 73 sur 210 utiles, sans aucune question.
 
 ## 5. Choix de la prochaine action
-**Sans durée ni distance sourcées, la fonction `C = αT + βD + γW + δR` n'est pas calculable** (I4). À la place, des critères appliqués dans l'ordre, chacun ne départageant que les ex æquo du précédent. Les favoris forment le critère 0 (`CLIENT.md` §4). Une action choisie par le joueur passe avant tout, tant qu'elle reste faisable.
+**Sans durée ni distance sourcées, la fonction `C = αT + βD + γW + δR` n'est pas calculable** (I4). À la place, des critères appliqués dans l'ordre, chacun ne départageant que les ex æquo du précédent. Les favoris forment le critère 0 (`CLIENT.md` §4) ; l'application y place les priorités du mode (D88). Une action choisie par le joueur passe avant tout, tant qu'elle reste faisable.
+
+**En passant (D87)**, critère 0 ter, après le but : à priorité et gain égaux, l'action qui fait avancer le plus d'objectifs hors des favoris (`ActionState.passing` ; sans favori, tous ceux qu'elle fait avancer). La proposition les cite (`IN_PASSING`). Un festival désactivé par le joueur (`Context.festivalsOff`) n'est pas proposé d'office.
 
 **But du joueur (D78)**, critère 0 bis, après les favoris. Le contenu donne à chaque palier des valeurs nommées (`values`) ; le but en désigne une. Tant qu'une action faisable sert le but, la prochaine le sert, quitte à changer de lieu ; sinon, choix habituel, signalé. Dans un lieu et entre lieux, le gain départage avant les autres critères : d'abord le gain immédiat (points), ou le plus gros gain à la clé (or). Sans guide, seule la prochaine étape compte comme immédiate. Le dernier membre d'un méta-succès rapporte aussi le gain du méta-succès. Un événement qui ouvre ailleurs ne l'emporte qu'à gain égal.
 

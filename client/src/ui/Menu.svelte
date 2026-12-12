@@ -3,7 +3,7 @@
 <script lang="ts">
   import type { App } from "../app/app.svelte.ts";
   import { day, hour, t } from "../i18n/i18n.ts";
-  import Goal from "./Goal.svelte";
+  import Festivals from "./Festivals.svelte";
 
   export type Page = "now" | "codex" | "vault" | "journal";
   const PAGES: Page[] = ["now", "codex", "vault", "journal"];
@@ -29,7 +29,7 @@
     <nav aria-label={t("menu.pages")}>
       {#each PAGES as x (x)}<button aria-current={page === x ? "page" : undefined} onclick={() => go(x)}>{t(`tab.${x}`)}</button>{/each}
     </nav>
-    <Goal {app} />
+    <Festivals {app} />
     <section class="updates" aria-labelledby="updates">
       <h2 id="updates">{t("menu.update")}</h2>
       <div class="read">

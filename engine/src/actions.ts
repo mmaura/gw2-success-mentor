@@ -36,6 +36,8 @@ export interface ActionState {
   opens: string[];
   /** Favoris que cette action fait avancer, directement ou comme prérequis. */
   favorites: string[];
+  /** Objectifs qu'elle fait avancer « en passant » : hors de tout favori (D87). Sans favori, tous ceux qu'elle fait avancer. */
+  passing: string[];
   /** Fenêtre d'événement en cours ou prochaine. */
   window?: Window;
 }
@@ -60,6 +62,7 @@ export function actionStates(world: World): ActionState[] {
     .map(({ id, action, gains, opens }) => ({
       action: id, ...classify(world, id, action), gains, opens,
       favorites: favorites.filter((f) => gains.some((g) => f.needs.objectives.has(g.objective)) || opens.some((u) => f.needs.unlocks.has(u))).map((f) => f.id),
+      passing: [...new Set(gains.map((g) => g.objective).filter((o) => !favorites.some((f) => f.needs.objectives.has(o))))],
     }))
     .sort((a, b) => (a.action < b.action ? -1 : 1));
 }

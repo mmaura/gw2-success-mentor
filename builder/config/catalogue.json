@@ -17,6 +17,12 @@
   "achievement_points": "6631174867B0D6BC62EE3B3BFF2669336DDAE4DA/866106"
  },
  "saleFeePercent": 15,
+ "modes": {
+  "fractals": {
+   "groups": {"4E6A6CE7-B131-40BB-81A3-235CDBACDAA9": "Fractals of the Mists"},
+   "categories": {"88": "Daily Fractals"}
+  }
+ },
  "periods": {
   "Daily": {
    "name": "DAILY",

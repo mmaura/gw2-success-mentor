@@ -48,12 +48,18 @@ export interface Vault {
   resets: { daily: { period: "DAY"; at: string }; weekly: { period: "WEEK"; at: string } };
   /** `wv-<id>` ; `track` : PvE, PvP, WvW, Bonus ; `match` : activités qui le font avancer, l'une suffit (D92, lot C). */
   objectives: Record<string, { api: number; track: string; acclaim: number; match?: VaultClause[] }>;
+  /** Traits qu'apporte une action d'un guide selon son type (lot D). */
+  types?: Record<string, string[]>;
   listings: Record<string, { item: number; count: number; type: string; cost: number }>;
   items: Record<string, { icon: string }>;
 }
 
 export type Texts = Record<string, string>;
-export type RawCatalogue = Pack & Extra & { pricedAt?: string };
+export type RawCatalogue = Pack & Extra & { pricedAt?: string; modes?: Modes };
+/** Catégories de chaque mode (D88), publiées par le catalogue. */
+export interface Modes {
+  fractals?: number[];
+}
 export type RawPack = RawCatalogue & { texts: Record<string, Texts> };
 
 export interface Content extends Extra {
@@ -69,6 +75,7 @@ export interface Content extends Extra {
   resets: { period: string; at: string }[];
   /** Absente si le site ne la publie pas. */
   vault?: Vault;
+  modes?: Modes;
   /** Dernier changement des données publiées, heure UTC ISO. */
   updated?: string;
 }
@@ -88,6 +95,7 @@ export function contentOf(guides: RawPack[], catalogue: RawCatalogue, catalogueT
     offered: [...new Set(Object.values(objectives).flatMap((o) => (o.reset && o.category !== undefined ? [o.category] : [])))].sort((a, b) => a - b),
     resets: resetsOf([...Object.values(objectives).flatMap((o) => (o.reset ? [o.reset] : [])), ...(vault ? Object.values(vault.data.resets) : [])]),
     ...(catalogue.pricedAt === undefined ? {} : { pricedAt: catalogue.pricedAt }),
+    ...(catalogue.modes === undefined ? {} : { modes: catalogue.modes }),
     ...(vault === undefined ? {} : { vault: vault.data }),
   };
 }

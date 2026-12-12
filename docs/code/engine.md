@@ -11,7 +11,7 @@ Règles : `docs/ENGINE.md`. TypeScript 7 strict, sans dépendance ; fonctions pu
 Types du contenu. `merge()` réunit guides puis catalogue : le premier l'emporte, et une action du catalogue ne sert plus un objectif déjà guidé. `get()` lève une erreur sur une référence inconnue. `required()` : conditions indispensables, `leaves()` : toutes.
 
 ### engine/src/facts.ts
-Types seulement : `Facts` (lecture, accès déclarés, réalisations) et `Context` (heure, favoris, lieu, refus, action choisie).
+Types seulement : `Facts` (lecture, accès déclarés, réalisations) et `Context` (heure, favoris ou priorités du mode, lieu, refus, action choisie, festivals désactivés).
 
 ### engine/src/logic.ts
 Vrai, faux, inconnu : `all()`, `any()`, `atLeast()`.
@@ -26,7 +26,7 @@ Vrai, faux, inconnu : `all()`, `any()`, `atLeast()`.
 - Piège : un accès de portée personnage reste inconnu sans personnage choisi.
 
 ### engine/src/actions.ts
-`actionStates()` : actions utiles, classe, raisons, favoris servis. `needs()` : objectifs à atteindre depuis des racines, prérequis compris — c'est là que les favoris se transmettent (D74). `gainsOf()` : ce que l'action apporte encore. `classify()` : `READY`, `UNCERTAIN`, `TO_CONFIRM`, `BLOCKED`. `limitOf()`, `awaiting()` : déjà fait.
+`actionStates()` : actions utiles, classe, raisons, favoris servis, objectifs remplis en passant (`passing`, D87). `needs()` : objectifs à atteindre depuis des racines, prérequis compris — c'est là que les favoris se transmettent (D74). `gainsOf()` : ce que l'action apporte encore. `classify()` : `READY`, `UNCERTAIN`, `TO_CONFIRM`, `BLOCKED`. `limitOf()`, `awaiting()` : déjà fait.
 - Racines = succès actifs, favoris et périodiques proposés (`periodic.ts`). Un succès dormant n'est proposé que favori. `offerOf()` : `NOT_OFFERED` bloque, `OFFER_UNKNOWN` réserve.
 - Nouveau code de raison : type `Reason` ici, texte dans `fr.json` du client, fonction `say` de `report.ts`.
 
@@ -34,10 +34,10 @@ Vrai, faux, inconnu : `all()`, `any()`, `atLeast()`.
 `windowAt()` : fenêtre d'événement en cours ou prochaine. `periodAt()` : période d'une limite ou d'une remise, `DAY` ou `WEEK` (« MON 07:30 »).
 
 ### engine/src/periodic.ts
-Objectifs périodiques (D81). `current()` : oublie la progression lue avant la remise (appelé par `index.ts`). `offered()` : au programme, d'après `Facts.offers`. `periodicRoots()` : périodiques proposés d'office selon le but. `festivalAt()` : festival ouvert, fermé, incertain (D83), aussi pour le client.
+Objectifs périodiques (D81). `current()` : oublie la progression lue avant la remise (appelé par `index.ts`). `offered()` : au programme, d'après `Facts.offers`. `periodicRoots()` : périodiques proposés d'office selon le but, sauf festival désactivé (`festivalsOff`). `festivalAt()` : festival ouvert, fermé, incertain (D83), aussi pour le client.
 
 ### engine/src/choice.ts
-`choose()` : action choisie par le joueur, sinon événement du lieu, action du lieu, meilleur autre lieu. Sous-fonctions internes `elsewhere`, `alternativesTo`, `whyNot`. `describe()` calcule ce qui sert aux critères ; `CRITERIA` et `byPlace` les ordonnent. `whyOf()` et `reservesOf()` : explications.
+`choose()` : action choisie par le joueur, sinon événement du lieu, action du lieu, meilleur autre lieu. Sous-fonctions internes `elsewhere`, `alternativesTo`, `whyNot`. `describe()` calcule ce qui sert aux critères ; `CRITERIA` et `byPlace` les ordonnent ; `byPassing` : en passant (D87). `whyOf()` et `reservesOf()` : explications.
 - Les critères s'ajoutent dans `CRITERIA` ; leur ordre est la règle.
 - Performance : 5 000 actions en 90 ms ; pas de recherche linéaire par action (utiliser des `Map`).
 - Nouveau code `Why` : mêmes suites que `Reason`.

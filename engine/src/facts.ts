@@ -52,6 +52,8 @@ export interface Context {
   refusals?: Refusal[];
   /** Questions remises à plus tard, par identifiant. */
   postponed?: string[];
+  /** Festivals que le joueur ne fait pas (D88) : leurs périodiques ne sont pas proposés d'office. */
+  festivalsOff?: string[];
   /** Avance avec laquelle un événement est proposé ; 10 minutes par défaut. */
   leadMinutes?: number;
 }

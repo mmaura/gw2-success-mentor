@@ -4,7 +4,12 @@ import { offersAt, type Reading } from "../api/gw2.ts";
 import type { Content } from "./content.ts";
 import { vaultFacts } from "./vault.ts";
 
-/** Buts du joueur (D78). */
+/** Modes de jeu (D88) ; absent : *Objectif*. */
+export const MODES = ["routine", "fractals", "objective", "rewards", "farm"] as const;
+export type ModeName = (typeof MODES)[number];
+export const modeOf = (saved: Saved): ModeName => saved.mode ?? "objective";
+
+/** Récompenses visées en mode *Récompenses* (D78). */
 export const GOALS = ["points", "coins"] as const;
 export type GoalName = (typeof GOALS)[number];
 const PREFER: Record<GoalName, Goal["prefer"]> = { points: "NOW", coins: "MOST" };
@@ -16,8 +21,11 @@ export interface Saved {
   executions: Execution[];
   character?: string;
   place?: string;
-  /** Absent : tout. */
+  /** En mode *Récompenses* ; absent : points. */
   goal?: GoalName;
+  mode?: ModeName;
+  /** Festivals que le joueur ne fait pas (D88). */
+  festivalsOff?: string[];
 }
 
 /** Oublié à la fermeture. */
@@ -97,12 +105,37 @@ function steps(content: Content, character: string | undefined, reading: Reading
   );
 }
 
-export function contextOf(content: Content, { saved, session }: State, now: number): Context {
+/**
+ * Objectifs prioritaires du mode (D88), passés au moteur comme des favoris : *Routine*, les périodiques au programme (chambre forte,
+ * quotidiens, festivals faits) hors fractales ; *Fractales*, les succès des catégories du mode, périodiques au programme seulement ;
+ * *Objectif*, les favoris ; sinon aucun. `listed` : programme lu (`Facts.offers.listed`).
+ */
+export function focusOf(content: Content, saved: Saved, listed: Readonly<Record<string, boolean>> = {}): string[] {
+  const fractal = new Set(content.modes?.fractals ?? []);
+  const off = new Set(saved.festivalsOff ?? []);
+  const objectives = Object.entries(content.pack.objectives);
+  const category = (id: string): number => content.objectives[id]?.category ?? NaN;
+  switch (modeOf(saved)) {
+    case "routine":
+      return objectives.filter(([id, o]) => o.reset && listed[id] === true && !(o.festival && off.has(o.festival)) && !fractal.has(category(id))).map(([id]) => id);
+    case "fractals":
+      return objectives.filter(([id, o]) => fractal.has(category(id)) && (!o.reset || listed[id] === true)).map(([id]) => id);
+    case "objective":
+      // Un favori retiré du jeu ne doit pas bloquer l'application.
+      return saved.favorites.filter((id) => content.pack.objectives[id]);
+    default:
+      return [];
+  }
+}
+
+/** `listed` : programme lu, pour les modes qui s'y limitent. */
+export function contextOf(content: Content, { saved, session }: State, now: number, listed?: Readonly<Record<string, boolean>>): Context {
+  const goal = saved.goal ?? "points";
   return {
     now, active: content.active, refusals: session.refusals, postponed: session.postponed,
-    // Un favori retiré du jeu ne doit pas bloquer l'application.
-    favorites: saved.favorites.filter((id) => content.pack.objectives[id]),
-    ...(saved.goal === undefined ? {} : { goal: { value: saved.goal, prefer: PREFER[saved.goal] } }),
+    favorites: focusOf(content, saved, listed),
+    ...(modeOf(saved) === "rewards" ? { goal: { value: goal, prefer: PREFER[goal] } } : {}),
+    ...(saved.festivalsOff?.length ? { festivalsOff: saved.festivalsOff } : {}),
     ...(saved.character === undefined ? {} : { character: saved.character }),
     ...(saved.place === undefined ? {} : { place: saved.place }),
     ...(session.chosen === undefined ? {} : { chosen: session.chosen }),
@@ -141,6 +174,18 @@ export function moveTo(s: State, place: string | undefined): State {
 export function playFor(s: State, goal: GoalName | undefined): State {
   const { goal: _, ...rest } = s.saved;
   return { saved: goal === undefined ? rest : { ...rest, goal }, session: unchosen(s.session) };
+}
+
+/** Change de mode (D88) ; l'action choisie ne vaut plus. */
+export function playMode(s: State, mode: ModeName): State {
+  return { saved: { ...s.saved, mode }, session: unchosen(s.session) };
+}
+
+/** Le joueur fait ou ne fait pas un festival (D88). */
+export function toggleFestival(s: State, festival: string): State {
+  const off = s.saved.festivalsOff ?? [];
+  const next = off.includes(festival) ? off.filter((f) => f !== festival) : [...off, festival];
+  return { ...s, saved: { ...s.saved, festivalsOff: next } };
 }
 
 export function playAs(s: State, character: string | undefined): State {

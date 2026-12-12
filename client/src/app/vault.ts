@@ -4,7 +4,7 @@
  */
 import { periodAt, type Facts, type Pack } from "../../../engine/src/index.ts";
 import { vaultAt, type Reading, type VaultMeta, type VaultRow } from "../api/gw2.ts";
-import type { Content } from "./content.ts";
+import type { Content, VaultClause } from "./content.ts";
 
 export const VALUE = "acclaim";
 const VALIDATION = "wv-api";
@@ -32,6 +32,11 @@ export function withVault(content: Content, reading: Reading | undefined): Conte
       actions[id] = {
         type: "OTHER", scope: "ACCOUNT", repeat: { limit: "UNLIMITED" }, conditions: { all: [] }, contributes: [{ objective: id, amount: 1 }], guide: false,
       };
+      // Les actions des guides qui remplissent l'objectif en passant (D87, lot D).
+      for (const action of fillers(content, known.match ?? [])) {
+        const a = actions[action]!;
+        actions[action] = { ...a, contributes: [...a.contributes, { objective: id, amount: 1 }] };
+      }
     }
   }
   const pack: Pack = { ...content.pack, validations: { ...content.pack.validations, [VALIDATION]: { absent: "NOT_STARTED" } }, objectives, actions };
@@ -40,6 +45,26 @@ export function withVault(content: Content, reading: Reading | undefined): Conte
 
 /** Avancement et programme des objectifs entrés dans le moteur. */
 /** `now` : une chambre forte lue avant la remise d'une période ne compte plus pour celle-ci (D89) ; absent, l'heure de sa lecture. */
+/**
+ * Actions du pack qui satisfont l'une des clauses : traits apportés par leur type (`Vault.types`) et carte.
+ * Une clause « partout », ou qui exige une sorte d'activité, une cible ou des ennemis, attend les activités (lot E).
+ */
+export function fillers(content: Content, clauses: readonly VaultClause[]): string[] {
+  const types = content.vault?.types ?? {};
+  const { pack } = content;
+  const usable = clauses.filter((c) => (c.traits?.length ?? 0) > 0 && !c.kinds && c.target === undefined && !c.enemies);
+  if (usable.length === 0) return [];
+  return Object.entries(pack.actions)
+    .filter(([, a]) => {
+      const traits = types[a.type] ?? [];
+      if (traits.length === 0) return false;
+      const location = a.location ?? (a.event === undefined ? undefined : pack.events[a.event]?.location);
+      const map = location === undefined ? undefined : pack.locations[location]?.map;
+      return usable.some((c) => c.traits!.every((t) => traits.includes(t)) && (!c.maps || (map !== undefined && c.maps.includes(map))));
+    })
+    .map(([id]) => id);
+}
+
 export function vaultFacts(content: Content, reading: Reading, now = vaultAt(reading)): { progress: NonNullable<Facts["reading"]>["progress"]; listed: Record<string, boolean> } {
   const progress: NonNullable<Facts["reading"]>["progress"] = {};
   const listed: Record<string, boolean> = {};
@@ -85,6 +110,12 @@ export interface VaultView {
   acclaim?: number;
   shop: ShopLine[];
   seasonEnd: number;
+}
+
+/** Objectifs quotidiens et hebdomadaires de la chambre forte encore à faire, pour signaler une routine non faite (D88). */
+export function routineLeft(content: Content, reading: Reading | undefined): number {
+  const view = vaultView(content, reading);
+  return view ? PERIODS.reduce((n, p) => n + view.tracks[p].lines.filter((l) => l.state === "TODO").length, 0) : 0;
 }
 
 const stateOf = (row: VaultRow): VaultLine["state"] => (row.claimed ? "CLAIMED" : row.current >= row.complete ? "CLAIM" : "TODO");
