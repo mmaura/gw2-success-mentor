@@ -3,7 +3,7 @@ import { recommend, type ActionState, type Proposal, type Question, type Recomme
 import { ApiError, excess, issue, looksLikeKey, read, type Fetch, type Reading, type Token } from "../api/gw2.ts";
 import { LANGUAGE, t } from "../i18n/i18n.ts";
 import { openStore, type Store } from "../store/store.ts";
-import { record, type Entry } from "./journal.ts";
+import { newsOf, record, type Entry, type News } from "./journal.ts";
 import { loadContent, type Content } from "./content.ts";
 import * as S from "./state.ts";
 import { searchIn, type Search } from "./view.ts";
@@ -11,7 +11,8 @@ import { withVault } from "./vault.ts";
 
 const MINUTE = 60_000;
 /** Délai entre deux lectures de confirmation, quand l'API refuse la clé. Une panne est retentée plus tôt : `plan()`. */
-const RETRY = 5 * MINUTE;
+/** Durée d'affichage de ce qu'une lecture a appris. */
+const SHOWN = 8_000;
 
 class Forgotten extends Error {}
 
@@ -33,6 +34,10 @@ export class App {
   undo = $state.raw<{ text: string; back: S.State } | null>(null);
   /** Droits en trop de la clé. */
   extra = $state<string[]>([]);
+  /** Dernière lecture du compte en échec. */
+  failed = $state(false);
+  /** Ce que la dernière lecture a appris ; `asked` : lecture demandée par le joueur. */
+  news = $state.raw<(News & { asked: boolean }) | null>(null);
 
   /** Contenu publié, plus les objectifs de la chambre forte attribués au compte. */
   readonly content: Content | undefined = $derived(this.loaded && withVault(this.loaded, this.reading));
@@ -44,7 +49,13 @@ export class App {
   readonly result: Recommendation | undefined = $derived.by(() => {
     const { content, state, reading, now } = this;
     if (!content || !reading) return undefined;
-    return recommend(content.pack, S.factsOf(content, state.saved, reading), S.contextOf(content, state, now));
+    return recommend(content.pack, S.factsOf(content, state.saved, reading, now), S.contextOf(content, state, now));
+  });
+  /** État de la lecture du compte, dans la barre (D89). */
+  readonly freshness = $derived.by(() => {
+    if (this.busy) return "RUNNING";
+    if (this.failed) return "FAILED";
+    return this.loaded ? S.freshnessOf(this.loaded, this.reading, this.now) : "NEVER";
   });
 
   private store!: Store;
@@ -55,6 +66,9 @@ export class App {
   /** Échecs de lecture de suite, et nouvel essai prévu. */
   private failures = 0;
   private retry: ReturnType<typeof setTimeout> | undefined;
+  /** Clé refusée ou droits insuffisants : plus de lecture automatique jusqu'à une lecture réussie. */
+  private halted = false;
+  private shown: ReturnType<typeof setTimeout> | undefined;
   private readonly fetch: Fetch = (url, init) => window.fetch(url, init);
 
   async start(): Promise<void> {
@@ -79,13 +93,15 @@ export class App {
       return;
     }
     setInterval(() => this.tick(), MINUTE);
-    document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && this.tick());
+    document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && this.tick(S.BACK));
     if (this.hasKey) await this.refresh();
   }
 
-  private tick(): void {
+  /** Chaque minute, et au retour sur la page (`gap` : `BACK`) : relit le compte s'il le faut (D89), page visible seulement. */
+  private tick(gap = S.EVERY): void {
     this.now = Date.now();
-    if (this.hasKey && this.retry === undefined && this.now - this.tried > RETRY && S.readingDue(this.saved, this.reading, this.now)) void this.refresh();
+    if (!this.hasKey || this.halted || this.busy || this.retry !== undefined || !this.loaded || document.visibilityState !== "visible") return;
+    if (S.readingDue(this.loaded, this.saved, this.reading, this.tried, this.now, gap)) void this.refresh(false);
   }
 
   /** Enregistre la clé seulement si elle permet une lecture complète. */
@@ -127,17 +143,22 @@ export class App {
     }
   }
 
-  async refresh(): Promise<boolean> {
+  /** `asked` : demandée par le joueur, elle dit aussi quand rien n'a changé. */
+  async refresh(asked = true): Promise<boolean> {
     if (this.busy) return false;
     this.now = Date.now();
     this.unplan();
     const done = await this.run(async () => {
       try {
-        await this.load(this.key, this.token);
+        await this.load(this.key, this.token, asked);
       } catch (error) {
+        this.failed = true;
         // Une clé refusée ne s'arrange pas en insistant.
         if (error instanceof ApiError && (error.failure === "UNAVAILABLE" || error.failure === "INVALID")) this.failures++;
-        else this.failures = 0;
+        else {
+          this.failures = 0;
+          this.halted = error instanceof ApiError;
+        }
         throw error;
       }
     });
@@ -171,20 +192,32 @@ export class App {
     this.error = `${this.error} ${t("read.retry", { n: delay / 1000 })}`.trim();
   }
 
+  /** Affiche un moment ce que la lecture a appris ; une lecture automatique sans nouveauté se tait. */
+  private tell(news: News & { asked: boolean }): void {
+    if (!news.asked && news.changes + news.vault === 0) return;
+    clearTimeout(this.shown);
+    this.news = news;
+    this.shown = setTimeout(() => (this.news = null), SHOWN);
+  }
+
   private unplan(): void {
     clearTimeout(this.retry);
     this.retry = undefined;
   }
 
-  private async load(key: string, token: Token | undefined): Promise<void> {
+  private async load(key: string, token: Token | undefined, asked = true): Promise<void> {
     const { forgotten } = this;
     this.tried = Date.now();
     const character = this.saved.character;
-    const { token: used, reading } = await read(this.fetch, key, token, character, this.reading, this.tried, this.content?.offered ?? [], this.content?.vault?.currency.id);
+    const since = this.loaded ? S.lastReset(this.loaded, this.tried) : undefined;
+    const { token: used, reading } = await read(this.fetch, key, token, character, this.reading, this.tried, this.content?.offered ?? [], this.content?.vault?.currency.id, since);
     this.unless(forgotten);
     const before = this.reading;
     this.unplan();
     this.failures = 0;
+    this.failed = false;
+    this.halted = false;
+    this.tell({ ...newsOf(before, reading), asked: asked && before !== undefined });
     this.token = used;
     this.now = Date.now();
     this.reading = reading;

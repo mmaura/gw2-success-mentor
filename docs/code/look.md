@@ -32,7 +32,7 @@ Aucun style dans les composants : tout est dans `client/src/ui/style.css`.
 ## Classes
 - **Communes** : `.card` encadré · `.row` rangée de boutons · `.head` icône, texte, liens · `.quiet` gris · `.gold` doré · `.links` wiki et Bus · `.plain` liste à puces · `.worth` gain · `.story` chronique.
 - **En-tête** : `.goal` · `.notice` avertissement · `.toasts` annulation.
-- **Menu** : `.bar` barre (menu, personnage, lieu) · `h1.page` titre · `dialog.menu` · `.panel` · `.read`, `.fetch` compte et données.
+- **Menu** : `.bar` barre (menu, personnage, lieu) · `button.reading` état de la lecture (`.old`, `.failed`) · `h1.page` titre · `dialog.menu` · `.panel` · `.read`, `.fetch` compte et données.
 - **Zones** : `main.split` · `.zones` · `.todo` · `.soon` (`.all` tout montré) · `.slots` (`li.running` en cours) · `.when` · `.others`.
 - **Maintenant** : `.now` · `.task` consigne · `.event` et `.chain` événement et suite · `.missing` éléments manquants · `.place` lieu · `.icon` bouton à icône · `.doubt` titre d'un doute.
 - **Propositions** : `.choices` · `.clamp` coupé à deux lignes.

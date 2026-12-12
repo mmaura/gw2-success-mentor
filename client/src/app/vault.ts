@@ -2,8 +2,8 @@
  * Chambre forte du sorcier. Le programme du compte dit quels objectifs sont quotidiens ou hebdomadaires : seuls ceux-là
  * entrent dans le moteur, comme des périodiques (D81) qui rapportent la valeur `acclaim`. Les spéciaux sont seulement affichés.
  */
-import type { Facts, Pack } from "../../../engine/src/index.ts";
-import type { Reading, VaultMeta, VaultRow } from "../api/gw2.ts";
+import { periodAt, type Facts, type Pack } from "../../../engine/src/index.ts";
+import { vaultAt, type Reading, type VaultMeta, type VaultRow } from "../api/gw2.ts";
 import type { Content } from "./content.ts";
 
 export const VALUE = "acclaim";
@@ -39,10 +39,13 @@ export function withVault(content: Content, reading: Reading | undefined): Conte
 }
 
 /** Avancement et programme des objectifs entrés dans le moteur. */
-export function vaultFacts(content: Content, reading: Reading): { progress: NonNullable<Facts["reading"]>["progress"]; listed: Record<string, boolean> } {
+/** `now` : une chambre forte lue avant la remise d'une période ne compte plus pour celle-ci (D89) ; absent, l'heure de sa lecture. */
+export function vaultFacts(content: Content, reading: Reading, now = vaultAt(reading)): { progress: NonNullable<Facts["reading"]>["progress"]; listed: Record<string, boolean> } {
   const progress: NonNullable<Facts["reading"]>["progress"] = {};
   const listed: Record<string, boolean> = {};
+  const resets = content.vault?.resets;
   for (const period of PERIODS) {
+    if (resets && vaultAt(reading) < periodAt(resets[period].period, resets[period].at, now).from) continue;
     for (const row of reading.vault?.[period].objectives ?? []) {
       const id = idOf(row.id);
       if (!content.pack.objectives[id]) continue;
@@ -110,5 +113,5 @@ export function vaultView(content: Content, reading: Reading | undefined): Vault
       };
     })
     .sort((a, b) => rank(a.type) - rank(b.type) || a.cost - b.cost || Number(a.id) - Number(b.id));
-  return { at: reading.at, tracks, shop, seasonEnd: Date.parse(vault.season.end), ...(read.acclaim === undefined ? {} : { acclaim: read.acclaim }) };
+  return { at: vaultAt(reading), tracks, shop, seasonEnd: Date.parse(vault.season.end), ...(read.acclaim === undefined ? {} : { acclaim: read.acclaim }) };
 }

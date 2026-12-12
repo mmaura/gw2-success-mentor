@@ -56,6 +56,8 @@ export interface Content extends Extra {
   pricedAt?: string;
   /** Catégories dont lire le programme (D81) : celles des quotidiens et hebdomadaires. */
   offered: number[];
+  /** Remises distinctes des objectifs périodiques et de la chambre forte, au format de `periodAt()`. */
+  resets: { period: string; at: string }[];
   /** Absente si le site ne la publie pas. */
   vault?: Vault;
   /** Dernier changement des données publiées, heure UTC ISO. */
@@ -75,9 +77,15 @@ export function contentOf(guides: RawPack[], catalogue: RawCatalogue, catalogueT
     texts: Object.assign({}, vault?.texts, catalogueTexts, ...guides.map((g) => g.texts[language])) as Texts,
     active: Object.keys(objectives).filter((id) => !objectives[id]!.dormant),
     offered: [...new Set(Object.values(objectives).flatMap((o) => (o.reset && o.category !== undefined ? [o.category] : [])))].sort((a, b) => a - b),
+    resets: resetsOf([...Object.values(objectives).flatMap((o) => (o.reset ? [o.reset] : [])), ...(vault ? Object.values(vault.data.resets) : [])]),
     ...(catalogue.pricedAt === undefined ? {} : { pricedAt: catalogue.pricedAt }),
     ...(vault === undefined ? {} : { vault: vault.data }),
   };
+}
+
+function resetsOf(all: { period: string; at: string }[]): { period: string; at: string }[] {
+  const seen = new Map(all.map((r) => [`${r.period} ${r.at}`, { period: r.period, at: r.at }]));
+  return [...seen.keys()].sort().map((k) => seen.get(k)!);
 }
 
 interface Entry {

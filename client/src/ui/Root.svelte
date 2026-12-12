@@ -10,6 +10,7 @@
   import Menu, { type Page } from "./Menu.svelte";
   import Now from "./Now.svelte";
   import Ask from "./Ask.svelte";
+  import ReadState from "./ReadState.svelte";
   import Vault from "./Vault.svelte";
   import VaultTodo from "./VaultTodo.svelte";
 
@@ -17,6 +18,15 @@
   let page = $state<Page>("now");
   let replacing = $state(false);
   void app.start();
+
+  /** Ce que la dernière lecture a appris (D89). */
+  function told(news: NonNullable<typeof app.news>): string {
+    const list = [
+      ...(news.changes > 0 ? [t("read.changes", { n: news.changes })] : []),
+      ...(news.vault > 0 ? [t("read.vault", { n: news.vault })] : []),
+    ];
+    return list.length === 0 ? t("read.nothing") : t("read.news", { list: list.join(", ") });
+  }
 </script>
 
 <main class:wide={page === "codex"} class:split={page === "now"}>
@@ -37,6 +47,7 @@
       <div class="bar">
         <Menu {app} bind:page replace={() => (replacing = true)} />
         <Header {app} />
+        <ReadState {app} />
       </div>
       <h1 class="page">{t(`tab.${page}`)}</h1>
       {#if app.result && app.content && page === "codex"}
@@ -66,6 +77,7 @@
   {/if}
 </main>
 <div class="toasts" role="status">
+  {#if app.news}<p>{told(app.news)}</p>{/if}
   {#if app.undo}
     <p>{app.undo.text} <button onclick={app.takeBack}>{t("undo")}</button></p>
   {/if}

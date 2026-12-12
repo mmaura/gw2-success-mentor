@@ -24,7 +24,7 @@ Plus tard : historique au-delà du journal (§5), sauvegarde, notifications d'é
 ## 3. Écran Maintenant
 Mise en avant, dans l'ordre : nom exact du succès et son icône ; favori servi ; ce qu'il faut faire ; événement du jeu (nom exact, horaire, suite) ; éléments manquants  ; carte (D76) ; point de passage. Puis : métas dont il fait partie, pourquoi cette proposition, ce qui reste à vérifier.
 
-Disposition, menu et « Dans l'heure » : D86. Type de jeu (D78, D86) : *Non spécifié*, *Points de succès*, *Or* ; gain affiché sur chaque proposition, date des prix pour l'or. Le choix est conservé. Points et or d'un succès entier, en icônes (celle du comptoir en plus pour la revente), sur toutes les vues où il figure.
+Disposition, menu et « Dans l'heure » : D86. Activités et modes, à venir (D87, D88, lots B à D de D90). Type de jeu actuel (D78, D86) : *Non spécifié*, *Points de succès*, *Or* ; gain affiché sur chaque proposition, date des prix pour l'or. Le choix est conservé. Points et or d'un succès entier, en icônes (celle du comptoir en plus pour la revente), sur toutes les vues où il figure.
 
 Sections de « À faire » : « À faire maintenant », « À faire ici » (une ligne par succès), « À faire ailleurs », question, favoris. À droite de chaque succès, deux icônes : sa page du wiki (en français si elle existe) et la recherche du Bus Magique (D75). Aucun autre symbole sans texte, hormis l'étoile des favoris et les boutons de la carte.
 
@@ -85,9 +85,10 @@ Le moteur propose toujours parmi **tous** les succès, les favoris d'abord. Un c
 | Identité du compte | `/v2/account` (`id`) | `account` |
 
 - Une extension ou une étape absente de l'API reste inconnue (R15, D68).
-- Lecture à l'ouverture, sur demande, et quelques minutes après « C'est fait ». L'API servant des données différées, une lecture trop proche serait prise pour un démenti. Une lecture ne dément donc que ce qui a plus de 10 min : valeur prudente, **à mesurer**.
+- Quand (D89) : à l'ouverture ; toutes les 5 min, page visible ; au retour sur la page après 2 min ; 2 min après une remise (00:00 UTC, lundi 07:30 UTC) ; 10 min après « C'est fait » ; sur demande, d'un clic sur l'état de la lecture, dans la barre. L'API servant des données différées, une lecture ne dément que ce qui a plus de 10 min : valeur prudente, **à mesurer**.
 - Une lecture en panne est retentée d'elle-même après 15 s, 30 s, 1 min, 2 min, puis toutes les 5 min.
-- Une lecture incomplète (panne, 429) est rejetée en bloc : l'ancienne reste, avec sa date. `[À vérifier]` permissions exactes (Q12) et sens du niveau des maîtrises ; d'ici là, une maîtrise n'est reconnue que si elle est acquise dans les deux sens possibles (compté depuis 0 ou 1).
+- Trois blocs, chacun daté : compte (succès, maîtrises, personnages, étapes), chambre forte, programme du jour. Le bloc compte incomplet (panne, 429) est rejeté en bloc : l'ancienne lecture reste, avec sa date. La chambre forte ou le programme en échec gardent leurs données et leur date ; lus avant la dernière remise, ils ne comptent plus (inconnu). Le programme n'est relu qu'après une remise.
+- État dans la barre : âge de la lecture ; « ancienne » après 15 min ou une remise non relue ; « en échec ». Une lecture qui change quelque chose le dit (succès avancés, objectifs de la chambre forte). `[À vérifier]` permissions exactes (Q12) et sens du niveau des maîtrises ; d'ici là, une maîtrise n'est reconnue que si elle est acquise dans les deux sens possibles (compté depuis 0 ou 1).
 - Extensions : non lues, car le pack ne dit pas à quel nom de l'API correspond un accès ; elles passent par une question.
 
 ## 7. Clé et sécurité (D71)

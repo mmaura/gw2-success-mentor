@@ -53,11 +53,18 @@ export interface Reading {
   characters: string[];
   /** Étapes d'histoire par personnage ; seul le personnage choisi est relu. */
   quests: Record<string, number[]>;
-  /** Succès au programme, par catégorie (D81) ; lu sans clé, absent si l'API n'a pas répondu. */
+  /** Succès au programme, par catégorie (D81) ; lu sans clé, absent si l'API n'a jamais répondu. */
   offers?: Record<string, number[]>;
-  /** Chambre forte du sorcier ; absente si l'API n'a pas répondu. */
+  /** Heure de lecture du programme ; absente : `at` (lecture ancienne). */
+  offersAt?: number;
+  /** Chambre forte du sorcier ; absente si l'API n'a jamais répondu. */
   vault?: VaultReading;
+  /** Heure de lecture de la chambre forte ; absente : `at`. */
+  vaultAt?: number;
 }
+
+export const offersAt = (r: Reading): number => r.offersAt ?? r.at;
+export const vaultAt = (r: Reading): number => r.vaultAt ?? r.at;
 
 /** Objectif de la chambre forte attribué au compte. */
 export interface VaultRow {
@@ -139,19 +146,28 @@ export async function excess(fetch: Fetch, token: Token): Promise<string[]> {
 }
 
 /**
- * Lecture complète, ou erreur : jamais un mélange (docs/CLIENT.md §6). `categories` : programme à lire (D81).
+ * Lecture par blocs datés (D89, docs/CLIENT.md §6). Le bloc compte est complet ou en erreur, jamais un mélange.
+ * Chambre forte et programme en échec : ceux de `previous` (même compte) restent, avec leur heure.
+ * `categories` : programme à lire (D81), relu seulement s'il date d'avant `since` (dernière remise) ;
  * `currency` : Acclamations astrales ; absent, la chambre forte n'est pas lue.
  */
 export async function read(
   fetch: Fetch, key: string, known: Token | undefined, character: string | undefined, previous: Reading | undefined, now: number, categories: readonly number[] = [],
-  currency?: number,
+  currency?: number, since?: number,
 ): Promise<Account> {
   const fresh = expiring(known, now);
   let token = fresh ? await issue(fetch, key, now) : known!;
-  const offers = offersOf(fetch, categories);
+  const kept = previous?.offers;
+  const current = since !== undefined && kept !== undefined && offersAt(previous!) >= since && categories.every((c) => String(c) in kept);
+  const offers = current ? Promise.resolve(undefined) : offersOf(fetch, categories);
   const withOffers = async (reading: Reading): Promise<Reading> => {
     const [found, vault] = await Promise.all([offers, currency === undefined ? undefined : vaultOf(fetch, token, currency)]);
-    return { ...reading, ...(found === undefined ? {} : { offers: found }), ...(vault === undefined ? {} : { vault }) };
+    const old = previous?.account === reading.account ? previous : undefined;
+    return {
+      ...reading,
+      ...(found !== undefined ? { offers: found, offersAt: reading.at } : old?.offers ? { offers: old.offers, offersAt: offersAt(old) } : {}),
+      ...(vault !== undefined ? { vault, vaultAt: reading.at } : old?.vault ? { vault: old.vault, vaultAt: vaultAt(old) } : {}),
+    };
   };
   try {
     return { token, reading: await withOffers(await all(fetch, token, character, previous, now)) };

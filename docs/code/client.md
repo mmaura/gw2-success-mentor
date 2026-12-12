@@ -8,26 +8,26 @@ Les `.ts` sans `.svelte` se testent dans Node ; y mettre toute la logique.
 Sert et copie `dist/` (données) sous `data/` ; écrit la CSP, seulement à la construction. Tout nouveau domaine contacté se déclare ici : accord du propriétaire requis.
 ### client/src/main.ts — Monte `Root.svelte`.
 ### client/src/api/gw2.ts
-`issue()` : seul appel avec la clé principale (D71), droits `PERMISSIONS` exigés et `OPTIONAL` (`wallet`) demandés. `read()` : lecture complète ou erreur ; `offersOf()` y ajoute le programme du jour, sans jeton, `vaultOf()` la chambre forte (`trackOf()`) et le solde, ou rien (D81, D84). `excess()` : droits en trop. `call()` : tous les appels ; erreurs sans clé ni jeton.
+`issue()` : seul appel avec la clé principale (D71), droits `PERMISSIONS` exigés et `OPTIONAL` (`wallet`) demandés. `read()` : trois blocs datés (D89) ; compte complet ou erreur ; `offersOf()` programme du jour, sans jeton, relu après une remise (`since`) ; `vaultOf()` chambre forte (`trackOf()`) et solde ; ces deux-là en échec gardent ceux de `previous` et leur heure (`offersAt()`, `vaultAt()`). `excess()` : droits en trop. `call()` : tous les appels ; erreurs sans clé ni jeton.
 - L'API répond 400 « invalid key » à une clé inexistante, 401 à un jeton refusé, et n'accepte que `?access_token=` (pas d'en-tête).
 ### client/src/store/store.ts
 `openStore()` : IndexedDB, sinon mémoire. Clés : `key`, `token`, `reading`, `saved`, `journal`.
 ### client/src/app/content.ts
 `loadContent()` télécharge et vérifie les empreintes, garde `updated` du manifeste ; `contentOf()` fusionne guides, catalogue et chambre forte (`vault`) ; `offered` : catégories dont lire le programme. Type `Content`. Champ nouveau : voir `data.md`.
 ### client/src/app/state.ts
-Gestes purs (`complete()`, `refuse()`, `choose()`, `answer()`, `toggleFavorite()`…), `factsOf()` et `contextOf()` pour le moteur ; accès déduits des maîtrises et des contenus possédés (`owned()`, D85). `reconcile()` : changement de compte. `readingDue()` : relecture après « C'est fait ».
+Gestes purs (`complete()`, `refuse()`, `choose()`, `answer()`, `toggleFavorite()`…), `factsOf()` et `contextOf()` pour le moteur ; accès déduits des maîtrises et des contenus possédés (`owned()`, D85). `reconcile()` : changement de compte. Lecture (D89) : `readingDue()` cadences (`EVERY`, `BACK`, `AFTER_RESET`, « C'est fait »), `freshnessOf()` état affiché (`OLD`), `lastReset()`. `factsOf(…, now)` ignore un programme d'avant la remise.
 - `API_DELAY` : une lecture ne dément que ce qui a plus de 10 min.
 ### client/src/app/app.svelte.ts
-Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `content` : publié (`loaded`) plus la chambre forte lue. `reload()` : données publiées retéléchargées, les précédentes gardées en cas d'échec (D86). `gesture()` applique un geste et prépare « Annuler » ; `load()` lit le compte ; `run()` gère erreurs et attente ; `plan()` retente après une panne.
+Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `content` : publié (`loaded`) plus la chambre forte lue. `reload()` : données publiées retéléchargées, les précédentes gardées en cas d'échec (D86). `gesture()` applique un geste et prépare « Annuler » ; `tick()` relit selon les cadences de `state.ts`, page visible, sauf clé refusée (`halted`) ; `load()` lit le compte, `tell()` montre `news` ; `freshness` : état de la lecture ; `run()` gère erreurs et attente ; `plan()` retente après une panne.
 - Piège : ne pas attendre `navigator.storage.persist()`, Firefox interroge le joueur.
 - Gros objets en `$state.raw`.
 ### client/src/app/view.ts
 `labelOf()` : succès, tâche, éléments manquants. `eventOf()` : événement et suite. `lineagesOf()` : métas parents. `cardOf()` : progression. `whyTexts()`, `doubtTexts()` : raisons en français ; `worthOf()` : gain selon le but (D78) ; `gainsOf()` : points, pièces et revente d'un succès entier ; `resoldBy()`, `chestBy()` : l'or d'une action vient-il de la revente, d'un coffre estimé (D82). `inStory()` : à faire dans un épisode ; `episodeOf()` : nom de l'épisode d'une action d'histoire ; `iconOf()`, `waypointsOf()`, `searchIn()`, `plain()` (sans accents).
 `wikiOf()`, `busOf()` : guides. `waypointsOf()` d'une action, `waypointsAt()` d'un lieu : `sorted` faux = position inconnue, aucun point mis en avant. `changeLine()` : ligne du journal. `festivalOf()` : festival d'un succès (D83).
 ### client/src/app/journal.ts
-`changesOf()` compare deux lectures ; `record()` ajoute une entrée (200 au plus), oublie tout si le compte change.
+`changesOf()` compare deux lectures ; `record()` ajoute une entrée (200 au plus), oublie tout si le compte change ; `newsOf()` : nombre de changements et d'objectifs de la chambre forte avancés (D89).
 ### client/src/app/vault.ts
-Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attribués ajoutés au pack, valeur `acclaim` ; `vaultFacts()` : avancement et programme ; `vaultView()` : onglet. Spéciaux : affichés seulement.
+Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attribués ajoutés au pack, valeur `acclaim` ; `vaultFacts()` : avancement et programme, sauf période commencée après la lecture ; `vaultView()` : onglet. Spéciaux : affichés seulement.
 ### client/src/app/calendar.ts
 « Dans l'heure » (D86). `slotsAt()` : événements à horaire (`cycle`) en cours ou ouvrant avant `HORIZON`, avec carte, point de passage le plus proche et succès servis (`achievements`).
 ### client/src/app/map.ts
@@ -37,12 +37,13 @@ Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attr
 ### client/src/i18n/i18n.ts
 `t()` : texte, avec accord par `.one` et `.other` si `n` est donné ; clé ou valeur absente = erreur. `hour()`, `day()`.
 ### client/src/ui/Root.svelte
-Page courante, messages d'erreur, clé ; barre (menu, personnage, lieu) puis titre de la page ; zones « À faire » et « Dans l'heure » (D86).
+Page courante, messages d'erreur, clé ; barre (menu, personnage, lieu, lecture) puis titre de la page ; zones « À faire » et « Dans l'heure » (D86) ; nouveautés d'une lecture en bas.
 ### client/src/ui/Menu.svelte
 Bouton et panneau du menu (`dialog`) : pages (`Page`), type de jeu, relecture du compte et des données publiées, clé.
 ### client/src/ui/Calendar.svelte
 « Dans l'heure » : icône, gains, chronique, liens et étoile du premier succès servi, comme « À faire » ; en cours marqué à part, copie du point de passage ; deux lignes au téléphone. Apparence de tous les écrans : `look.md`.
 ### client/src/ui/Header.svelte — Personnage, lieu.
+### client/src/ui/ReadState.svelte — Dans la barre : âge, « à relire », échec de la lecture ; un clic relit (D89).
 ### client/src/ui/KeyForm.svelte — Saisie de la clé.
 ### client/src/ui/Now.svelte
 « À faire maintenant », « ici », « ailleurs ».
@@ -74,5 +75,5 @@ Un chiffre et son icône officielle, plus celle du comptoir ou du coffre estimé
 ### client/src/ui/Festival.svelte — Festival d'un succès : ouvert, désactivé ou incertain.
 ### client/src/ui/Star.svelte — Étoile d'un succès.
 ## Tests
-`client/test/state.test.ts` (contenu, gestes, affichage, codex), `journal.test.ts`, `gw2.test.ts` (API), `periodic.test.ts` (programme, coffres), `vault.test.ts`, `calendar.test.ts`. Essai réel : `tools/check.sh ui`.
+`client/test/state.test.ts` (contenu, gestes, affichage, codex), `journal.test.ts`, `gw2.test.ts` (API), `periodic.test.ts` (programme, coffres), `vault.test.ts`, `calendar.test.ts`, `reading.test.ts` (blocs, cadences, état). Essai réel : `tools/check.sh ui`.
 - Le propriétaire peut avoir `npm run preview` ouvert (port 4173) : ne pas l'arrêter. Une construction met à jour ce qu'il voit.

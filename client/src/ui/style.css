@@ -159,6 +159,13 @@ dialog.menu::backdrop { background: rgb(0 0 0 / .55); }
 .panel nav [aria-current="page"] { border-color: var(--gold); color: var(--gold); }
 .panel section { display: grid; gap: .6rem; }
 .read, .fetch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .6rem; }
+button.reading { white-space: nowrap; font-size: .85rem; color: var(--quiet); }
+button.reading.old { color: var(--doubt); border-color: var(--doubt); }
+button.reading.failed { color: #ff8a80; border-color: #ff8a80; }
+@media (max-width: 36rem) {
+  .bar { flex-wrap: wrap; }
+  button.reading { flex: 1 0 100%; min-height: 2.2rem; padding: .1rem .6rem; }
+}
 
 /* === zones === « À faire » et « Dans l'heure » côte à côte, l'une sur l'autre au téléphone */
 main.split { max-width: 72rem; }

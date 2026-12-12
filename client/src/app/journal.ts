@@ -46,3 +46,21 @@ export function record(journal: Entry[], before: Reading | undefined, after: Rea
   const changes = changesOf(before, after);
   return changes.length === 0 ? journal : [{ at: after.at, since: before.at, changes }, ...journal].slice(0, KEPT);
 }
+
+/** Ce qu'une lecture vient d'apprendre (D89) : changements du compte, objectifs de la chambre forte avancés. */
+export interface News {
+  changes: number;
+  vault: number;
+}
+
+export function newsOf(before: Reading | undefined, after: Reading): News {
+  if (!before || before.account !== after.account) return { changes: 0, vault: 0 };
+  const rows = (r: Reading) => (r.vault ? [...r.vault.daily.objectives, ...r.vault.weekly.objectives, ...r.vault.special.objectives] : []);
+  const known = new Map(rows(before).map((x) => [x.id, x.current]));
+  // Une chambre forte gardée d'une lecture précédente (bloc en échec) n'a rien appris.
+  const fresh = after.vault !== undefined && after.vaultAt !== before.vaultAt;
+  return {
+    changes: changesOf(before, after).length,
+    vault: fresh ? rows(after).filter((x) => x.current > (known.get(x.id) ?? 0)).length : 0,
+  };
+}

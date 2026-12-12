@@ -1,6 +1,6 @@
 /** État du joueur et gestes : fonctions pures, chaque geste rend un nouvel état. */
-import type { AccessFact, ActionState, Context, Execution, Facts, Goal, Proposal, Question, Refusal } from "../../../engine/src/index.ts";
-import type { Reading } from "../api/gw2.ts";
+import { periodAt, type AccessFact, type ActionState, type Context, type Execution, type Facts, type Goal, type Proposal, type Question, type Refusal } from "../../../engine/src/index.ts";
+import { offersAt, type Reading } from "../api/gw2.ts";
 import type { Content } from "./content.ts";
 import { vaultFacts } from "./vault.ts";
 
@@ -39,10 +39,13 @@ export const initial = (saved: Saved = emptySaved()): State => ({ saved, session
  * L'API sert des données différées : une lecture ne dément que ce qui est plus vieux que ce délai.
  * Valeur prudente, à mesurer (docs/CLIENT.md §6).
  */
-export const API_DELAY = 10 * 60_000;
+const MINUTE = 60_000;
+export const API_DELAY = 10 * MINUTE;
 
-export function factsOf(content: Content, saved: Saved, reading: Reading | undefined): Facts {
+/** `now` : un programme lu avant la dernière remise ne compte plus (D89) ; absent, l'heure de la lecture. */
+export function factsOf(content: Content, saved: Saved, reading: Reading | undefined, now?: number): Facts {
   if (!reading) return { accesses: saved.accesses, executions: saved.executions };
+  const when = now ?? reading.at;
   const at = reading.at - API_DELAY;
   const rows = new Map(reading.achievements.map((r) => [r.id, r]));
   const progress: NonNullable<Facts["reading"]>["progress"] = {};
@@ -51,12 +54,14 @@ export function factsOf(content: Content, saved: Saved, reading: Reading | undef
     if (r) progress[id] = { current: r.current ?? 0, done: r.done ?? false, elements: r.bits ?? [] };
   }
   const offers: Record<string, boolean> = {};
-  for (const [id, { api, category, reset }] of Object.entries(content.objectives)) {
+  // Programme lu avant la dernière remise : inconnu (D89).
+  const listing = offersAt(reading) >= lastReset(content, when);
+  for (const [id, { api, category, reset }] of listing ? Object.entries(content.objectives) : []) {
     const listed = reset && category !== undefined ? reading.offers?.[String(category)] : undefined;
     if (listed) offers[id] = listed.includes(api);
   }
   // Chambre forte : seuls les objectifs attribués sont dans le pack, tous au programme.
-  const vault = vaultFacts(content, reading);
+  const vault = vaultFacts(content, reading, when);
   Object.assign(progress, vault.progress);
   Object.assign(offers, vault.listed);
   return {
@@ -176,7 +181,32 @@ const RETRIES = [15, 30, 60, 120, 300];
 export const retryDelay = (failures: number): number => RETRIES[Math.min(Math.max(failures, 1), RETRIES.length) - 1]! * 1000;
 
 /** Faut-il relire pour confirmer une réalisation ? */
-export function readingDue(saved: Saved, reading: Reading | undefined, now: number): boolean {
+/** Cadences de lecture du compte (D89). */
+export const EVERY = 5 * MINUTE;
+export const BACK = 2 * MINUTE;
+export const AFTER_RESET = 2 * MINUTE;
+export const OLD = 15 * MINUTE;
+
+/** Début de la période en cours la plus récente parmi les remises du contenu ; 0 s'il n'en a aucune. */
+export function lastReset(content: Content, now: number): number {
+  return Math.max(0, ...content.resets.map((r) => periodAt(r.period, r.at, now).from));
+}
+
+/**
+ * Faut-il relire le compte ? `tried` : dernier essai, réussi ou non ; `gap` : délai depuis, `EVERY` ou `BACK` au retour sur la page.
+ * Aussi : `AFTER_RESET` après une remise, et une réalisation assez ancienne pour que l'API la montre.
+ */
+export function readingDue(content: Content, saved: Saved, reading: Reading | undefined, tried: number, now: number, gap = EVERY): boolean {
   if (!reading) return false;
-  return saved.executions.some((x) => x.at + API_DELAY > reading.at && x.at + API_DELAY < now);
+  const last = Math.max(reading.at, tried);
+  if (now - last >= gap) return true;
+  const reset = lastReset(content, now) + AFTER_RESET;
+  if (last < reset && reset <= now) return true;
+  return saved.executions.some((x) => x.at + API_DELAY > reading.at && x.at + API_DELAY < now && x.at + API_DELAY > tried);
+}
+
+/** État de la dernière lecture : absente, récente, ou ancienne (`OLD`, ou antérieure à une remise). */
+export function freshnessOf(content: Content, reading: Reading | undefined, now: number): "NEVER" | "FRESH" | "OLD" {
+  if (!reading) return "NEVER";
+  return now - reading.at > OLD || reading.at < lastReset(content, now) ? "OLD" : "FRESH";
 }

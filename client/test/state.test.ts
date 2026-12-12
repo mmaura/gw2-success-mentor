@@ -60,11 +60,6 @@ describe("faits", () => {
     assert.deepEqual(decide(done, reading({ at: late }), late).question, { id: "confirm:near", kind: "NOT_CONFIRMED", action: "near" });
     assert.equal(decide(S.withdraw(done, "near"), reading({ at: late }), late).question?.kind, "CHARACTER");
   });
-  test("relecture nécessaire une seule fois, après le délai", () => {
-    const { saved } = S.complete(start, decide(start).next!, NOW);
-    assert.deepEqual([5, 11].map((m) => S.readingDue(saved, reading(), NOW + m * MIN)), [false, true]);
-    assert.equal(S.readingDue(saved, reading({ at: NOW + 11 * MIN }), NOW + 12 * MIN), false);
-  });
   test("panne : essais rapprochés, puis espacés", () => assert.deepEqual([0, 1, 2, 5, 99].map((n) => S.retryDelay(n) / 1000), [15, 15, 30, 300, 300]));
   test("maîtrise : reconnue seulement sans ambiguïté", () => {
     const magic = (level?: number) => S.factsOf(content, start.saved, reading({ masteries: level === undefined ? [] : [{ id: 13, level }] })).accesses.length;
