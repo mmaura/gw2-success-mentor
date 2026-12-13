@@ -2,7 +2,9 @@
 import { periodAt, type AccessFact, type ActionState, type Context, type Execution, type Facts, type Goal, type Proposal, type Question, type Refusal } from "../../../engine/src/index.ts";
 import { offersAt, type Reading } from "../api/gw2.ts";
 import type { Content } from "./content.ts";
-import { vaultFacts } from "./vault.ts";
+import { VALIDATION, vaultFacts } from "./vault.ts";
+import { hiddenRefusals } from "./filters.ts";
+import { festivalOpen } from "./view.ts";
 
 /** Modes de jeu (D88) ; absent : *Objectif*. */
 export const MODES = ["routine", "fractals", "objective", "rewards", "farm"] as const;
@@ -26,6 +28,10 @@ export interface Saved {
   mode?: ModeName;
   /** Festivals que le joueur ne fait pas (D88). */
   festivalsOff?: string[];
+  /** Familles d'action décochées dans les filtres (`filters.ts`) ; absent : toutes cochées. */
+  hidden?: string[];
+  /** « Dans l'heure » : montrer les événements en cours ; absent : cachés. */
+  running?: boolean;
 }
 
 /** Oublié à la fermeture. */
@@ -108,16 +114,20 @@ function steps(content: Content, character: string | undefined, reading: Reading
 /**
  * Objectifs prioritaires du mode (D88), passés au moteur comme des favoris : *Routine*, les périodiques au programme (chambre forte,
  * quotidiens, festivals faits) hors fractales ; *Fractales*, les succès des catégories du mode, périodiques au programme seulement ;
- * *Objectif*, les favoris ; sinon aucun. `listed` : programme lu (`Facts.offers.listed`).
+ * *Objectif*, les favoris ; sinon aucun. `listed` : programme lu (`Facts.offers.listed`). `now` : en *Routine*, écarte les
+ * festivals fermés ou sans dates (D99).
  */
-export function focusOf(content: Content, saved: Saved, listed: Readonly<Record<string, boolean>> = {}): string[] {
+export function focusOf(content: Content, saved: Saved, listed: Readonly<Record<string, boolean>> = {}, now?: number): string[] {
   const fractal = new Set(content.modes?.fractals ?? []);
   const off = new Set(saved.festivalsOff ?? []);
   const objectives = Object.entries(content.pack.objectives);
   const category = (id: string): number => content.objectives[id]?.category ?? NaN;
   switch (modeOf(saved)) {
     case "routine":
-      return objectives.filter(([id, o]) => o.reset && listed[id] === true && !(o.festival && off.has(o.festival)) && !fractal.has(category(id))).map(([id]) => id);
+      return objectives
+        .filter(([id, o]) => o.reset && listed[id] === true && !fractal.has(category(id)))
+        .filter(([, o]) => !o.festival || (!off.has(o.festival) && (now === undefined || festivalOpen(content, o.festival, now))))
+        .map(([id]) => id);
     case "fractals":
       return objectives.filter(([id, o]) => fractal.has(category(id)) && (!o.reset || listed[id] === true)).map(([id]) => id);
     case "objective":
@@ -128,12 +138,28 @@ export function focusOf(content: Content, saved: Saved, listed: Readonly<Record<
   }
 }
 
+/**
+ * Rang des objectifs du mode (D88, D99) : en *Routine*, chambre forte quotidienne, puis hebdomadaire, puis les autres quotidiens,
+ * puis les autres hebdomadaires ; ailleurs, aucun.
+ */
+export function priorityOf(content: Content, saved: Saved, focus: readonly string[]): Record<string, number> {
+  if (modeOf(saved) !== "routine") return {};
+  const rank = (id: string): number => {
+    const o = content.pack.objectives[id];
+    return (o?.validation === VALIDATION ? 0 : 2) + (o?.reset?.period === "WEEK" ? 1 : 0);
+  };
+  return Object.fromEntries(focus.map((id) => [id, rank(id)]));
+}
+
 /** `listed` : programme lu, pour les modes qui s'y limitent. */
 export function contextOf(content: Content, { saved, session }: State, now: number, listed?: Readonly<Record<string, boolean>>): Context {
   const goal = saved.goal ?? "points";
+  const favorites = focusOf(content, saved, listed, now);
+  const priority = priorityOf(content, saved, favorites);
   return {
-    now, active: content.active, refusals: session.refusals, postponed: session.postponed,
-    favorites: focusOf(content, saved, listed),
+    now, active: content.active, refusals: [...session.refusals, ...hiddenRefusals(content, saved.hidden)], postponed: session.postponed,
+    favorites,
+    ...(Object.keys(priority).length > 0 ? { priority } : {}),
     ...(modeOf(saved) === "rewards" ? { goal: { value: goal, prefer: PREFER[goal] } } : {}),
     ...(saved.festivalsOff?.length ? { festivalsOff: saved.festivalsOff } : {}),
     ...(saved.character === undefined ? {} : { character: saved.character }),
@@ -182,6 +208,14 @@ export function playMode(s: State, mode: ModeName): State {
 }
 
 /** Le joueur fait ou ne fait pas un festival (D88). */
+/** Coche ou décoche une famille d'action. */
+export function toggleFamily(s: State, family: string): State {
+  const hidden = s.saved.hidden ?? [];
+  return { ...s, saved: { ...s.saved, hidden: hidden.includes(family) ? hidden.filter((f) => f !== family) : [...hidden, family] } };
+}
+
+export const toggleRunning = (s: State): State => ({ ...s, saved: { ...s.saved, running: !s.saved.running } });
+
 export function toggleFestival(s: State, festival: string): State {
   const off = s.saved.festivalsOff ?? [];
   const next = off.includes(festival) ? off.filter((f) => f !== festival) : [...off, festival];

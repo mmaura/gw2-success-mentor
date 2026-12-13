@@ -4,6 +4,7 @@
   import { TRACKS, vaultView } from "../app/vault.ts";
   import { t } from "../i18n/i18n.ts";
   import Acclaim from "./Acclaim.svelte";
+  import Clock from "./Clock.svelte";
 
   /** Objectifs de la chambre forte restant à faire ou à réclamer, dans « À faire » (D86). */
   let { app, content, open }: { app: App; content: Content; open: () => void } = $props();
@@ -20,7 +21,7 @@
       <ul class="entries">
         {#each lines as line (line.id)}
           <li>
-            <b class:gold={line.state === "CLAIM"}>{content.texts[`objectives.${line.id}.title`] ?? line.id}</b>
+            {#if line.state === "TODO"}<Clock {content} ids={[line.id]} now={app.now} />{/if}<b class:gold={line.state === "CLAIM"}>{content.texts[`objectives.${line.id}.title`] ?? line.id}</b>
             {#if line.acclaim > 0}&nbsp;<Acclaim {content} n={line.acclaim} />{/if}
             <small>{t(`vault.${line.period}`)}{line.track ? ` · ${t(`vault.track.${line.track}`)}` : ""} · {line.current}/{line.complete}{line.state === "CLAIM" ? ` · ${t("vault.claim")}` : ""}</small>
           </li>

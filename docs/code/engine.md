@@ -31,7 +31,7 @@ Vrai, faux, inconnu : `all()`, `any()`, `atLeast()`.
 - Nouveau code de raison : type `Reason` ici, texte dans `fr.json` du client, fonction `say` de `report.ts`.
 
 ### engine/src/schedule.ts
-`windowAt()` : fenêtre d'événement en cours ou prochaine. `periodAt()` : période d'une limite ou d'une remise, `DAY` ou `WEEK` (« MON 07:30 »).
+`windowAt()` : fenêtre d'événement en cours ou prochaine ; `windowsBefore()` : fenêtres d'ici une heure donnée. `periodAt()` : période d'une limite ou d'une remise, `DAY` ou `WEEK` (« MON 07:30 »).
 
 ### engine/src/farm.ts
 Mode *Farm* (D88) : `farm()` ordonne les activités à horaire, en cours d'abord (plus d'objectifs en passant, puis fermeture), puis à venir dans l'horizon.
@@ -39,7 +39,7 @@ Mode *Farm* (D88) : `farm()` ordonne les activités à horaire, en cours d'abord
 Objectifs périodiques (D81). `current()` : oublie la progression lue avant la remise (appelé par `index.ts`). `offered()` : au programme, d'après `Facts.offers`. `periodicRoots()` : périodiques proposés d'office selon le but, sauf festival désactivé (`festivalsOff`). `festivalAt()` : festival ouvert, fermé, incertain (D83), aussi pour le client.
 
 ### engine/src/choice.ts
-`choose()` : action choisie par le joueur, sinon événement du lieu, action du lieu, meilleur autre lieu. Sous-fonctions internes `elsewhere`, `alternativesTo`, `whyNot`. `describe()` calcule ce qui sert aux critères ; `CRITERIA` et `byPlace` les ordonnent ; `byPassing` : en passant (D87). `whyOf()` et `reservesOf()` : explications.
+`choose()` : action choisie par le joueur, sinon événement urgent avant une remise, événement du lieu, action du lieu, meilleur autre lieu (D99). Sous-fonctions internes `elsewhere`, `alternativesTo`, `whyNot` ; `loose` : rappel sans guide ni lieu, ni remplaçant (D69) ni proposé si autre chose sert. `describe()` calcule ce qui sert aux critères ; `chancesIn()` : occasions avant la remise ; `CRITERIA`, `byPlace` et `byEvent` les ordonnent ; `byRank` : `Context.priority`. `upcomingOf()` : prochain retour, favoris seulement s'il y en a. `whyOf()` et `reservesOf()` : explications.
 - Les critères s'ajoutent dans `CRITERIA` ; leur ordre est la règle.
 - Performance : 5 000 actions en 90 ms ; pas de recherche linéaire par action (utiliser des `Map`).
 - Nouveau code `Why` : mêmes suites que `Reason`.

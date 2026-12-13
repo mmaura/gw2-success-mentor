@@ -66,7 +66,7 @@ describe("Saisons des dragons", { skip: !existsSync(PATH) && "dist/ absent" }, (
     const r = recommend(pack, facts({ accesses }), context({ active: ["ach-5790"], place: "map:1343" }));
     assert.deepEqual([r.next?.state.action, r.next?.because], ["sii-drakkar", "EVENT_SOON"]);
     assert.ok(r.nearby.some((s) => s.action === "gen-5936"));
-    assert.deepEqual([r.alternatives[0]?.state.action, r.alternatives[0]?.because], ["gen-5966", "EVENT_SOON"]);
+    assert.deepEqual([r.alternatives[0]?.state.action, r.alternatives[0]?.because], ["gen-5873", "EVENT_OPEN"]);
     assert.equal(r.question, null);
   });
   test("répondre oui à chaque question finit par tout libérer", () => {

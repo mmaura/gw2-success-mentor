@@ -37,6 +37,8 @@ export interface Activity {
   map: number;
   traits: string[];
   cycle?: Cycle;
+  /** Nombre maximal d'événements d'une activité à horaire, d'après son méta-événement sur le wiki (D101) ; absent : 1. */
+  events?: number;
   /** Fractale : ses échelles (D96). */
   scales?: number[];
   /** Actions du catalogue faites pendant l'activité : elles prennent son lieu (D96). */
@@ -95,6 +97,8 @@ export interface VaultClause {
   enemies?: string[];
   /** Activités désignées par la sorte et la cible (lot E). */
   activities?: string[];
+  /** Une seule activité désignée remplit l'objectif (world boss, D99). */
+  whole?: boolean;
 }
 
 /** Chambre forte du sorcier (`dist/vault/data.json`) : saison, objectifs et récompenses publics. */

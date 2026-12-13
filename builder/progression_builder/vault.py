@@ -73,7 +73,8 @@ def aliases_of(config: dict[str, Any], places: dict[str, list[int]], pages: dict
 def matches(objectives: list[dict], config: dict[str, Any], places: dict[str, list[int]]) -> tuple[dict[str, list[dict]], dict[str, str]]:
     """
     Pur : titre anglais de chaque objectif PvE → clauses `ObjectiveMatch` (D92), l'une suffit.
-    Clause : `traits` (tous exigés), `kinds` (l'une), `maps`, `target`, `enemies` ; sans rien : « partout ».
+    Clause : `traits` (tous exigés), `kinds` (l'une), `maps`, `target`, `enemies` ; sans rien : « partout ». `whole` : une seule
+    activité désignée remplit l'objectif (world boss : un boss ou les événements, propriétaire, D99).
     Rend aussi, par objectif écarté, la raison (aucune règle, lieu inconnu) : rien n'est deviné (I4).
     """
     rules = [(re.compile(r["pattern"]), r["clauses"]) for r in config["rules"]]
@@ -117,7 +118,7 @@ def clause(template: dict[str, Any], values: dict[str, str], places: dict[str, l
     fill = lambda x: x.format(**values).strip()
     if unknown := (set(template.get("traits", [])) - traits) | (set(template.get("kinds", [])) - kinds):
         raise MatchError(f"vocabulaire inconnu : {sorted(unknown)}")
-    out: dict[str, Any] = {k: template[k] for k in ("traits", "kinds") if k in template}
+    out: dict[str, Any] = {k: template[k] for k in ("traits", "kinds", "whole") if k in template}
     if "place" in template:
         name = fill(template["place"])
         ids = places.get(name) or places.get(f"The {name}")

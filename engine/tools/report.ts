@@ -59,6 +59,7 @@ function say(x: Why | WhyNot | Reason | { code: "PLACE_UNKNOWN" }): string {
     case "COMPLETES_OBJECTIVES": return `achève ${x.objectives.map((o) => `« ${title(`objectives.${o}`)} »`).join(" et ")}`;
     case "ADVANCES_OBJECTIVES": return `fait progresser ${x.gains.map((g) => `« ${title(`objectives.${g.objective}`)} » (reste ${g.remaining ?? "?"})`).join(" et ")}`;
     case "UNLOCKS_ACTIONS": return `prépare ${x.count} autre(s) action(s)`;
+    case "BEFORE_RESET": return `plus que ${x.chances} occasion(s) avant la remise de ${hour(x.until)}`;
     case "EVENT_VARIABLE": return "événement sans horaire connu : à vérifier sur place";
     case "LIMIT_UNKNOWN": return "peut-être déjà fait aujourd'hui";
     case "OFFER_UNKNOWN": return "programme du jour inconnu";

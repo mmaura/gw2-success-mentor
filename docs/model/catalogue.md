@@ -44,7 +44,7 @@ Ce qu'une activité fait faire, dans une liste fermée tenue par le projet : `EV
 
 ## ObjectiveMatch `[V]`
 Pour un objectif générique (chambre forte, certains quotidiens), condition sur les activités qui le font avancer, à la place d'actions déclarées une à une : traits exigés (tous), lieu (région, carte ou sorte d'activité), cible nommée (world boss, puzzle de saut, méta-événement), famille d'ennemis, ou « partout ». Une activité le fait avancer si elle y satisfait ; « partout » : toute activité, en passant.
-Sans quantité : l'activité fait avancer l'objectif, sans dire de combien (I4) ; l'avancement vient de la lecture du compte. Les conditions sont tirées du titre de l'objectif par une table sourcée (lot C, D90) ; un titre non reconnu laisse l'objectif sans activité.
+Sans quantité : l'activité fait avancer l'objectif, sans dire de combien (I4) ; l'avancement vient de la lecture du compte. Exceptions : la condition entière (`whole`), où une seule activité désignée remplit l'objectif (world boss, D99) ; un objectif d'événements, où une activité compte au plus pour les événements de son méta-événement (D101). Les conditions sont tirées du titre de l'objectif par une table sourcée (lot C, D90) ; un titre non reconnu laisse l'objectif sans activité.
 
 ## AtomicCondition
 Feuille d'un arbre de conditions d'action. Elle porte :

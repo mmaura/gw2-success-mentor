@@ -70,9 +70,9 @@ describe("événements", () => {
     const r = choice(world({ a4: SOON }), B);
     assert.deepEqual([r.next, r.others], [["b1", "SAME_PLACE"], [["a4", "EVENT_SOON"]]]);
   });
-  test("décide du lieu quand il faut en changer, s'il va ouvrir", () => {
+  test("décide du lieu quand il faut en changer, s'il est ouvert ou va ouvrir", () => {
     assert.deepEqual(choice(world({ a4: SOON })).next, ["a4", "EVENT_SOON"]);
-    assert.deepEqual(choice(world({ a4: OPEN })).next, ["b1", "NEAREST_META"]);
+    assert.deepEqual(choice(world({ a4: OPEN })).next, ["a4", "EVENT_OPEN"]);
   });
   test("celui qui ferme le premier d'abord", () => assert.deepEqual(choice(world({ a3: SOON, a4: OPEN }), A).next, ["a4", "EVENT_OPEN"]));
   test("l'avance se règle", () => {
@@ -320,6 +320,11 @@ describe("en passant (D87)", () => {
     const w = world();
     return asPack({ ...w, objectives: { ...w.objectives, extra: objective(1) }, actions: { ...w.actions, a2: { ...w.actions.a2!, contributes: [{ objective: "a2", amount: 1 }, { objective: "extra", amount: 1 }] } } });
   };
+  test("certain avant « en passant » (D99)", () => {
+    const w = p();
+    const uncertain = asPack({ ...w, events: { a2: { location: "A", availability: "VARIABLE" } }, actions: { ...w.actions, a2: { ...w.actions.a2!, event: "a2" } } });
+    assert.equal(recommend(uncertain, facts(), context({ active: ["goal", "extra"], favorites: ["A"], place: "map:1" })).next?.state.action, "a1");
+  });
   test("à priorité égale, l'action qui remplit le plus en passant d'abord, et elle le dit", () => {
     const r = recommend(p(), facts(), context({ active: ["goal", "extra"], favorites: ["A"], place: "map:1" }));
     assert.equal(r.next?.state.action, "a2");
@@ -330,5 +335,44 @@ describe("en passant (D87)", () => {
     const r = recommend(p(), facts(), context({ active: ["goal", "extra"], place: "map:1" }));
     assert.deepEqual([r.next?.state.action, r.next?.state.passing], ["a2", ["a2", "extra"]]);
     assert.equal(r.next?.why.some((x) => x.code === "IN_PASSING"), false);
+  });
+});
+
+describe("remise et priorités du mode (D99)", () => {
+  const DAILY = { reset: { period: "DAY", at: "00:00" } };
+  /** `boss` : seul moyen de faire `wb` (rappel `remind` sans lieu à part), de 19:30 à 19:40 toutes les 2 h ; `b1` fait `daily` n'importe quand. */
+  const daily = (withBoss = true) =>
+    pack({
+      locations: { A: { map: 1 }, B: { map: 2 } },
+      events: withBoss ? { boss: { location: "A", availability: "RECURRING", cycle: LATER } } : {},
+      objectives: { wb: objective(1, DAILY), daily: objective(1, DAILY) },
+      actions: {
+        remind: action(["wb"], { scope: "ACCOUNT", guide: false }),
+        ...(withBoss ? { boss: action(["wb"], { scope: "ACCOUNT", location: "A", event: "boss" }) } : {}),
+        b1: action(["daily"], { scope: "ACCOUNT", location: "B" }),
+      },
+    });
+  const listed = facts({ offers: { at: NOW, listed: { wb: true, daily: true } } });
+  const run = (p = daily(), now = NOW, c: Partial<Context> = {}) => recommend(p, listed, context({ now, active: [], favorites: ["wb", "daily"], ...B, ...c }));
+
+  test("un rappel sans lieu ne remplace pas l'événement, et n'est proposé que seul", () => {
+    const r = run();
+    assert.deepEqual([r.next?.state.action, r.next?.because], ["b1", "SAME_PLACE"]);
+    assert.ok(!r.alternatives.some((x) => x.state.action === "remind"));
+    assert.ok(run(daily(false)).alternatives.some((x) => x.state.action === "remind"));
+  });
+  test("le prochain retour sert les favoris et compte les occasions avant la remise", () => {
+    assert.deepEqual(run().upcoming, { action: "boss", from: at("2026-12-11T19:30"), chances: 3 });
+    assert.equal(run(daily(), NOW, { favorites: ["daily"] }).upcoming, null);
+  });
+  test("un événement irremplaçable avant la remise passe avant le lieu courant", () => {
+    const soon = run(daily(), at("2026-12-11T19:25"));
+    assert.deepEqual([soon.next?.state.action, soon.next?.because], ["boss", "EVENT_SOON"]);
+    assert.deepEqual(soon.next?.why.find((w) => w.code === "BEFORE_RESET"), { code: "BEFORE_RESET", chances: 3, until: at("2026-12-12T00:00") });
+    assert.deepEqual(run(daily(), at("2026-12-11T23:35")).next?.why.find((w) => w.code === "BEFORE_RESET"), { code: "BEFORE_RESET", chances: 1, until: at("2026-12-12T00:00") });
+  });
+  test("rang des favoris : le plus petit d'abord, avant le méta le plus proche", () => {
+    assert.equal(choice(world(), { favorites: ["A", "B"] }).next?.[0], "b1");
+    assert.equal(recommend(world(), facts(), context({ favorites: ["A", "B"], priority: { A: 0, B: 1 } })).next?.state.action, "a1");
   });
 });

@@ -27,6 +27,13 @@ export function windowAt(cycle: Cycle, now: number): Window | null {
   return merged.find((w) => w.until > now) ?? null;
 }
 
+/** Occasions d'ici `until` : fenêtre en cours comprise, et chaque fenêtre qui ouvre avant `until`. */
+export function windowsBefore(cycle: Cycle, now: number, until: number): number {
+  let n = 0;
+  for (let w = windowAt(cycle, now); w !== null && w.from < until; w = windowAt(cycle, w.until)) n++;
+  return n;
+}
+
 /** Ouvertures d'une journée, en minutes depuis 00:00 UTC. */
 function openings({ lead, pattern }: Cycle): [number, number][] {
   for (const s of [...lead, ...pattern]) if (!(s.minutes > 0)) throw new PackError("segment d'horaire sans durée");

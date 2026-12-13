@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { recommend } from "../../engine/src/index.ts";
 import { read, type Fetch, type Reading, type VaultReading } from "../src/api/gw2.ts";
-import { contentOf, type RawCatalogue, type RawPack, type Vault } from "../src/app/content.ts";
+import { contentOf, type Activities, type RawCatalogue, type RawPack, type Vault } from "../src/app/content.ts";
 import * as S from "../src/app/state.ts";
 import { fillers, routineLeft, vaultView, withVault } from "../src/app/vault.ts";
-import { cardOf, gainsOf } from "../src/app/view.ts";
+import { cardOf, closingOf, gainsOf, leftText, outsideVault, vaultLabel, vaultSteps } from "../src/app/view.ts";
 
 const NOW = Date.parse("2026-12-11T18:00Z");
 const catalogue = {
@@ -60,7 +60,14 @@ describe("chambre forte du sorcier", () => {
     const { content, result } = decide(reading());
     const card = cardOf(content, result.situation.objectives, "wv-1");
     assert.equal(card.progress, "1/3");
-    assert.equal(card.category, "Chambre forte du sorcier");
+    assert.equal(card.category, "Chambre forte du sorcier · quotidien");
+    assert.equal(vaultLabel(content, "wv-2"), "Chambre forte du sorcier · hebdomadaire");
+    assert.equal(vaultLabel(content, "ach-1"), undefined);
+    const steps = vaultSteps(content, result.situation.objectives, ["wv-2", "wv-1"]);
+    assert.deepEqual(steps.map((x) => [x.id, x.from, x.to, x.target, x.done]), [["wv-1", 1, 2, 3, false], ["wv-2", 5, 5, 5, true]]);
+    assert.equal(steps[0]!.acclaim, 10);
+    assert.equal(steps[0]!.label, "Chambre forte du sorcier · quotidien");
+    assert.deepEqual(outsideVault(content, ["wv-1", "ach-1"]), ["ach-1"]);
     assert.deepEqual(gainsOf(content, ["wv-1"]).map((g) => [g.short, g.icon]), [["10", "acclaim"]]);
     assert.equal(content.icons.acclaim, "AC/63");
   });
@@ -140,10 +147,38 @@ describe("en passant : actions des guides (lot D)", () => {
     const c = withVault(content, reading());
     assert.deepEqual(c.pack.actions.fight!.contributes.map((x) => x.objective), ["ach-1", "wv-1"]);
     assert.deepEqual(c.pack.actions.far!.contributes.map((x) => x.objective), ["ach-1"]);
+    assert.deepEqual(c.pack.actions.fight!.contributes.at(-1), { objective: "wv-1", amount: 1 });
+  });
+  test("objectif d'événements : une activité compte au plus pour son méta-événement ; réclamé : plus servi (D101)", () => {
+    const events: Vault = { ...matched, objectives: { ...matched.objectives, "wv-1": { ...matched.objectives["wv-1"]!, match: [{ traits: ["EVENTS"], maps: [5] }] } } };
+    const acts = { activities: { fight: { kind: "META_EVENT", map: 5, traits: ["EVENTS"], names: ["F"], wiki: "F", events: 8 } } } as unknown as Activities;
+    const c = withVault({ ...contentOf([guide], catalogue, {}, "fr", { data: events, texts: {} }), activities: acts.activities }, reading());
+    assert.deepEqual(c.pack.actions.fight!.contributes.at(-1), { objective: "wv-1", amount: 3 }); // 8 événements, objectif de 3
+    const steps = vaultSteps(c, undefined, ["fight"]);
+    assert.deepEqual([steps[0]!.to, steps[0]!.upTo], [null, true]);
+    const claimed = vault();
+    claimed.daily.objectives[0] = { ...claimed.daily.objectives[0]!, claimed: true };
+    const d = withVault({ ...contentOf([guide], catalogue, {}, "fr", { data: events, texts: {} }), activities: acts.activities }, reading(claimed));
+    assert.ok(!d.pack.actions.fight!.contributes.some((x) => x.objective === "wv-1"));
+  });
+  test("clause entière : une activité désignée remplit l'objectif (world boss, D99)", () => {
+    const whole: Vault = { ...matched, objectives: { ...matched.objectives, "wv-1": { ...matched.objectives["wv-1"]!, match: [{ kinds: ["WORLD_BOSS"], activities: ["fight"], whole: true }] } } };
+    const c = withVault(contentOf([guide], catalogue, {}, "fr", { data: whole, texts: {} }), reading());
+    assert.deepEqual(c.pack.actions.fight!.contributes.at(-1), { objective: "wv-1", amount: 3 });
   });
 });
 
 test("routine pas finie : quotidiens et hebdomadaires encore à faire (D88)", () => {
   assert.equal(routineLeft(base, reading()), 1); // wv-1 à 1/3 ; wv-2 à réclamer ; spécial ignoré
   assert.equal(routineLeft(base, undefined), 0);
+});
+
+test("horloge : moins de 15 % de la période avant la remise", () => {
+  const c = withVault(base, reading());
+  const midnight = Date.parse("2026-12-12T00:00Z");
+  assert.equal(closingOf(c, "wv-1", Date.parse("2026-12-11T20:00Z")), undefined); // 4 h sur 24 h
+  assert.equal(closingOf(c, "wv-1", Date.parse("2026-12-11T21:00Z")), midnight); // 3 h
+  assert.equal(closingOf(c, "wv-2", Date.parse("2026-12-11T21:00Z")), undefined); // hebdomadaire : lundi 07:30
+  assert.equal(closingOf(c, "wv-2", Date.parse("2026-12-14T07:00Z")), Date.parse("2026-12-14T07:30Z"));
+  assert.deepEqual([leftText(45 * 60_000), leftText(125 * 60_000)], ["45 min", "2 h 05"]);
 });

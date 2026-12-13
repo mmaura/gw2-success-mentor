@@ -23,7 +23,7 @@
   {"pattern": "^Defeat \\d+ Champion-Rank Enemies$", "clauses": [{"traits": ["CHAMPIONS"]}]},
   {"pattern": "^Defeat \\d+ Legendary-Rank Enem(y|ies)$", "clauses": [{"traits": ["LEGENDARY"]}]},
   {"pattern": "^Break \\d+ Enemy's Defiance Bar$", "clauses": [{"traits": ["BREAKBAR"]}]},
-  {"pattern": "^Defeat (the )?(?P<target>.+?)( World Boss)? or Complete Events in (?P<place>.+)$", "clauses": [{"kinds": ["WORLD_BOSS"], "target": "{target}"}, {"traits": ["EVENTS"], "place": "{place}"}]},
+  {"pattern": "^Defeat (the )?(?P<target>.+?)( World Boss)? or Complete Events in (?P<place>.+)$", "clauses": [{"kinds": ["WORLD_BOSS"], "target": "{target}", "whole": true}, {"traits": ["EVENTS"], "place": "{place}"}]},
   {"pattern": "^Defeat (?P<a>[A-Z][\\w ]+?)( Enemies)? or (?P<b>[A-Z][\\w ]+?)( Enemies)?$", "clauses": [{"traits": ["KILL"], "enemies": "{a}"}, {"traits": ["KILL"], "enemies": "{b}"}]},
   {"pattern": "^Complete \\d+ Events$", "clauses": [{"traits": ["EVENTS"]}]},
   {"pattern": "^Complete a Meta-Event or Events in (the )?(?P<a>.+?) or Events in (the )?(?P<b>.+)$", "clauses": [{"traits": ["EVENTS"], "place": "{a}"}, {"traits": ["EVENTS"], "place": "{b}"}]},

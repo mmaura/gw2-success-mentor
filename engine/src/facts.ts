@@ -42,6 +42,8 @@ export interface Context {
   active: string[];
   /** Objectifs à réaliser d'abord (D74). Leurs sous-étapes en héritent par calcul. */
   favorites?: string[];
+  /** Rang des favoris, le plus petit d'abord (priorités du mode, D88) ; absent : 0. */
+  priority?: Readonly<Record<string, number>>;
   /** But du joueur (D78) ; absent : tout se vaut. */
   goal?: Goal;
   character?: string;

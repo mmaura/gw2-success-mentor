@@ -253,7 +253,10 @@ def build(src: Sources, records: list[dict[str, Any]], config: dict[str, Any], m
         if url := api.all().get(o["api"], {}).get("icon"):
             o["icon"] = icon(url)
     files = {f["id"]: f["icon"] for f in src.api("/v2/files?ids=all")}
-    pack["icons"] = {k: icon(files[f"map_{k}"]) for k in ("waypoint", "special_event", "story", "trading_post")} | {k: icon(files[f"ui_{k}"]) for k in ("coin_gold", "coin_silver")} | config["icons"]
+    # Icônes de famille (méta-événement, world boss, méta-succès) : celles de catégories de succès de l'API (`categoryIcons`).
+    pack["icons"] = ({k: icon(files[f"map_{k}"]) for k in ("waypoint", "special_event", "story", "trading_post", "fractal")}
+                     | {k: icon(files[f"ui_{k}"]) for k in ("coin_gold", "coin_silver")} | config["icons"]
+                     | {k: icon(api.categories[c]["icon"]) for k, c in config["categoryIcons"].items()})
     pack["festivals"] = festivals(src, config, texts)
     pack["modes"] = modes_of(config, pack["categories"])
     items = rewards(src, pack, texts)

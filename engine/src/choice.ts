@@ -4,6 +4,7 @@ import type { Context } from "./facts.ts";
 import { NOTHING, ranks, worthOf, type Worth } from "./goal.ts";
 import type { ObjectiveStates } from "./objectives.ts";
 import { get, type Pack } from "./pack.ts";
+import { periodAt, windowsBefore } from "./schedule.ts";
 
 /** Pourquoi cette action. */
 export type Why =
@@ -16,7 +17,8 @@ export type Why =
   | { code: "NEAREST_META"; objective: string; left: number | null }
   | { code: "COMPLETES_OBJECTIVES"; objectives: string[] }
   | { code: "ADVANCES_OBJECTIVES"; gains: Gain[] }
-  | { code: "UNLOCKS_ACTIONS"; count: number };
+  | { code: "UNLOCKS_ACTIONS"; count: number }
+  | { code: "BEFORE_RESET"; chances: number; until: number };
 
 /** Pourquoi pas cette action. `RANKED_AFTER` : premier critère qui la place derrière. */
 export type WhyNot =
@@ -26,7 +28,7 @@ export type WhyNot =
   | { code: "OTHER_PLACE"; place: string }
   | { code: "RANKED_AFTER"; criterion: "CHOSEN" | "EVENT_FIRST" | "EVENT_ORDER" | Criterion };
 
-type Criterion = "FAVORITE" | "GOAL" | "PASSING" | "CERTAINTY" | "COMPLETES_OBJECTIVES" | "UNLOCKS_ACTIONS" | "PLACE_KNOWN" | "ORDER";
+type Criterion = "FAVORITE" | "URGENCY" | "PRIORITY" | "GOAL" | "PASSING" | "CERTAINTY" | "COMPLETES_OBJECTIVES" | "UNLOCKS_ACTIONS" | "PLACE_KNOWN" | "ORDER";
 
 export interface Proposal {
   state: ActionState;
@@ -41,6 +43,8 @@ export interface Proposal {
 export interface Upcoming {
   action: string;
   from: number;
+  /** Occasions avant la remise d'un favori périodique qu'il est seul à servir (D99). */
+  chances?: number;
 }
 
 export interface Choice {
@@ -79,6 +83,12 @@ interface Candidate {
   started: boolean;
   /** Objectifs remplis en passant (D87). */
   passing: number;
+  /** Rang du meilleur favori servi (`Context.priority`) ; sans favori : infini. */
+  rank: number;
+  /** Occasions avant la remise (D99) ; infini sauf événement irremplaçable d'un favori périodique. */
+  chances: number;
+  /** Fin de la période qui fixe `chances`. */
+  deadline: number;
 }
 
 export function choose(pack: Pack, context: Context, objectives: ObjectiveStates, actions: readonly ActionState[]): Choice {
@@ -92,13 +102,25 @@ export function choose(pack: Pack, context: Context, objectives: ObjectiveStates
   const isSoon = (s: ActionState): boolean => waitsFor(s, ["EVENT_CLOSED"]) && s.window !== undefined && s.window.from - now <= lead;
   const isOpen = (s: ActionState): boolean => proposable(s) && s.window !== undefined;
 
+  // Action sans guide, sans lieu ni événement : simple rappel de l'objectif, ni un moyen d'y aller, ni un remplaçant (D99).
+  const loose = (s: ActionState): boolean => {
+    const a = get(pack.actions, s.action, "action");
+    return a.guide === false && a.location === undefined && a.event === undefined;
+  };
   // Un événement ne presse que s'il est le seul moyen d'avancer : rien d'autre, faisable sans horaire, ne le remplace (D69).
-  const anytime = new Set(actions.filter((s) => !refused.has(s.action) && proposable(s) && s.window === undefined).flatMap(targets));
+  const anytime = new Set(actions.filter((s) => !refused.has(s.action) && proposable(s) && s.window === undefined && !loose(s)).flatMap(targets));
   const presses = (s: ActionState): boolean => targets(s).some((t) => !anytime.has(t));
+  // Un rappel n'est proposé que si aucune autre action, faisable ou qui n'attend que l'heure, ne sert l'objectif.
+  const served = new Set(actions.filter((s) => !refused.has(s.action) && !loose(s) && (proposable(s) || waitsFor(s, ["EVENT_CLOSED"]))).flatMap(targets));
+  const useful = (s: ActionState): boolean => !loose(s) || targets(s).some((t) => !served.has(t));
+  const rankOf = (s: ActionState): number => Math.min(...s.favorites.map((f) => context.priority?.[f] ?? 0));
+  // Événements qui servent encore : faisables ou qui n'attendent que l'heure.
+  const timedLeft = actions.filter((s) => !refused.has(s.action) && s.window !== undefined && (proposable(s) || waitsFor(s, ["EVENT_CLOSED"])));
+  const chancesOf = chancesIn(pack, context, timedLeft, presses, (f) => anytime.has(f));
 
   const candidates = actions
-    .filter((s) => !refused.has(s.action) && (proposable(s) || (isSoon(s) && presses(s))))
-    .map((state): Candidate => describe(pack, context, wanted, objectives, parents, demand, state));
+    .filter((s) => !refused.has(s.action) && useful(s) && (proposable(s) || (isSoon(s) && presses(s))))
+    .map((state): Candidate => ({ ...describe(pack, context, wanted, objectives, parents, demand, state), rank: rankOf(state), ...chancesOf(state) }));
   // Tant qu'un favori est faisable, la prochaine action est un favori, quitte à changer de lieu (D74).
   const favored = candidates.some((c) => c.state.favorites.length > 0);
   // De même pour le but, tant qu'une action le sert ; les favoris d'abord (D78).
@@ -115,9 +137,9 @@ export function choose(pack: Pack, context: Context, objectives: ObjectiveStates
 
   const timed = (c: Candidate): Proposal => propose(c, isSoon(c.state) ? "EVENT_SOON" : "EVENT_OPEN");
 
-  /** Meilleure proposition de chaque autre lieu, dans l'ordre : but du joueur, événement qui va ouvrir, puis méta le plus avancé. */
+  /** Meilleure proposition de chaque autre lieu, dans l'ordre : but du joueur, événement ouvert ou qui va ouvrir, puis méta le plus avancé. */
   function elsewhere(here: string | undefined, keep: (c: Candidate) => boolean): Proposal[] {
-    const opening = events.filter((c) => c.place !== here && isSoon(c.state) && keep(c)).sort(byOpening).map((c) => ({ c, p: timed(c) }));
+    const opening = events.filter((c) => c.place !== here && keep(c)).sort(byEvent).map((c) => ({ c, p: timed(c) }));
     const places = [...Map.groupBy(doable.filter((c) => c.place !== here && keep(c)), (c) => c.place).values()]
       .sort(byPlace)
       .map((group) => ({ c: group[0]!, p: propose(group[0]!, "NEAREST_META") }));
@@ -129,14 +151,17 @@ export function choose(pack: Pack, context: Context, objectives: ObjectiveStates
   }
 
   const chosenByPlayer = candidates.find((c) => c.state.action === context.chosen);
+  // Un événement qui reste seul à servir un favori avant sa remise passe avant le lieu courant (D99).
+  const urgent = events.filter((c) => Number.isFinite(c.chances) && eligible(c)).sort(byEvent)[0];
   const eventHere = events.filter((c) => c.place === context.place && eligible(c)).sort(byClosing)[0];
   const actionHere = doable.find((c) => c.place === context.place && eligible(c));
-  const next = chosenByPlayer ? propose(chosenByPlayer, "CHOSEN") : eventHere ? timed(eventHere) : actionHere ? propose(actionHere, "SAME_PLACE") : (elsewhere(context.place, eligible)[0] ?? null);
+  const next = chosenByPlayer ? propose(chosenByPlayer, "CHOSEN") : urgent ? timed(urgent) : eventHere ? timed(eventHere) : actionHere ? propose(actionHere, "SAME_PLACE") : (elsewhere(context.place, eligible)[0] ?? null);
   return {
     next,
     nearby: next ? doable.filter((c) => c.place === next.place && c.state !== next.state).map((c) => c.state) : [],
     alternatives: next ? alternativesTo(next) : [],
-    upcoming: upcomingOf(actions.filter((s) => !refused.has(s.action)), now),
+    // Ce qui sert le mode ou les favoris, s'il y en a (D99).
+    upcoming: upcomingOf(actions.filter((s) => !refused.has(s.action) && (!favored || s.favorites.length > 0)), now, chancesOf),
     discarded: actions.filter((s) => s !== next?.state).map((s) => ({ action: s.action, reasons: whyNot(s) })),
     goal: goal ? { value: goal.value, worth: new Map(candidates.filter((c) => c.worth.next > 0).map((c) => [c.state.action, c.worth])) } : null,
   };
@@ -181,16 +206,54 @@ function waitsFor(s: ActionState, codes: Reason["code"][]): boolean {
   return s.reasons.some((r) => codes.includes(r.code)) && s.reasons.every((r) => codes.includes(r.code) || harmless.includes(r.code));
 }
 
-function upcomingOf(actions: readonly ActionState[], now: number): Upcoming | null {
+/** Le moins d'occasions avant la remise d'abord (D99), puis le plus tôt. */
+function upcomingOf(actions: readonly ActionState[], now: number, chancesOf: (s: ActionState) => { chances: number }): Upcoming | null {
   const found = actions
     .filter((s) => waitsFor(s, ["EVENT_CLOSED", "LIMIT_REACHED"]))
     .flatMap((s): Upcoming[] => {
       const times = s.reasons.flatMap((r) => (r.code === "EVENT_CLOSED" || r.code === "LIMIT_REACHED" ? [r.until] : []));
       const known = times.filter((t) => t !== null);
-      return known.length === times.length ? [{ action: s.action, from: Math.max(...known) }] : [];
+      const { chances } = chancesOf(s);
+      return known.length === times.length ? [{ action: s.action, from: Math.max(...known), ...(Number.isFinite(chances) ? { chances } : {}) }] : [];
     })
     .filter((u) => u.from > now);
-  return found.sort((a, b) => a.from - b.from || compare(a.action, b.action))[0] ?? null;
+  const left = (u: Upcoming): number => u.chances ?? Infinity;
+  return found.sort((a, b) => by(left)(a, b) || a.from - b.from || compare(a.action, b.action))[0] ?? null;
+}
+
+/**
+ * Occasions avant la remise (D99). Pour chaque favori périodique que rien de faisable sans horaire ne remplace : fenêtres, d'ici
+ * sa remise, de tous les événements à horaire qui le servent, fenêtre en cours comprise. Un événement qui presse prend le plus
+ * petit total de ses favoris ; sinon infini.
+ */
+function chancesIn(
+  pack: Pack, { now, favorites }: Context, actions: readonly ActionState[], presses: (s: ActionState) => boolean, replaced: (objective: string) => boolean,
+): (s: ActionState) => { chances: number; deadline: number } {
+  const wanted = new Set(favorites ?? []);
+  const none = { chances: Infinity, deadline: Infinity };
+  const cycleOf = (s: ActionState) => {
+    const event = get(pack.actions, s.action, "action").event;
+    return event === undefined ? undefined : pack.events[event]?.cycle;
+  };
+  const deadlineOf = (f: string): number | undefined => {
+    const reset = wanted.has(f) && !replaced(f) ? pack.objectives[f]?.reset : undefined;
+    return reset ? periodAt(reset.period, reset.at, now).until : undefined;
+  };
+  const totals = new Map<string, { chances: number; deadline: number }>();
+  for (const s of actions) {
+    const cycle = cycleOf(s);
+    if (!cycle) continue;
+    for (const f of s.favorites) {
+      const deadline = deadlineOf(f);
+      if (deadline === undefined) continue;
+      const total = totals.get(f) ?? { chances: 0, deadline };
+      totals.set(f, { chances: total.chances + windowsBefore(cycle, now, deadline), deadline });
+    }
+  }
+  return (s) => {
+    if (!cycleOf(s) || !presses(s)) return none;
+    return s.favorites.flatMap((f) => totals.get(f) ?? []).sort((a, b) => a.chances - b.chances || a.deadline - b.deadline)[0] ?? none;
+  };
 }
 
 /** Métas inachevés dont chaque objectif est membre. */
@@ -213,7 +276,7 @@ function demandOf(actions: readonly ActionState[]): Map<string, number> {
   return out;
 }
 
-function describe(pack: Pack, { goal }: Context, wanted: ReadonlySet<string>, objectives: ObjectiveStates, parents: Map<string, string[]>, demand: Map<string, number>, state: ActionState): Candidate {
+function describe(pack: Pack, { goal }: Context, wanted: ReadonlySet<string>, objectives: ObjectiveStates, parents: Map<string, string[]>, demand: Map<string, number>, state: ActionState): Omit<Candidate, "rank" | "chances" | "deadline"> {
   const action = get(pack.actions, state.action, "action");
   const location = action.location ?? (action.event === undefined ? undefined : pack.events[action.event]?.location);
   const metas = state.gains.flatMap((g) => parents.get(g.objective) ?? [g.objective]);
@@ -274,6 +337,12 @@ const by = <T>(value: (x: T) => number): Order<T> => (a, b) => {
 const byId: Order<Candidate> = (a, b) => compare(a.state.action, b.state.action);
 
 const byFavorite: Order<Candidate> = by((c) => (c.state.favorites.length > 0 ? 0 : 1));
+/** Le moins d'occasions avant la remise d'abord (D99). */
+const byUrgency: Order<Candidate> = by((c) => c.chances);
+/** Priorité du mode (D88, D99). */
+const byRank: Order<Candidate> = by((c) => c.rank);
+/** Certain avant incertain, avant « en passant » (D99). */
+const byCertainty: Order<Candidate> = by((c) => (c.state.class === "READY" ? 0 : 1));
 const byGoal = ordered<Candidate>(by((c) => -c.ranks[0]), by((c) => -c.ranks[1]));
 /** À gain égal, ce qui remplit le plus d'objectifs en passant (D87). */
 const byPassing: Order<Candidate> = by((c) => -c.passing);
@@ -281,20 +350,31 @@ const byPassing: Order<Candidate> = by((c) => -c.passing);
 /** Critères 4 et 5, dans l'ordre. */
 const CRITERIA: [Criterion, Order<Candidate>][] = [
   ["FAVORITE", byFavorite],
+  ["URGENCY", byUrgency],
+  ["PRIORITY", byRank],
   ["GOAL", byGoal],
+  ["CERTAINTY", byCertainty],
   ["PASSING", byPassing],
-  ["CERTAINTY", by((c) => (c.state.class === "READY" ? 0 : 1))],
   ["COMPLETES_OBJECTIVES", by((c) => -c.completes.length)],
   ["UNLOCKS_ACTIONS", by((c) => -c.frees)],
   ["PLACE_KNOWN", by((c) => (c.located ? 0 : 1))],
   ["ORDER", byId],
 ];
 const inPlace = ordered(...CRITERIA.map(([, order]) => order));
-const byOpening = ordered<Candidate>(by((c) => c.state.window?.from ?? Infinity), inPlace);
+/** Événements : le moins d'occasions d'abord, puis ouvert avant à venir, puis fermeture ou ouverture la plus proche. */
+const byEvent = ordered<Candidate>(
+  byUrgency,
+  by((c) => (proposable(c.state) ? 0 : 1)),
+  by((c) => (proposable(c.state) ? c.state.window?.until : c.state.window?.from) ?? Infinity),
+  inPlace,
+);
 const byClosing = ordered<Candidate>(by((c) => c.state.window?.until ?? Infinity), inPlace);
 const byPlace = ordered<Candidate[]>(
   (a, b) => byFavorite(a[0]!, b[0]!),
+  (a, b) => byUrgency(a[0]!, b[0]!),
+  (a, b) => byRank(a[0]!, b[0]!),
   (a, b) => byGoal(a[0]!, b[0]!),
+  (a, b) => byCertainty(a[0]!, b[0]!),
   (a, b) => byPassing(a[0]!, b[0]!),
   // Sans guide, « une étape restante » ne dit pas si elle est facile : le guidé d'abord, puis ce qui est commencé.
   by((g) => (g.some((c) => c.guided) ? 0 : 1)),
@@ -312,6 +392,7 @@ function whyOf(c: Candidate, because: Proposal["because"], { place: here, goal }
   const { window } = c.state;
   if (because === "CHOSEN" && window) why.push({ code: proposable(c.state) ? "EVENT_OPEN" : "EVENT_SOON", ...window });
   if ((because === "EVENT_OPEN" || because === "EVENT_SOON") && window) why.push({ code: because, ...window });
+  if (Number.isFinite(c.chances)) why.push({ code: "BEFORE_RESET", chances: c.chances, until: c.deadline });
   if (c.place === here) why.push({ code: "SAME_PLACE", place: c.place });
   if (because === "NEAREST_META" && !c.state.gains.some((g) => g.objective === c.meta)) why.push({ code: "NEAREST_META", objective: c.meta, left: Number.isFinite(c.left) ? c.left : null });
   if (c.completes.length > 0) why.push({ code: "COMPLETES_OBJECTIVES", objectives: c.completes });

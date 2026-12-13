@@ -7,7 +7,7 @@ import { vaultAt, type Reading, type VaultMeta, type VaultRow } from "../api/gw2
 import type { Content, VaultClause } from "./content.ts";
 
 export const VALUE = "acclaim";
-const VALIDATION = "wv-api";
+export const VALIDATION = "wv-api";
 const PERIODS = ["daily", "weekly"] as const;
 export const TRACKS = ["daily", "weekly", "special"] as const;
 export type Track = (typeof TRACKS)[number];
@@ -32,10 +32,16 @@ export function withVault(content: Content, reading: Reading | undefined): Conte
       actions[id] = {
         type: "OTHER", scope: "ACCOUNT", repeat: { limit: "UNLIMITED" }, conditions: { all: [] }, contributes: [{ objective: id, amount: 1 }], guide: false,
       };
-      // Les actions des guides qui remplissent l'objectif en passant (D87, lot D).
+      // Récompense réclamée : plus rien à gagner, aucune action ne le sert en passant (D101).
+      if (row.claimed) continue;
+      // Les actions des guides qui remplissent l'objectif en passant (D87, lot D) ; une activité d'une clause entière le remplit (D99) ;
+      // pour un objectif d'événements, une activité compte au plus pour tous ceux de son méta-événement (D101).
+      const whole = wholeOf(known.match ?? []);
+      const events = (known.match ?? []).some((c) => c.traits?.includes("EVENTS"));
       for (const action of fillers(content, known.match ?? [])) {
         const a = actions[action]!;
-        actions[action] = { ...a, contributes: [...a.contributes, { objective: id, amount: 1 }] };
+        const amount = whole.has(action) ? row.complete : events ? Math.min(row.complete, content.activities?.[action]?.events ?? 1) : 1;
+        actions[action] = { ...a, contributes: [...a.contributes, { objective: id, amount }] };
       }
     }
   }
@@ -55,9 +61,12 @@ export function fillers(content: Content, clauses: readonly VaultClause[]): stri
   const named = new Set(clauses.flatMap((c) => c.activities ?? []));
   const usable = clauses.filter((c) => (c.traits?.length ?? 0) > 0 && !c.kinds && c.target === undefined && !c.enemies);
   if (usable.length === 0 && named.size === 0) return [];
+  // Objectif « tel world boss ou événements » : un autre world boss ne compte pas (propriétaire, D100).
+  const boss = clauses.some((c) => c.kinds?.includes("WORLD_BOSS"));
   return Object.entries(pack.actions)
     .filter(([id, a]) => {
       if (named.has(id)) return true;
+      if (boss && content.activities?.[id]?.kind === "WORLD_BOSS") return false;
       const traits = content.activities?.[id]?.traits ?? types[a.type] ?? [];
       if (traits.length === 0) return false;
       const location = a.location ?? (a.event === undefined ? undefined : pack.events[a.event]?.location);
@@ -65,6 +74,11 @@ export function fillers(content: Content, clauses: readonly VaultClause[]): stri
       return usable.some((c) => c.traits!.every((t) => traits.includes(t)) && (!c.maps || (map !== undefined && c.maps.includes(map))));
     })
     .map(([id]) => id);
+}
+
+/** Activités désignées par une clause entière (`whole`) : une seule remplit l'objectif (D99). */
+export function wholeOf(clauses: readonly VaultClause[]): Set<string> {
+  return new Set(clauses.flatMap((c) => (c.whole ? (c.activities ?? []) : [])));
 }
 
 export function vaultFacts(content: Content, reading: Reading, now = vaultAt(reading)): { progress: NonNullable<Facts["reading"]>["progress"]; listed: Record<string, boolean> } {

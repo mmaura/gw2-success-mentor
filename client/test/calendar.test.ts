@@ -124,3 +124,36 @@ test("Horaires : toutes les activités à horaire, par type, même sans objectif
   assert.equal(groups[1]!.slots[0]!.name, "Bataille de Tarir");
   assert.deepEqual(timersAt(content, at("00:40")), []);
 });
+
+test("filtres : famille de chaque action ou créneau, familles décochées refusées sans fin", async () => {
+  const { familyOf, hiddenRefusals } = await import("../src/app/filters.ts");
+  const S = await import("../src/app/state.ts");
+  assert.deepEqual(["act-tarir", "act-shatterer", "boss", "loose"].map((id) => familyOf(farming, id)), ["META_EVENT", "WORLD_BOSS", "EVENT", "EVENT"]);
+  assert.equal(familyOf(farming, "inconnue"), "OTHER");
+  assert.deepEqual(slotsAt(farming, at("01:35")).map((s) => [s.event, s.family]), [["boss", "EVENT"]]);
+  assert.deepEqual(hiddenRefusals(farming, ["WORLD_BOSS"]), [{ action: "act-shatterer", until: null }]);
+  assert.deepEqual(hiddenRefusals(farming), []);
+  const off = S.toggleFamily(S.initial(), "WORLD_BOSS");
+  assert.deepEqual(off.saved.hidden, ["WORLD_BOSS"]);
+  assert.deepEqual(S.toggleFamily(off, "WORLD_BOSS").saved.hidden, []);
+  assert.ok(S.contextOf(farming, off, at("01:35")).refusals?.some((r) => r.action === "act-shatterer" && r.until === null));
+  assert.equal(S.toggleRunning(S.initial()).saved.running, true);
+});
+
+test("chambre forte « tel world boss ou événements » : un autre world boss ne compte pas (D100)", async () => {
+  const { fillers } = await import("../src/app/vault.ts");
+  const clauses = [{ kinds: ["WORLD_BOSS"], target: "X", activities: ["boss"], whole: true }, { traits: ["EVENTS"], maps: [5] }];
+  assert.deepEqual(fillers(farming, clauses).filter((id) => id.startsWith("act-")), ["act-tarir"]);
+  assert.deepEqual(fillers(farming, [{ traits: ["EVENTS"], maps: [5] }]).filter((id) => id.startsWith("act-")).sort(), ["act-shatterer", "act-tarir"]);
+});
+
+test("icônes de famille et d'objectif, tirées du jeu", async () => {
+  const { familyIcon, objectiveIcon } = await import("../src/app/view.ts");
+  const icons = { ...farming, icons: { meta_event: "M/1", world_boss: "W/2", achievement_points: "A/3", meta_achievement: "H/4" } };
+  assert.match(familyIcon(icons, "META_EVENT")!, /M\/1\.png$/);
+  assert.match(familyIcon(icons, "WORLD_BOSS")!, /W\/2\.png$/);
+  assert.equal(familyIcon(icons, "CONVERGENCE"), undefined);
+  const metas = { ...icons, pack: { ...icons.pack, objectives: { m: { tiers: [1], validation: "c", members: ["a"] }, a: { tiers: [1], validation: "c" } } } } as typeof icons;
+  assert.match(objectiveIcon(metas, "m")!, /H\/4\.png$/);
+  assert.match(objectiveIcon(metas, "a")!, /A\/3\.png$/);
+});

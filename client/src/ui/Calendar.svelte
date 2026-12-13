@@ -9,7 +9,10 @@
   /** `farm` : liste du mode *Farm* (D88), dans l'ordre du moteur, sur trois heures, tout montré. */
   let { app, content, farm = false }: { app: App; content: Content; farm?: boolean } = $props();
   const SHOWN = 2;
-  const slots = $derived(farm ? farmSlots(content, app.result?.situation.actions ?? [], app.now) : slotsAt(content, app.now));
+  // Filtres sous les modes : familles décochées écartées ; en cours cachés dans « Dans l'heure » sauf demande.
+  const hidden = $derived(new Set(app.saved.hidden ?? []));
+  const found = $derived(farm ? farmSlots(content, app.result?.situation.actions ?? [], app.now) : slotsAt(content, app.now));
+  const slots = $derived(found.filter((s) => !hidden.has(s.family) && (farm || app.saved.running || !s.running)));
   const key = $derived(farm ? "farm" : "soon");
   let all = $state(false);
   let copied = $state("");

@@ -2,13 +2,14 @@
   import type { App } from "../app/app.svelte.ts";
   import type { Slot } from "../app/calendar.ts";
   import type { Content } from "../app/content.ts";
-  import { iconOf, iconUrl, name, type Waypoint } from "../app/view.ts";
+  import { eventActions, familyIcon, iconOf, iconUrl, name, outsideVault, type Waypoint } from "../app/view.ts";
   import { hour, t } from "../i18n/i18n.ts";
   import Gains from "./Gains.svelte";
   import Icon from "./Icon.svelte";
   import Links from "./Links.svelte";
   import Star from "./Star.svelte";
   import Story from "./Story.svelte";
+  import VaultSteps from "./VaultSteps.svelte";
 
   /** Un créneau de « Dans l'heure », du mode *Farm* ou de « Horaires » ; `rewards` : ligne « Garanti » (D97). */
   let { app, content, s, rewards = false, copy }: { app: App; content: Content; s: Slot; rewards?: boolean; copy: (w: Waypoint) => void } = $props();
@@ -20,24 +21,29 @@
 
 <li class:running={s.running}>
   <div class="head">
-    <Icon src={first && iconOf(content, first)} size={36} label={first && name(content, `objectives.${first}`)} />
+    <Icon src={familyIcon(content, s.family) ?? (first && iconOf(content, first))} size={36} label={t(`family.${s.family}`)} />
     <div>
-      <strong>{s.name}</strong> <Gains {content} ids={s.achievements} />
+      <small class="kind">{t(`family.${s.family}`)}</small>
+      <strong>{s.name}</strong> <Gains {content} ids={outsideVault(content, s.achievements)} />
       <small>
         <span class="when">
           {#if s.running}{t("soon.running", { until: hour(s.until) })}
           {:else}{t("soon.at", { from: hour(s.from), n: Math.ceil((s.from - app.now) / 60_000) })}{/if}
-        </span>{#if s.map}{" · "}{s.map}{/if}
+        </span>{#if s.map}{" · "}<span class="where">{s.map}</span>{/if}
       </small>
+      <VaultSteps {app} {content} actions={eventActions(content, s.event)} />
     </div>
     <Story {content} id={first} />
-    {#if first}
-      <Links {content} id={first} />
-      <Star {app} id={first} name={name(content, `objectives.${first}`)} />
-    {/if}
+    <!-- Point de passage, favori, liens : une colonne ; le nom du point de passage en bulle. -->
+    <div class="aside">
+      {#if s.waypoint}<button class="icon waypoint" aria-label={t("now.copy", { name: s.waypoint.name })} onclick={() => s.waypoint && copy(s.waypoint)}><Icon src={pin} size={24} label={t("now.copy", { name: s.waypoint.name })} /></button>{/if}
+      {#if first}
+        <Star {app} id={first} name={name(content, `objectives.${first}`)} />
+        <Links {content} id={first} />
+      {/if}
+    </div>
   </div>
   {#if rewards && s.rewards.length > 0}
     <small class="rewards">{t("farm.rewards")} {s.rewards.map((r) => `${r.name}${quantity(r.qty)}${r.limit ? ` (${t(`farm.limit.${r.limit}`)})` : ""}`).join(" · ")}</small>
   {/if}
-  {#if s.waypoint}<button class="icon" onclick={() => s.waypoint && copy(s.waypoint)}><Icon src={pin} size={24} label={t("waypoint")} />{t("now.copy", { name: s.waypoint.name })}</button>{/if}
 </li>

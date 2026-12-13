@@ -502,7 +502,7 @@ class Vault(unittest.TestCase):  # chambre forte du sorcier
         self.assertEqual(found["wv-1"], [{}])
         self.assertEqual(found["wv-2"], [{"traits": ["KILL"], "maps": [1]}])
         self.assertEqual(found["wv-3"], [{"traits": ["BOUNTY"], "maps": [1]}, {"traits": ["GROUP_EVENTS"]}])  # « the » : The Desolation
-        self.assertEqual(found["wv-4"], [{"kinds": ["WORLD_BOSS"], "target": "Shatterer"}, {"traits": ["EVENTS"], "maps": [2]}])
+        self.assertEqual(found["wv-4"], [{"kinds": ["WORLD_BOSS"], "whole": True, "target": "Shatterer"}, {"traits": ["EVENTS"], "maps": [2]}])
         self.assertEqual(found["wv-5"], [{"traits": ["KILL"], "enemies": ["Void"]}, {"traits": ["KILL"], "enemies": ["Sons of Svanir"]}])
         self.assertEqual(left, {"wv-6": "lieu inconnu : Atlantis", "wv-7": "aucune règle"})  # 8 : hors PvE
         self.assertEqual(vault.types_of(config)["EVENT"], ["EVENTS"])
@@ -642,6 +642,14 @@ class Activities(unittest.TestCase):
         pages = {"The Shatterer": "x [[fr:Le Destructeur]]", "Slay the Shatterer": "[[fr:Tuez le Destructeur]]"}
         self.assertEqual(activities.timed_french(tried, pages, {"Forged with Fire": "Forgé par le feu"}),
                          {"a": "Le Destructeur", "b": "Forgé par le feu"})
+
+    def test_event_counts(self):
+        # Q52, D101 : page finale d'un world boss → son méta-événement ; méta-événement imbriqué ; événement isolé : 1.
+        meta_of = {"Kill boss": ["Battle"], "Concert": ["Concert"]}
+        members = {"Battle": ["Kill boss", "Defend lab", "Stop golem"], "Concert": ["Concert", "Cheer!", "Salute!", "Finale"],
+                   "Tarir": ["Muster", "Tarir (meta event)", "Trial"], "Tarir (meta event)": ["Octovine A", "Octovine B"], "Trial": ["Kick"]}
+        self.assertEqual(activities.event_counts(["Kill boss", "Concert", "Tarir", "Golem"], meta_of, members),
+                         {"Kill boss": 3, "Concert": 3, "Tarir": 4, "Golem": 1})
 
     def test_targets(self):
         acts = {"a": {"kind": "WORLD_BOSS", "names": ["Golem Mark II"]}, "b": {"kind": "WORLD_BOSS", "names": ["The Shatterer"]},

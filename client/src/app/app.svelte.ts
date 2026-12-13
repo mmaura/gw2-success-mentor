@@ -277,6 +277,8 @@ export class App {
   playFor = (goal: S.GoalName | undefined): void => this.gesture(S.playFor(this.state, goal));
   playMode = (mode: S.ModeName): void => this.gesture(S.playMode(this.state, mode));
   toggleFestival = (festival: string): void => this.gesture(S.toggleFestival(this.state, festival));
+  toggleFamily = (family: string): void => this.gesture(S.toggleFamily(this.state, family));
+  toggleRunning = (): void => this.gesture(S.toggleRunning(this.state));
   /** Mode en cours (D88). */
   get mode(): S.ModeName {
     return S.modeOf(this.saved);

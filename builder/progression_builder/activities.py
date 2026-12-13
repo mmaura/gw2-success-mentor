@@ -181,6 +181,40 @@ def fractal_activities(scales: dict[str, list[int]], entry: int, titles: dict[st
     return out, designated
 
 
+META = "Is part of meta event"
+
+
+def event_counts(pages: list[str], meta_of: dict[str, list[str]], members_of: dict[str, list[str]]) -> dict[str, int]:
+    """
+    Pur : nombre maximal d'événements d'une page d'activité (Q52, D101). Son méta-événement est la valeur de « Is part of meta
+    event » de la page, sinon la page elle-même ; on compte les pages qui en font partie, hors la page du méta-événement ; une
+    page qui est elle-même un méta-événement compte pour ses propres événements. Rien de connu : 1.
+    """
+    def count(meta: str, seen: frozenset[str]) -> int:
+        inner = [p for p in members_of.get(meta, []) if p != meta and p not in seen]
+        return sum(count(p, seen | {meta}) if members_of.get(p) else 1 for p in inner)
+    out: dict[str, int] = {}
+    for page in pages:
+        meta = (meta_of.get(page) or [page])[0]
+        out[page] = max(1, count(meta, frozenset()))
+    return out
+
+
+def meta_members(src: Sources, pages: list[str]) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    """Méta-événement de chaque page, puis pages de chaque méta-événement, sous-méta-événements compris (wiki, propriété sémantique)."""
+    meta_of: dict[str, list[str]] = {}
+    for n in range(0, len(pages), 8):  # le wiki refuse davantage de valeurs à la fois
+        found = src.wiki_ask("[[" + "||".join(pages[n:n + 8]) + "]]", [META], 100)
+        meta_of.update({k: [x["fulltext"] for x in v[META]] for k, v in found.items()})
+    members_of: dict[str, list[str]] = {}
+    todo = sorted({(meta_of.get(p) or [p])[0] for p in pages})
+    while todo:
+        found = src.wiki_ask_each("", META, todo, [META])
+        members_of.update({m: sorted(found.get(m, {})) for m in todo})
+        todo = sorted({p for m in todo for p in members_of[m] if p != m} - set(members_of))
+    return meta_of, members_of
+
+
 def build(src: Sources, config: dict[str, Any], maps: Maps, catalogue: dict[str, Any], english: dict[str, str]
           ) -> tuple[dict[str, Any], dict[str, dict[str, str]], dict[str, str], dict[str, list[str]]]:
     """
@@ -223,6 +257,12 @@ def build(src: Sources, config: dict[str, Any], maps: Maps, catalogue: dict[str,
         if found:
             a["rewards"] = found
         review[a["wiki"]] = dropped if found or dropped else ["aucune récompense garantie enregistrée"]
+    # Nombre maximal d'événements d'une activité à horaire (Q52, D101), pour les objectifs « terminer N événements ».
+    timed = sorted({a["wiki"] for a in activities.values() if "cycle" in a})
+    counts = event_counts(timed, *meta_members(src, timed))
+    for a in activities.values():
+        if "cycle" in a and counts.get(a["wiki"], 1) > 1:
+            a["events"] = counts[a["wiki"]]
     # Identifiant du wiki absent de l'API : objet nommé par le wiki seul.
     known = set(src.api("/v2/items"))
     ids = WikiContents(src).ids(sorted({r["name"] for a in activities.values() for r in a.get("rewards", [])}))

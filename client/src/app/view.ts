@@ -1,10 +1,11 @@
 /** Ce que l'écran affiche, à partir de ce que le moteur a choisi. Aucune décision ici (I5). */
 import type { ActionState, ObjectiveStates, Proposal, Worth } from "../../../engine/src/index.ts";
-import { festivalAt, required } from "../../../engine/src/index.ts";
-import { amount, day, t } from "../i18n/i18n.ts";
+import { festivalAt, periodAt, required } from "../../../engine/src/index.ts";
+import { amount, day, hour, t } from "../i18n/i18n.ts";
 import type { Content } from "./content.ts";
 import type { Change } from "./journal.ts";
 import type { Point } from "./map.ts";
+import { wholeOf } from "./vault.ts";
 
 export const name = (content: Content, key: string): string => content.texts[`${key}.title`]?.replaceAll("\n", " ") ?? key;
 
@@ -189,6 +190,7 @@ export function whyTexts(content: Content, p: Proposal): string[] {
       case "ADVANCES_OBJECTIVES":
         return t(key, { objectives: x.gains.map((g) => (g.remaining === null ? quote(g.objective) : t("why.left", { objective: quote(g.objective), n: g.remaining }))).join(", ") });
       case "UNLOCKS_ACTIONS": return t(key, { n: x.count });
+      case "BEFORE_RESET": return t(key, { n: x.chances, date: day(x.until), hour: hour(x.until) });
       default: return t(key);
     }
   });
@@ -288,14 +290,111 @@ export interface Card {
   done: boolean;
 }
 
+/** Objectif de la chambre forte : « Chambre forte du sorcier · quotidien », hebdomadaire ou spécial selon sa remise ; sinon rien. */
+export function vaultLabel(content: Content, id: string): string | undefined {
+  if (content.vault?.objectives[id] === undefined) return undefined;
+  const period = content.pack.objectives[id]?.reset?.period;
+  return `${t("vault.title")} · ${t(`vault.period.${period === "DAY" ? "daily" : period === "WEEK" ? "weekly" : "special"}`)}`;
+}
+
+/** Étape d'un objectif de la chambre forte que fait avancer une action ou un événement. `from`, `to` : `null` si inconnu. */
+export interface VaultStep {
+  id: string;
+  label: string;
+  title: string;
+  from: number | null;
+  to: number | null;
+  target: number;
+  /** Acclamations à la fin de l'objectif, pas à l'étape. */
+  acclaim: number;
+  done: boolean;
+  /** `to` est un maximum : tous les événements du méta-événement faits (D101). */
+  upTo: boolean;
+}
+
+/** Objectifs de la chambre forte servis par ces actions : à faire d'abord, avec l'avancement que donne une réalisation. */
+export function vaultSteps(content: Content, objectives: ObjectiveStates | undefined, actions: readonly string[]): VaultStep[] {
+  const amounts = new Map<string, number>();
+  const exact = new Set<string>();
+  for (const action of actions) {
+    for (const c of content.pack.actions[action]?.contributes ?? []) {
+      if (c.element !== undefined || vaultLabel(content, c.objective) === undefined) continue;
+      amounts.set(c.objective, Math.max(amounts.get(c.objective) ?? 0, c.amount));
+      if (wholeOf(content.vault?.objectives[c.objective]?.match ?? []).has(action)) exact.add(c.objective);
+    }
+  }
+  return [...amounts]
+    .map(([id, amount]): VaultStep => {
+      const o = objectives?.get(id);
+      const target = o?.target ?? content.pack.objectives[id]?.tiers.at(-1) ?? 1;
+      const from = o?.current ?? null;
+      return {
+        id, label: vaultLabel(content, id)!, title: name(content, `objectives.${id}`), from, to: from === null ? null : Math.min(target, from + amount), target,
+        acclaim: content.pack.objectives[id]?.values?.acclaim?.at(-1) ?? 0, done: o?.status === "ACHIEVED", upTo: amount > 1 && !exact.has(id),
+      };
+    })
+    .sort((a, b) => Number(a.done) - Number(b.done) || a.label.localeCompare(b.label) || a.title.localeCompare(b.title));
+}
+
+/** Actions faites pendant un événement à horaire. */
+export const eventActions = (content: Content, event: string): string[] =>
+  Object.entries(content.pack.actions).filter(([id, a]) => a.event === event || id === event).map(([id]) => id);
+
+/** Objectifs hors chambre forte : leurs gains s'affichent tels quels ; ceux de la chambre forte ont leur ligne (`vaultSteps`). */
+export const outsideVault = (content: Content, ids: readonly string[]): string[] => ids.filter((id) => vaultLabel(content, id) === undefined);
+
+/**
+ * Icône officielle d'un mode : Acclamations astrales (*Routine*), catégorie des fractales, points de succès (*Récompenses*),
+ * événement (*Farm*) ; *Objectif* : aucune, l'étoile est dessinée.
+ */
+export function modeIcon(content: Content, mode: string): string | undefined {
+  const fractal = content.modes?.fractals?.[0];
+  const ref = mode === "routine" ? content.icons.acclaim
+    : mode === "fractals" ? (fractal === undefined ? undefined : content.categories[fractal]?.icon)
+    : mode === "rewards" ? content.icons.achievement_points
+    : mode === "farm" ? content.icons.special_event : undefined;
+  return ref === undefined ? undefined : iconUrl(ref);
+}
+
+/** Part de la période sous laquelle un objectif périodique est signalé comme presque fini (horloge). */
+export const CLOSING_SHARE = 0.15;
+
+/** Fin de période d'un objectif périodique s'il reste moins de `CLOSING_SHARE` de la période ; sinon rien. */
+export function closingOf(content: Content, id: string, now: number): number | undefined {
+  const reset = content.pack.objectives[id]?.reset;
+  if (!reset) return undefined;
+  const { from, until } = periodAt(reset.period, reset.at, now);
+  return until - now < CLOSING_SHARE * (until - from) ? until : undefined;
+}
+
+/** Temps restant : « 2 h 05 », « 45 min ». */
+export function leftText(ms: number): string {
+  const minutes = Math.max(0, Math.ceil(ms / 60_000));
+  return minutes < 60 ? t("left.minutes", { n: minutes }) : t("left.hours", { h: Math.floor(minutes / 60), m: String(minutes % 60).padStart(2, "0") });
+}
+
+/** Icône officielle d'une famille d'action (`filters.ts`) ; aucune pour une convergence ou une autre action. */
+export function familyIcon(content: Content, family: string): string | undefined {
+  const key = ({ EVENT: "special_event", META_EVENT: "meta_event", WORLD_BOSS: "world_boss", FRACTAL: "fractal", STORY: "story" } as Record<string, string>)[family];
+  const ref = key === undefined ? undefined : content.icons[key];
+  return ref === undefined ? undefined : iconUrl(ref);
+}
+
+/** Icône commune dans « À faire » : méta-succès, succès, ou Acclamations pour un objectif de la chambre forte. */
+export function objectiveIcon(content: Content, id: string): string | undefined {
+  const key = content.vault?.objectives[id] !== undefined ? "acclaim" : content.pack.objectives[id]?.members?.length ? "meta_achievement" : "achievement_points";
+  const ref = content.icons[key];
+  return ref === undefined ? undefined : iconUrl(ref);
+}
+
 export function cardOf(content: Content, objectives: ObjectiveStates, id: string): Card {
   const o = objectives.get(id);
   const category = content.objectives[id]?.category;
-  const icon = iconOf(content, id);
-  const vault = content.vault?.objectives[id] !== undefined;
+  const icon = objectiveIcon(content, id);
+  const vault = vaultLabel(content, id);
   return {
     ...(icon === undefined ? {} : { icon }),
-    id, name: name(content, `objectives.${id}`), category: vault ? t("vault.title") : category === undefined ? "" : name(content, `categories.${category}`),
+    id, name: name(content, `objectives.${id}`), category: vault ?? (category === undefined ? "" : name(content, `categories.${category}`)),
     progress: o ? `${o.current === null ? "?" : Math.min(o.current, o.target)}/${o.target}` : "", done: o?.status === "ACHIEVED",
   };
 }
@@ -366,8 +465,13 @@ export function changeLine(content: Content, change: Change): ChangeLine {
 /** Festivals ouverts ou d'ouverture incertaine (D83), pour choisir ceux qu'on fait (D88). */
 export function festivalsNow(content: Content, now: number): { id: string; name: string }[] {
   return Object.keys(content.pack.festivals ?? {})
-    .filter((id) => festivalAt(content.pack, id, now).truth !== "FALSE")
+    .filter((id) => festivalOpen(content, id, now))
     .map((id) => ({ id, name: name(content, `festivals.${id}`) }));
+}
+
+/** Festival ouvert ou au bord de ses dates (D83) ; sans aucune date publiée : jamais proposé d'office (D99). */
+export function festivalOpen(content: Content, id: string, now: number): boolean {
+  return (content.pack.festivals?.[id]?.windows.length ?? 0) > 0 && festivalAt(content.pack, id, now).truth !== "FALSE";
 }
 
 /** Ce que la proposition sert dans le mode (D88) : favoris, routine ou fractales. */

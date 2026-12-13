@@ -1,6 +1,7 @@
 /** « Dans l'heure » : événements à horaire connu, en cours ou qui ouvrent bientôt (D86) ; liste du mode *Farm* (D88). */
 import { farm, windowAt, type ActionState, type Window } from "../../../engine/src/index.ts";
 import type { Content } from "./content.ts";
+import { familyOf, type Family } from "./filters.ts";
 import { name, placeName, waypointsAt, type Waypoint } from "./view.ts";
 
 export const HORIZON = 60 * 60_000;
@@ -21,6 +22,8 @@ export interface Slot {
   achievements: string[];
   /** Récompenses garanties de l'activité (D97), nommées dans la langue si l'objet est connu. */
   rewards: { name: string; qty: string; limit?: "DAY" | "WEEK" }[];
+  /** Méta-événement, world boss, convergence ou événement d'un guide (`filters.ts`). */
+  family: Family;
 }
 
 /** Événements en cours, puis ceux qui ouvrent avant `now + horizon`, par heure d'ouverture. */
@@ -34,6 +37,7 @@ function slotOf(content: Content, id: string, window: Window, now: number): Slot
   return {
     event: id,
     name: name(content, `events.${id}`),
+    family: familyOf(content, id),
     ...(map === undefined ? {} : { map: placeName(content, `map:${map}`) }),
     from: window.from,
     until: window.until,

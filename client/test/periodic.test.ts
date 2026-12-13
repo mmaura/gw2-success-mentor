@@ -3,7 +3,7 @@ import { describe, test } from "node:test";
 import { read, type Fetch, type Reading } from "../src/api/gw2.ts";
 import { contentOf, type RawCatalogue } from "../src/app/content.ts";
 import * as S from "../src/app/state.ts";
-import { chestBy, festivalOf, gainsOf } from "../src/app/view.ts";
+import { chestBy, festivalOf, festivalsNow, gainsOf } from "../src/app/view.ts";
 
 const NOW = Date.parse("2026-12-11T18:00Z");
 const reset = { period: "DAY", at: "00:00" };
@@ -87,5 +87,20 @@ describe("mode Routine (D88)", () => {
     assert.deepEqual(routine({ festivalsOff: ["fest"] }), ["ach-6"]);
     assert.deepEqual(S.contextOf(content, S.toggleFestival(S.initial(), "fest"), NOW).festivalsOff, ["fest"]);
     assert.equal(S.contextOf(content, S.toggleFestival(S.toggleFestival(S.initial(), "fest"), "fest"), NOW).festivalsOff, undefined);
+  });
+  test("festival fermé ou sans dates : hors de la routine (D99)", () => {
+    const saved = { ...S.initial().saved, mode: "routine" as const };
+    assert.deepEqual(S.focusOf(content, saved, listed, NOW), ["ach-6"]);
+    assert.deepEqual(S.focusOf(content, saved, listed, Date.parse("2026-10-20T12:00Z")), ["ach-6", "ach-7"]);
+    const undated = { ...content, pack: { ...content.pack, festivals: { fest: { windows: [] } } } };
+    assert.deepEqual(S.focusOf(undated, saved, listed, NOW), ["ach-6"]);
+    assert.deepEqual(festivalsNow(undated, NOW), []);
+  });
+  test("rangs : chambre forte quotidienne, puis hebdomadaire, puis les autres (D99)", () => {
+    const week = { period: "WEEK", at: "MON 07:30" } as const;
+    const pack = { ...content.pack, objectives: { ...content.pack.objectives, "wv-1": { tiers: [1], validation: "wv-api", reset: { period: "DAY", at: "00:00" } }, "wv-2": { tiers: [1], validation: "wv-api", reset: week } } } as typeof content.pack;
+    const saved = { ...S.initial().saved, mode: "routine" as const };
+    assert.deepEqual(S.priorityOf({ ...content, pack }, saved, ["ach-6", "wv-2", "wv-1"]), { "ach-6": 2, "wv-2": 1, "wv-1": 0 });
+    assert.deepEqual(S.priorityOf(content, { ...saved, mode: "objective" }, ["ach-6"]), {});
   });
 });

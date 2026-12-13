@@ -2,7 +2,7 @@
   import type { Recommendation } from "../../../engine/src/index.ts";
   import type { App } from "../app/app.svelte.ts";
   import type { Content } from "../app/content.ts";
-  import { cardOf, doubtTexts, eventOf, focusText, iconUrl, isMap, labelOf, lineagesOf, name, passingText, placeName, waypointsOf, whyTexts, type Waypoint } from "../app/view.ts";
+  import { cardOf, doubtTexts, eventOf, familyIcon, focusText, iconUrl, isMap, labelOf, lineagesOf, name, passingText, placeName, waypointsOf, whyTexts, type Waypoint } from "../app/view.ts";
   import { hour, t } from "../i18n/i18n.ts";
   import Choice from "./Choice.svelte";
   import Gains from "./Gains.svelte";
@@ -10,6 +10,8 @@
   import Worth from "./Worth.svelte";
   import Story from "./Story.svelte";
   import Star from "./Star.svelte";
+  import { familyOf } from "../app/filters.ts";
+  import Clock from "./Clock.svelte";
   import Links from "./Links.svelte";
   import MapView from "./MapView.svelte";
 
@@ -28,6 +30,10 @@
   // Plusieurs étapes d'un même succès : une seule ligne.
   const nearby = $derived([...Map.groupBy(result.nearby, (a) => labelOf(content, a).title).values()].map((list) => ({ first: list[0]!, steps: list.length })));
   const upcoming = $derived(result.upcoming);
+  // Horloge devant un objectif presque à sa remise, en Routine seulement.
+  const routine = $derived(app.mode === "routine");
+  // Prochain retour qui sert le mode (D99) : affiché aussi sous une proposition s'il compte ses occasions avant la remise.
+  const upcomingName = $derived(upcoming ? (eventOf(content, upcoming.action)?.name ?? content.texts[`actions.${upcoming.action}.title`] ?? upcoming.action) : "");
   const pin = $derived(content.icons.waypoint && iconUrl(content.icons.waypoint));
   // Un même chemin peut venir de plusieurs succès.
   const lineages = $derived([...new Map((label?.achievements ?? []).flatMap((id) => lineagesOf(content, id)).map((p) => [p.join(), p])).values()]);
@@ -57,7 +63,7 @@
     {#each cards as c (c.id)}
       <div class="head">
         <Icon src={c.icon} size={cards.length > 2 ? 40 : 56} label={c.name} />
-        <div><h1 class:small={cards.length > 2}>{c.name}</h1><span class="quiet">{c.progress}{c.category ? ` · ${c.category}` : ""}</span> <Gains {content} ids={[c.id]} /></div>
+        <div><h1 class:small={cards.length > 2}>{#if routine && !c.done}<Clock {content} ids={[c.id]} now={app.now} />{/if}{c.name}</h1><span class="quiet">{c.progress}{c.category ? ` · ${c.category}` : ""}</span> <Gains {content} ids={[c.id]} /></div>
         <Story {content} id={c.id} />
         <Links {content} id={c.id} />
         <Star {app} id={c.id} name={c.name} />
@@ -79,7 +85,7 @@
     {#if event}
       <div class="event">
         <div class="head">
-          <Icon src={content.icons.special_event && iconUrl(content.icons.special_event)} size={32} label={t("event")} />
+          <Icon src={familyIcon(content, familyOf(content, next.state.action)) ?? (content.icons.special_event && iconUrl(content.icons.special_event))} size={32} label={t("event")} />
           <div>
             <h3>{t("event")}</h3>
             <b>{event.name}</b>
@@ -113,21 +119,6 @@
     {#if waypoints.target || waypoints.list.length > 0}
       {#key next.state.action}<MapView spot={waypoints} {pin} {copied} {copy} />{/key}
     {/if}
-    {#if waypoints.list[0] && !waypoints.sorted}
-      <div>
-        <h3>{t("now.unsorted")}</h3>
-        <div class="row">{#each waypoints.list as w (w.code)}<button class="icon" onclick={() => copy(w)}><Icon src={pin} size={24} label={t("waypoint")} />{w.name}</button>{/each}</div>
-      </div>
-    {:else if waypoints.list[0]}
-      {@const [first, ...rest] = waypoints.list}
-      <button class="icon" onclick={() => copy(first)}><Icon src={pin} size={24} label={t("waypoint")} />{t("now.copy", { name: first.name })}</button>
-      {#if rest.length > 0}
-        <details>
-          <summary>{t("now.other")}</summary>
-          <div class="row">{#each rest as w (w.code)}<button class="icon" onclick={() => copy(w)}><Icon src={pin} size={24} label={t("waypoint")} />{w.name}</button>{/each}</div>
-        </details>
-      {/if}
-    {/if}
     <p class="quiet" role="status">{copied}</p>
 
     <div class="row">
@@ -152,9 +143,10 @@
     {#if doubts.length > 0}
       <div><h3 class="doubt">{t("now.doubt")}</h3><ul class="plain">{#each doubts as text, i (i)}<li>{text}</li>{/each}</ul></div>
     {/if}
+    {#if upcoming?.chances !== undefined && upcoming.action !== next.state.action}<p>{t("now.upcoming.chances", { action: upcomingName, hour: hour(upcoming.from), n: upcoming.chances })}</p>{/if}
   {:else}
     <p>{t("now.none")}</p>
-    {#if upcoming}<p>{t("now.upcoming", { action: eventOf(content, upcoming.action)?.name ?? content.texts[`actions.${upcoming.action}.title`] ?? upcoming.action, hour: hour(upcoming.from) })}</p>{/if}
+    {#if upcoming}<p>{t(upcoming.chances === undefined ? "now.upcoming" : "now.upcoming.chances", { action: upcomingName, hour: hour(upcoming.from), n: upcoming.chances ?? 0 })}</p>{/if}
   {/if}
   {#if app.refused > 0}
     <p class="quiet">{t("refused", { n: app.refused })} <button class="link" onclick={app.restore}>{t("refused.restore")}</button></p>
