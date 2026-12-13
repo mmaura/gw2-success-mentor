@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ActionState } from "../../engine/src/index.ts";
-import { farmSlots, slotsAt } from "../src/app/calendar.ts";
+import { farmSlots, slotsAt, timersAt } from "../src/app/calendar.ts";
 import { activityPack, contentOf, type Activities, type RawCatalogue, type RawPack } from "../src/app/content.ts";
 
 const base = { format: 1, validations: {}, unlocks: {}, locations: {}, events: {}, waypoints: {}, objectives: {}, actions: {} };
@@ -113,4 +113,14 @@ test("mode Farm : à heure égale, l'activité qui remplit le plus d'objectifs e
   const both = contentOf([], catalogue, {}, "fr", undefined, { data: tied, texts: {} });
   assert.deepEqual(farmSlots(both, [state("b", ["x", "y"]), state("a", ["x"])], at("00:40")).map((s) => s.event), ["b", "a"]);
   assert.deepEqual(farmSlots(both, [], at("00:40")).map((s) => s.event), ["a", "b"]);
+});
+
+test("Horaires : toutes les activités à horaire, par type, même sans objectif servi ; pas les événements des guides", () => {
+  const groups = timersAt(farming, at("00:40"));
+  assert.deepEqual(groups.map((g) => [g.kind, g.slots.map((s) => [s.event, s.running])]), [
+    ["WORLD_BOSS", [["act-shatterer", false]]],
+    ["META_EVENT", [["act-tarir", true]]],
+  ]);
+  assert.equal(groups[1]!.slots[0]!.name, "Bataille de Tarir");
+  assert.deepEqual(timersAt(content, at("00:40")), []);
 });

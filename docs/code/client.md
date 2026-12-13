@@ -29,7 +29,7 @@ Classe `App` : seul module qui lit l'heure, le réseau et le stockage. `content`
 ### client/src/app/vault.ts
 Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attribués ajoutés au pack, valeur `acclaim` ; `fillers()` : actions des guides et activités qui remplissent un objectif en passant (type, traits, carte) ; `vaultFacts()` : avancement et programme, sauf période commencée après la lecture ; `vaultView()` : onglet ; `routineLeft()` : routine pas finie (D88). Spéciaux : affichés seulement.
 ### client/src/app/calendar.ts
-« Dans l'heure » (D86). `slotsAt()` : événements à horaire (`cycle`) en cours ou ouvrant avant `HORIZON`, avec carte, point de passage le plus proche et succès servis ; une activité seulement si elle sert un objectif. `farmSlots()` : mode *Farm*, dans l'ordre du moteur (`engine.md`), sur `FARM_HORIZON`. `rewards` d'un créneau : récompenses garanties (D97), nom de l'API sinon du wiki.
+« Dans l'heure » (D86). `slotsAt()` : événements à horaire (`cycle`) en cours ou ouvrant avant `HORIZON`, avec carte, point de passage le plus proche et succès servis ; une activité seulement si elle sert un objectif. `farmSlots()` : mode *Farm*, dans l'ordre du moteur (`engine.md`), sur `FARM_HORIZON`. `timersAt()` : page « Horaires » (D98), toutes les activités à horaire par type (`TIMER_KINDS`). `rewards` d'un créneau : récompenses garanties (D97), nom de l'API sinon du wiki.
 ### client/src/app/map.ts
 `frame()` : cadrage d'office ; `tilesOf()` : tuiles visibles ; `zoom()`, `pan()`.
 ### client/src/app/codex.ts
@@ -40,13 +40,13 @@ Chambre forte du sorcier (D84). `withVault()` : quotidiens et hebdomadaires attr
 Page courante, messages d'erreur, clé ; barre (menu, personnage, lieu, lecture) puis titre de la page ; zones « À faire » (liste *Farm* en mode *Farm*) et « Dans l'heure » (D86) ; nouveautés d'une lecture en bas.
 ### client/src/ui/Menu.svelte
 Bouton et panneau du menu (`dialog`) : pages (`Page`), festivals, relecture du compte et des données publiées, clé.
-### client/src/ui/Calendar.svelte
-« Dans l'heure » : icône, gains, chronique, liens et étoile du premier succès servi, comme « À faire » ; en cours marqué à part, copie du point de passage ; deux lignes au téléphone. `farm` : liste du mode *Farm*, tout montrée, avec la ligne « Garanti » ; `quantity()` : quantité libre du wiki entre parenthèses. Apparence de tous les écrans : `look.md`.
+### client/src/ui/Calendar.svelte — « Dans l'heure », deux lignes au téléphone ; `farm` : liste du mode *Farm*, tout montrée. Apparence de tous les écrans : `look.md`.
+### client/src/ui/Slot.svelte — Un créneau : icône, gains, chronique, liens, étoile du premier succès servi ; en cours marqué à part ; copie du point de passage ; `rewards` : ligne « Garanti », `quantity()` quantité libre du wiki.
+### client/src/ui/Timers.svelte — Page « Horaires » (D98) : un bloc par type d'activité.
 ### client/src/ui/Header.svelte — Personnage, lieu.
 ### client/src/ui/ReadState.svelte — Dans la barre : âge, « à relire », échec de la lecture ; un clic relit (D89).
 ### client/src/ui/KeyForm.svelte — Saisie de la clé.
-### client/src/ui/Now.svelte
-« À faire maintenant », « ici », « ailleurs ».
+### client/src/ui/Now.svelte — « À faire maintenant », « ici », « ailleurs ».
 ### client/src/ui/Modes.svelte
 Modes (D88) sous le titre de « À faire », routine pas finie signalée ; en *Récompenses*, points ou or (D78). L'avis « aucune action » reste dans `Root`.
 ### client/src/ui/Festivals.svelte — Dans le menu : festivals ouverts, faits ou non (D88).

@@ -31,6 +31,7 @@ const ZONES = {
   festival: ["Codex des succès", ".entries"],
   coffre: ["Chambre forte"],
   journal: ["Journal"],
+  horaires: ["Horaires", ".card.timers"],
   cle: [undefined, ".card:has(#key)"],
 };
 const [zone, ...rest] = process.argv.slice(2);

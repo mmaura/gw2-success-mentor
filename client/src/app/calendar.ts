@@ -64,3 +64,22 @@ export function slotsAt(content: Content, now: number, horizon = HORIZON): Slot[
 export function farmSlots(content: Content, states: readonly ActionState[], now: number, horizon = FARM_HORIZON): Slot[] {
   return farm(content.pack, Object.keys(content.activities ?? {}), states, now, horizon).map((f) => slotOf(content, f.action, f.window, now));
 }
+
+/** Types d'activité de la page « Horaires » (D98), dans l'ordre d'affichage. */
+export const TIMER_KINDS = ["WORLD_BOSS", "META_EVENT", "CONVERGENCE"] as const;
+export type TimerKind = (typeof TIMER_KINDS)[number];
+
+/** Page « Horaires » (D98) : toutes les activités à horaire, objectif servi ou non ; par type, en cours puis par ouverture. */
+export function timersAt(content: Content, now: number): { kind: TimerKind; slots: Slot[] }[] {
+  return TIMER_KINDS.map((kind) => ({
+    kind,
+    slots: Object.entries(content.activities ?? {})
+      .filter(([, a]) => a.kind === kind)
+      .flatMap(([id]) => {
+        const cycle = content.pack.events[id]?.cycle;
+        const window = cycle && windowAt(cycle, now);
+        return window ? [slotOf(content, id, window, now)] : [];
+      })
+      .sort((a, b) => a.from - b.from || a.name.localeCompare(b.name)),
+  })).filter((g) => g.slots.length > 0);
+}

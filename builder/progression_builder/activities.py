@@ -140,6 +140,21 @@ def french_title(text: str | None, linked: dict[str, str], page: str) -> str | N
     return re.sub(r"\s*\([^)]*\)$", "", title) if title else None
 
 
+def timed_pages(activities: dict[str, dict], short: dict[str, str]) -> dict[str, list[str]]:
+    """Pur : pages anglaises où chercher le nom français d'une activité à horaire, dans l'ordre (D98) : nom du boss, puis page de l'activité."""
+    return {i: ([short[i]] if a["kind"] == "WORLD_BOSS" and short.get(i) else []) + [a["wiki"]]
+            for i, a in activities.items() if "cycle" in a}
+
+
+def timed_french(candidates: dict[str, list[str]], pages: dict[str, str], linked: dict[str, str]) -> dict[str, str]:
+    """Pur : nom français de chaque activité, première page qui en donne un (`[[fr:…]]`, sinon lien inverse) ; sans nom : absente (anglais affiché)."""
+    out: dict[str, str] = {}
+    for ident, tried in candidates.items():
+        if found := next((t for p in tried if (t := french_title(pages.get(p), linked, p))), None):
+            out[ident] = found
+    return out
+
+
 def fractal_activities(scales: dict[str, list[int]], entry: int, titles: dict[str, str], actions: dict[str, dict],
                        config: dict[str, Any]) -> tuple[dict[str, dict], dict[str, list[str]]]:
     """
@@ -191,6 +206,11 @@ def build(src: Sources, config: dict[str, Any], maps: Maps, catalogue: dict[str,
     activities, titles, left = assemble(timers, waypoints, names, config, coords)
     if clash := set(activities) & set(frac):
         raise ValueError(f"activité en double : {sorted(clash)[0]}")
+    # Noms français des activités à horaire (D98) : liens entre langues des pages anglaises, sinon lien inverse du wiki français.
+    tried = timed_pages(activities, {i: titles[f"activities.{i}.title"] for i in activities})
+    timed_text = src.wiki(sorted({p for ps in tried.values() for p in ps}))
+    unlinked = sorted({p for ps in tried.values() for p in ps if not FRENCH.search(timed_text.get(p) or "")})
+    timed_fr = timed_french(tried, timed_text, fractals.french_backlinks(src, unlinked))
     activities.update(frac)
     titles.update({f"activities.{i}.title": a["wiki"] for i, a in frac.items()})
     # Récompenses garanties (D97) des activités à horaire, d'après les sous-objets du wiki ; objet nommé par l'API si sa page a un seul identifiant.
@@ -216,11 +236,12 @@ def build(src: Sources, config: dict[str, Any], maps: Maps, catalogue: dict[str,
     map_names = {l: {i: m["name"] for i, m in src.api_ids("/v2/maps", used, l).items()} for l in LANGS}
     texts: dict[str, dict[str, str]] = {}
     for l in LANGS:
-        # Noms d'activités : ceux du wiki anglais ; le français reste à sourcer (affiché en anglais, D43).
+        # Noms d'activités : ceux du wiki anglais ; en français, par les liens entre langues, sinon l'anglais (D43).
         words = {**titles, **{f"maps.{i}.title": map_names[l][i] for i in used}, **{f"items.{i}.title": n for i, n in item_names[l].items()}}
         if l == "fr":
-            # Nom français des fractales : liens entre langues (D96), sinon l'anglais.
+            # Fractales (D96), activités à horaire (D98).
             words.update({f"activities.{i}.title": t for i, a in frac.items() if (t := french_title(pages.get(a["wiki"]), linked, a["wiki"]))})
+            words.update({f"activities.{i}.title": t for i, t in timed_fr.items()})
         for a in activities.values():
             w = a.get("waypoint")
             if w and w["id"] in places[l]:

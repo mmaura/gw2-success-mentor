@@ -632,6 +632,17 @@ class Activities(unittest.TestCase):
         self.assertEqual(activities.french_title("x", {"Kinfall Fractal": "Fractale du deuil du foyer"}, "Kinfall Fractal"), "Fractale du deuil du foyer")
         self.assertIsNone(activities.french_title(None, {}, "Solitary Throne Fractal"))
 
+    def test_timed_french(self):
+        acts = {"a": {"kind": "WORLD_BOSS", "wiki": "Slay the Shatterer", "cycle": {}},
+                "b": {"kind": "META_EVENT", "wiki": "Forged with Fire", "cycle": {}},
+                "c": {"kind": "META_EVENT", "wiki": "Depths of Cruelty", "cycle": {}},
+                "f": {"kind": "FRACTAL", "wiki": "Chaos Fractal"}}
+        tried = activities.timed_pages(acts, {"a": "The Shatterer", "b": "Forged with Fire", "c": "Depths of Cruelty"})
+        self.assertEqual(tried, {"a": ["The Shatterer", "Slay the Shatterer"], "b": ["Forged with Fire"], "c": ["Depths of Cruelty"]})
+        pages = {"The Shatterer": "x [[fr:Le Destructeur]]", "Slay the Shatterer": "[[fr:Tuez le Destructeur]]"}
+        self.assertEqual(activities.timed_french(tried, pages, {"Forged with Fire": "Forgé par le feu"}),
+                         {"a": "Le Destructeur", "b": "Forgé par le feu"})
+
     def test_targets(self):
         acts = {"a": {"kind": "WORLD_BOSS", "names": ["Golem Mark II"]}, "b": {"kind": "WORLD_BOSS", "names": ["The Shatterer"]},
                 "c": {"kind": "CONVERGENCE", "names": ["Outer Nayos"]}}

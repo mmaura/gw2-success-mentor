@@ -31,7 +31,8 @@ Accès : D57, D58. Adresse limitée à environ 2 000 caractères (403 au-delà).
 | Accès à une carte | Phrase régulière : « available via [[Living World Season N]] episode [[X]] (or [[Y]]) ». L'épisode d'un méta n'est pas toujours celui de sa carte. |
 | Tableaux | `Collection table row`, `Objectives table row`. Ordre du wiki = ordre de l'API dans 452 succès sur 496 ; `custombits` donne l'ordre sinon. Un nombre de lignes égal ne prouve rien. |
 | `Collection table` seul | Rempli depuis les pages d'objets (environ 445 collections, non lues). |
-| Horaires | `Widget:Event timer/data.json` : segments, `partial` (début de journée) puis `pattern`. |
+| Horaires | `Widget:Event timer/data.json` : segments, `partial` (début de journée) puis `pattern`. Le wiki français (`Widget:Données des événements`) n'est plus modifié depuis 2020 (D98). |
+| Noms français | Lien `[[fr:…]]` de la page anglaise, sinon `list=langbacklinks` sur `wiki-fr.guildwars2.com` (D96, D98). Page d'un world boss : son nom ; page de l'événement : une phrase. |
 
 ### Données sémantiques (`action=ask`)
 Déjà structurées, mais coûteuses pour le wiki : 100 résultats et 8 valeurs par requête au plus, sans nouvel essai.
@@ -43,6 +44,9 @@ Déjà structurées, mais coûteuses pour le wiki : 100 résultats et 8 valeurs 
 | Récompenses, coffres | `[[Rewards item::<page>]]`, `[[Contains item::<page>]]` |
 
 Le nom de page d'un objet peut porter une ancre (`…#item1`, variantes d'armure) : le prendre dans les ingrédients des recettes.
+
+## metaforge.app (écarté, D98)
+Constat du 2026-12-13. `/api/guild-wars-2/event-timers` : copie du `data.json` du wiki antérieure à sa révision du 2026-09-17 (43 entrées sur 45, convergences et `voe-eg` anciens), anglais seul. `/api/guild-wars-2/special-events` : 74 éditions de festivals marquées `source: wiki`, anglais seul, sans Poisson d'avril ni Gnashbash ; heures uniformes (début 16 h ou 17 h UTC, fin 19 h ou 20 h UTC), non sourcées (I4). Pages HTML refusées aux clients automatisés (403).
 
 ## Bases produites (`build/base/`, hors Git)
 - `achievements.json` : un enregistrement par succès. `elements[].wiki.match` = `name` ou `position` (moins sûr).

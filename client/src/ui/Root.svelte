@@ -12,6 +12,7 @@
   import Now from "./Now.svelte";
   import Ask from "./Ask.svelte";
   import ReadState from "./ReadState.svelte";
+  import Timers from "./Timers.svelte";
   import Vault from "./Vault.svelte";
   import VaultTodo from "./VaultTodo.svelte";
 
@@ -56,6 +57,8 @@
         <Codex {app} content={app.content} objectives={app.result.situation.objectives} />
       {:else if app.content && page === "vault"}
         <Vault {app} content={app.content} />
+      {:else if app.content && page === "timers"}
+        <Timers {app} content={app.content} />
       {:else if app.content && page === "journal"}
         <Journal {app} content={app.content} />
       {:else if app.content}

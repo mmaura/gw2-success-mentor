@@ -5,8 +5,8 @@
   import { day, hour, t } from "../i18n/i18n.ts";
   import Festivals from "./Festivals.svelte";
 
-  export type Page = "now" | "codex" | "vault" | "journal";
-  const PAGES: Page[] = ["now", "codex", "vault", "journal"];
+  export type Page = "now" | "timers" | "codex" | "vault" | "journal";
+  const PAGES: Page[] = ["now", "timers", "codex", "vault", "journal"];
 
   let { app, page = $bindable(), replace }: { app: App; page: Page; replace: () => void } = $props();
   let dialog: HTMLDialogElement;
